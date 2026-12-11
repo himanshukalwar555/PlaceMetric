@@ -23,8 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npm run build
-        env: { NEXT_TELEMETRY_DISABLED: 1 }
+      # Builds with no secrets, then checks a server without them refuses to serve.
+      - run: npm run build:ci
       - name: Check migrations are up to date
         run: npx drizzle-kit generate --name ci-check && git diff --exit-code drizzle/
 

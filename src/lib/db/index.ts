@@ -12,7 +12,15 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
-export const dbTarget: DbTarget = resolveDbTarget(env);
+/**
+ * Resolved on first connection, not at import: `next build` imports every route to
+ * collect page data, and CI builds without runtime secrets. A production server with
+ * no DATABASE_URL still refuses to start (src/instrumentation.ts validates the whole
+ * environment first), and this throws on first use if that check is ever bypassed.
+ */
+function dbTarget(): DbTarget {
+  return resolveDbTarget(env);
+}
 
 /**
  * Remote databases (Neon, or any Postgres) are never migrated or seeded here:
@@ -20,7 +28,7 @@ export const dbTarget: DbTarget = resolveDbTarget(env);
  * cold starts fast and means the app never changes the real database on its own.
  */
 async function connect(): Promise<Database> {
-  const target = dbTarget;
+  const target = dbTarget();
 
   if (target.kind === "neon") {
     // Serverless driver over WebSockets (Node 22+ provides a global WebSocket).

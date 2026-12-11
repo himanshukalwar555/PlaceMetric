@@ -98,6 +98,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 |---|---|
 | `npm run dev` / `build` / `start` | Develop, build, run |
 | `npm run typecheck` · `lint` · `test` | Quality gates (all run in CI) |
+| `npm run build:ci` | Build with no secrets (ignoring `.env.local`), as CI does, then check that a server started without them refuses to serve and names every missing variable. Don't run it while `npm run dev` is up (both use `.next`) |
 | `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
 | `npm run dev:neon` | Develop against the real database in `DATABASE_URL` (Neon); `npm run dev` always uses local PGlite |
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |

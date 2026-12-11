@@ -9,8 +9,11 @@ import { getAuth } from "./auth";
 
 /** The Better Auth session for this request, checked against the database. */
 export const getSession = cache(async () => {
+  // Read the request first: during `next build` this marks the page dynamic before
+  // anything connects to the database, so no page is prerendered from build-time data.
+  const requestHeaders = await headers();
   const auth = await getAuth();
-  return auth.api.getSession({ headers: await headers() });
+  return auth.api.getSession({ headers: requestHeaders });
 });
 
 /** The signed-in user's full row, or null. */
