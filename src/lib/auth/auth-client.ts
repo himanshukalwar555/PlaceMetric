@@ -4,10 +4,7 @@ import { createAuthClient } from "better-auth/react";
 /** Browser-side auth calls. Same origin, so no base URL; no provider keys ever reach here. */
 export const authClient = createAuthClient();
 
-/** Only same-site paths, so a crafted ?next= can't send someone to another site. */
-export function safeNext(next: string | null | undefined, fallback = "/dashboard") {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
-}
+export { safeNext, verifyCallback } from "./redirect";
 
 /** Better Auth's error codes, in the words the forms show. */
 export function authErrorMessage(error: { code?: string; message?: string; status?: number } | null | undefined) {
@@ -26,6 +23,7 @@ export function authErrorMessage(error: { code?: string; message?: string; statu
     case "INVALID_PASSWORD":
       return "Your current password is incorrect.";
     case "INVALID_TOKEN":
+    case "TOKEN_EXPIRED":
       return "This link has expired or was already used. Ask for a new one.";
   }
   if (error?.status === 429) return "Too many attempts. Wait a minute and try again.";

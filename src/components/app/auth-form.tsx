@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/primitives";
-import { authClient, authErrorMessage, safeNext } from "@/lib/auth/auth-client";
+import { authClient, authErrorMessage, safeNext, verifyCallback } from "@/lib/auth/auth-client";
 
 /** Errors Better Auth sends back to /login after a Google sign-in. */
 const OAUTH_ERRORS: Record<string, string> = {
@@ -25,7 +25,6 @@ function GoogleIcon() {
 }
 
 export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; googleEnabled: boolean }) {
-  const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"), mode === "register" ? "/resume" : "/dashboard");
   const oauthError = params.get("error");
@@ -52,7 +51,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
 
     setLoading("email");
     if (isRegister) {
-      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: next });
+      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: verifyCallback(next) });
       setLoading(null);
       if (error) return setError(authErrorMessage(error));
       // The response is the same whether or not the email was already registered,
@@ -61,13 +60,14 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
       return;
     }
 
-    const { error } = await authClient.signIn.email({ email, password, callbackURL: next });
+    // On success the client navigates to callbackURL, and /verify-email forwards a
+    // signed-in user to `next`. It is also where a re-sent verification link returns
+    // if the email isn't confirmed yet, so one URL serves both cases.
+    const { error } = await authClient.signIn.email({ email, password, callbackURL: verifyCallback(next) });
     if (error) {
       setLoading(null);
-      return setError(authErrorMessage(error));
+      setError(authErrorMessage(error));
     }
-    router.push(next);
-    router.refresh();
   }
 
   async function onGoogle() {
@@ -94,7 +94,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
         </p>
         <p className="mt-6 text-sm text-muted">
           Nothing arrived? Check spam, or{" "}
-          <Link className="font-medium text-brand hover:underline" href={`/verify-email?email=${encodeURIComponent(sentTo)}`}>send it again</Link>.
+          <Link className="font-medium text-brand hover:underline" href={`/verify-email?email=${encodeURIComponent(sentTo)}&next=${encodeURIComponent(next)}`}>send it again</Link>.
         </p>
       </>
     );

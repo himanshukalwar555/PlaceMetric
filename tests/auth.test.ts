@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAuth, type Auth, type AuthConfig } from "@/lib/auth/auth";
+import { safeNext, verifyCallback } from "@/lib/auth/redirect";
 import { roleFor } from "@/lib/auth/roles";
 import { getDb, schema, type Database } from "@/lib/db";
 import type { EmailMessage } from "@/lib/email";
@@ -123,6 +124,29 @@ describe("email sign-up and verification", () => {
   it("does not let a client set its own role", async () => {
     await post("/sign-up/email", { name: "Sneaky", email: "sneaky@example.com", password: "s3cure-password", role: "admin" });
     expect((await userRow("sneaky@example.com"))?.role ?? "user").toBe("user");
+  });
+});
+
+describe("redirects after auth", () => {
+  it("accepts only same-site paths for ?next=", () => {
+    expect(safeNext("/jobs?role=backend")).toBe("/jobs?role=backend");
+    for (const bad of ["https://evil.example", "//evil.example", String.raw`/\evil.example`, "javascript:alert(1)", "", null]) {
+      expect(safeNext(bad)).toBe("/dashboard");
+    }
+  });
+
+  it("sends a used or forged verification link to /verify-email with the reason", async () => {
+    await post("/sign-up/email", { name: "Late", email: "late@example.com", password: "s3cure-password", callbackURL: verifyCallback("/jobs") });
+    const link = lastLinkTo("late@example.com", "verify-email");
+    expect(link.searchParams.get("callbackURL")).toBe("/verify-email?next=%2Fjobs");
+
+    link.searchParams.set("token", `${link.searchParams.get("token")}x`);
+    const res = await get(link.pathname.replace("/api/auth", "") + link.search);
+    const to = new URL(res.headers.get("location") ?? "", BASE);
+    expect(to.pathname).toBe("/verify-email");
+    expect(to.searchParams.get("next")).toBe("/jobs");
+    expect(to.searchParams.get("error")).toBe("INVALID_TOKEN");
+    expect(cookiesFrom(res)).not.toMatch(/session_token/);
   });
 });
 
