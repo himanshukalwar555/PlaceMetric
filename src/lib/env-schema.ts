@@ -1,0 +1,130 @@
+import { z } from "zod";
+
+/**
+ * Environment validation without framework imports, so the app, `npm run doctor`
+ * and the tests all apply the same rules. Every problem is collected and reported
+ * together, naming the variable and the likely fix.
+ */
+
+const text = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() ? v.trim() : undefined));
+
+const raw = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NEXT_PHASE: text,
+
+  DATABASE_URL: text,
+  DATABASE_URL_DIRECT: text,
+
+  AUTH_SECRET: text,
+  BETTER_AUTH_URL: text,
+  GOOGLE_CLIENT_ID: text,
+  GOOGLE_CLIENT_SECRET: text,
+  RESEND_API_KEY: text,
+  EMAIL_FROM: text,
+  ADMIN_EMAILS: text,
+
+  AI_PROVIDER: z.enum(["auto", "anthropic", "openai", "mock"]).default("auto"),
+  ANTHROPIC_API_KEY: text,
+  OPENAI_API_KEY: text,
+  AI_MODEL: text,
+  AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
+});
+
+/** Variables the deployed app cannot run without. */
+export const REQUIRED_IN_PRODUCTION = [
+  "DATABASE_URL",
+  "AUTH_SECRET",
+  "BETTER_AUTH_URL",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
+] as const;
+
+const EMAIL = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
+const FROM = /^(?:[^<>]+<\s*([^<>\s]+)\s*>|([^<>\s]+))$/;
+
+export function isNeonPooledUrl(url: string) {
+  try {
+    return new URL(url).hostname.includes("-pooler.");
+  } catch {
+    return false;
+  }
+}
+
+/** The address part of EMAIL_FROM, from either `a@b.c` or `Name <a@b.c>`. */
+export function senderAddress(from: string) {
+  const m = FROM.exec(from);
+  const address = m?.[1] ?? m?.[2];
+  return address && EMAIL.test(address) ? address : null;
+}
+
+const schema = raw
+  .superRefine((e, ctx) => {
+    const issue = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
+
+    for (const name of ["DATABASE_URL", "DATABASE_URL_DIRECT"] as const) {
+      const v = e[name];
+      if (v && !/^postgres(ql)?:\/\/[^/]+/.test(v)) issue(name, "must be a connection string starting with postgres:// or postgresql://");
+    }
+    if (e.DATABASE_URL_DIRECT && isNeonPooledUrl(e.DATABASE_URL_DIRECT)) {
+      issue("DATABASE_URL_DIRECT", "is Neon's pooled connection string (host contains -pooler). Use the direct one; migrations need it.");
+    }
+
+    if (e.AUTH_SECRET && e.AUTH_SECRET.length < 32) issue("AUTH_SECRET", "must be at least 32 characters. Generate one with: openssl rand -base64 48");
+
+    if (e.BETTER_AUTH_URL) {
+      let url: URL | null = null;
+      try {
+        url = new URL(e.BETTER_AUTH_URL);
+      } catch {
+        issue("BETTER_AUTH_URL", "must be a full URL, such as http://localhost:3000");
+      }
+      if (url && url.pathname !== "/") issue("BETTER_AUTH_URL", "must be the site's base URL with no path, such as https://placemetric.vercel.app");
+      if (url && e.NODE_ENV === "production" && url.protocol !== "https:" && url.hostname !== "localhost") {
+        issue("BETTER_AUTH_URL", "must use https:// in production");
+      }
+    }
+
+    if (!!e.GOOGLE_CLIENT_ID !== !!e.GOOGLE_CLIENT_SECRET) {
+      issue(e.GOOGLE_CLIENT_ID ? "GOOGLE_CLIENT_SECRET" : "GOOGLE_CLIENT_ID", "is missing; Google sign-in needs both the client id and the client secret");
+    }
+    if (e.GOOGLE_CLIENT_ID && !e.GOOGLE_CLIENT_ID.endsWith(".apps.googleusercontent.com")) {
+      issue("GOOGLE_CLIENT_ID", "should end in .apps.googleusercontent.com; check you copied the client id, not the project id or secret");
+    }
+
+    if (e.RESEND_API_KEY && !e.RESEND_API_KEY.startsWith("re_")) issue("RESEND_API_KEY", "should start with re_; copy it from resend.com/api-keys");
+    if (e.RESEND_API_KEY && !e.EMAIL_FROM) issue("EMAIL_FROM", "is missing; set the sender, such as PlaceMetric <onboarding@resend.dev>");
+    if (e.EMAIL_FROM && !senderAddress(e.EMAIL_FROM)) issue("EMAIL_FROM", "must be an address or Name <address>, such as PlaceMetric <onboarding@resend.dev>");
+
+    for (const a of e.ADMIN_EMAILS?.split(",").map((s) => s.trim()).filter(Boolean) ?? []) {
+      if (!EMAIL.test(a)) issue("ADMIN_EMAILS", `"${a}" is not an email address; use a comma-separated list`);
+    }
+
+    // `next build` evaluates server modules without runtime secrets (in CI, for example).
+    const building = e.NEXT_PHASE === "phase-production-build";
+    if (e.NODE_ENV === "production" && !building) {
+      for (const name of REQUIRED_IN_PRODUCTION) if (!e[name]) issue(name, "is required in production");
+    }
+  })
+  .transform((e) => ({
+    ...e,
+    ADMIN_EMAILS: e.ADMIN_EMAILS?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) ?? [],
+  }));
+
+export type Env = z.infer<typeof schema>;
+
+export type EnvResult = { ok: true; env: Env } | { ok: false; issues: string[] };
+
+export function parseEnv(source: Record<string, string | undefined>): EnvResult {
+  const r = schema.safeParse(source);
+  if (r.success) return { ok: true, env: r.data };
+  return { ok: false, issues: r.error.issues.map((i) => `${i.path.join(".") || "env"} ${i.message}`) };
+}
+
+export function formatEnvIssues(issues: string[]) {
+  return `Invalid environment configuration (${issues.length} problem${issues.length === 1 ? "" : "s"}):\n${issues.map((i) => `  - ${i}`).join("\n")}`;
+}

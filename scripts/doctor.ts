@@ -1,0 +1,220 @@
+/**
+ * npm run doctor: makes one real call to each external service and prints pass or
+ * fail with the likely fix. Read-only: it changes nothing in any service.
+ *
+ *   npm run doctor                         check everything
+ *   npm run doctor -- --send-email         also send a test email to the first ADMIN_EMAILS address
+ *   npm run doctor -- --send-email a@b.c   ...or to the address given
+ */
+import { loadEnvConfig } from "@next/env";
+import pg from "pg";
+import { formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
+
+loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
+
+type Status = "PASS" | "WARN" | "FAIL" | "SKIP";
+const results: Status[] = [];
+const COLOR: Record<Status, string> = { PASS: "\x1b[32m", WARN: "\x1b[33m", FAIL: "\x1b[31m", SKIP: "\x1b[90m" };
+
+function report(status: Status, check: string, detail: string, fix?: string) {
+  results.push(status);
+  console.log(`${COLOR[status]}${status}\x1b[0m  ${check.padEnd(22)} ${detail}`);
+  if (fix) console.log(`      ${" ".repeat(22)} fix: ${fix}`);
+}
+
+const e = process.env;
+const TIMEOUT = 15_000;
+const mask = (email: string) => email.replace(/^(.)[^@]*(@.*)$/, "$1***$2");
+const errMsg = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+// ── Environment ──────────────────────────────────────────────────────────────
+function checkEnv() {
+  const r = parseEnv(e);
+  if (r.ok) report("PASS", "environment", "all variables valid");
+  else report("FAIL", "environment", formatEnvIssues(r.issues).replace(/\n/g, `\n${" ".repeat(30)}`));
+}
+
+// ── Neon Postgres ────────────────────────────────────────────────────────────
+function pgFix(err: unknown) {
+  const code = (err as { code?: string }).code;
+  if (code === "ENOTFOUND") return "the host name is wrong; copy the connection string again from the Neon console";
+  if (code === "28P01") return "wrong password or role; reset the role password in Neon and copy the new string";
+  if (code === "3D000") return "that database does not exist; check the database name at the end of the string";
+  if (code === "ETIMEDOUT" || /timeout/i.test(errMsg(err))) return "the connection timed out; check your network, and that the Neon project is not suspended";
+  return "copy the connection string again from the Neon console (Connect > Connection string)";
+}
+
+async function checkDatabase(name: "DATABASE_URL" | "DATABASE_URL_DIRECT") {
+  const url = e[name]?.trim();
+  if (!url) {
+    report(name === "DATABASE_URL" ? "SKIP" : "WARN", name, name === "DATABASE_URL" ? "not set, so local dev uses embedded PGlite" : "not set, so migrations cannot run against Neon");
+    return;
+  }
+  let host = "?";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    /* parseEnv already reports malformed strings */
+  }
+  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: TIMEOUT, query_timeout: TIMEOUT });
+  try {
+    const started = Date.now();
+    await client.connect();
+    const { rows } = await client.query<{ version: string; db: string }>(
+      "select current_setting('server_version') as version, current_database() as db",
+    );
+    const ext = await client.query<{ installed_version: string | null }>(
+      "select installed_version from pg_available_extensions where name = 'vector'",
+    );
+    const ms = Date.now() - started;
+    const info = `Postgres ${rows[0]?.version} on ${host}, database ${rows[0]?.db} (${ms} ms)`;
+    if (!ext.rows.length) report("FAIL", name, `${info}; pgvector is not available`, "use a Neon Postgres project; pgvector ships with Neon");
+    else {
+      const vector = ext.rows[0]?.installed_version ? `pgvector ${ext.rows[0].installed_version} enabled` : "pgvector available, not yet enabled (a migration enables it)";
+      if (name === "DATABASE_URL" && host.endsWith(".neon.tech") && !isNeonPooledUrl(url)) {
+        report("WARN", name, `${info}; ${vector}`, "use Neon's pooled string (host with -pooler) for the app");
+      } else report("PASS", name, `${info}; ${vector}`);
+    }
+  } catch (err) {
+    report("FAIL", name, `could not connect to ${host}: ${errMsg(err)}`, pgFix(err));
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+// ── Google OAuth ─────────────────────────────────────────────────────────────
+async function checkGoogle() {
+  const id = e.GOOGLE_CLIENT_ID?.trim();
+  const secret = e.GOOGLE_CLIENT_SECRET?.trim();
+  if (!id || !secret) {
+    report("FAIL", "Google OAuth", "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be set", "create an OAuth client (Web application) in Google Cloud Console > APIs & Services > Credentials");
+    return;
+  }
+  const base = (e.BETTER_AUTH_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
+  const redirectUri = `${base}/api/auth/callback/google`;
+  try {
+    const discovery = (await fetch("https://accounts.google.com/.well-known/openid-configuration", { signal: AbortSignal.timeout(TIMEOUT) }).then((r) => r.json())) as { token_endpoint: string };
+    // Exchange a deliberately invalid code: Google checks the client credentials first,
+    // so "invalid_grant" proves the id and secret are right, and "invalid_client" that they are not.
+    const res = await fetch(discovery.token_endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "authorization_code", code: "placemetric-doctor-invalid-code", client_id: id, client_secret: secret, redirect_uri: redirectUri }),
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+    const body = (await res.json()) as { error?: string; error_description?: string };
+    if (body.error === "invalid_grant") {
+      report("PASS", "Google OAuth", "client id and secret accepted by Google");
+      report("WARN", "Google redirect URI", `can't be checked by API; make sure the client lists ${redirectUri}`, "Google Cloud Console > Credentials > your client > Authorized redirect URIs");
+    } else if (body.error === "invalid_client" || body.error === "unauthorized_client") {
+      report("FAIL", "Google OAuth", `Google rejected the client: ${body.error_description ?? body.error}`, "copy the client id and secret again from the same OAuth client; a deleted or reset secret also causes this");
+    } else if (body.error === "redirect_uri_mismatch") {
+      report("FAIL", "Google OAuth", `redirect URI not registered: ${redirectUri}`, "add it under Authorized redirect URIs for this client");
+    } else {
+      report("WARN", "Google OAuth", `unexpected reply (${res.status}): ${body.error ?? "no error code"} ${body.error_description ?? ""}`.trim());
+    }
+  } catch (err) {
+    report("FAIL", "Google OAuth", `could not reach Google: ${errMsg(err)}`, "check your network connection");
+  }
+}
+
+// ── Resend ───────────────────────────────────────────────────────────────────
+async function resend(path: string, init: RequestInit = {}) {
+  const res = await fetch(`https://api.resend.com${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${e.RESEND_API_KEY?.trim()}`, "content-type": "application/json" },
+    signal: AbortSignal.timeout(TIMEOUT),
+  });
+  const body = (await res.json().catch(() => ({}))) as { name?: string; message?: string; id?: string; data?: { name: string; status: string }[] };
+  return { status: res.status, body };
+}
+
+async function checkResend(sendTo: string | null) {
+  if (!e.RESEND_API_KEY?.trim()) {
+    report("FAIL", "Resend", "RESEND_API_KEY is not set", "create a key at resend.com/api-keys");
+    return;
+  }
+  const from = e.EMAIL_FROM?.trim() ?? "";
+  const sender = senderAddress(from);
+  const domain = sender?.split("@")[1];
+  try {
+    const { status, body } = await resend("/domains");
+    if (status === 200) {
+      report("PASS", "Resend API key", "valid (full access)");
+      if (domain && domain !== "resend.dev") {
+        const d = body.data?.find((x) => x.name === domain);
+        if (!d) report("FAIL", "EMAIL_FROM domain", `${domain} is not added in Resend`, "add and verify it at resend.com/domains, or use onboarding@resend.dev for now");
+        else if (d.status !== "verified") report("FAIL", "EMAIL_FROM domain", `${domain} is ${d.status}, not verified`, "finish the DNS records at resend.com/domains");
+        else report("PASS", "EMAIL_FROM domain", `${domain} verified`);
+      }
+    } else if (status === 401 && body.name === "restricted_api_key") {
+      report("PASS", "Resend API key", "valid (sending access only)");
+    } else {
+      report("FAIL", "Resend API key", `rejected (${status}): ${body.message ?? body.name ?? "no message"}`, "create a new key at resend.com/api-keys and paste it without spaces");
+      return;
+    }
+  } catch (err) {
+    report("FAIL", "Resend API key", `could not reach Resend: ${errMsg(err)}`, "check your network connection");
+    return;
+  }
+  if (domain === "resend.dev") {
+    report("WARN", "EMAIL_FROM", "onboarding@resend.dev only delivers to your Resend account's own address", "verify a domain at resend.com/domains before other users sign up with email");
+  }
+
+  if (sendTo === null) {
+    report("SKIP", "Resend test email", "not sent; run with --send-email to send one");
+    return;
+  }
+  if (!sendTo) {
+    report("FAIL", "Resend test email", "no recipient: pass an address after --send-email or set ADMIN_EMAILS");
+    return;
+  }
+  try {
+    const { status, body } = await resend("/emails", {
+      method: "POST",
+      body: JSON.stringify({
+        from,
+        to: [sendTo],
+        subject: "PlaceMetric doctor: test email",
+        text: "This test email was sent by npm run doctor. If you can read it, PlaceMetric can send verification and password-reset emails.",
+      }),
+    });
+    if (status === 200 && body.id) report("PASS", "Resend test email", `sent to ${mask(sendTo)} (id ${body.id}); check that inbox, including spam`);
+    else {
+      const testingOnly = /only send testing emails/i.test(body.message ?? "");
+      report(
+        "FAIL",
+        "Resend test email",
+        `not sent (${status}): ${body.message ?? body.name ?? "no message"}`,
+        testingOnly ? "with onboarding@resend.dev, send to the address you signed up to Resend with" : "check EMAIL_FROM and the key's sending permission",
+      );
+    }
+  } catch (err) {
+    report("FAIL", "Resend test email", `could not reach Resend: ${errMsg(err)}`, "check your network connection");
+  }
+}
+
+// ── Run ──────────────────────────────────────────────────────────────────────
+async function main() {
+  const args = process.argv.slice(2);
+  const flag = args.indexOf("--send-email");
+  let sendTo: string | null = null;
+  if (flag !== -1) {
+    const next = args[flag + 1];
+    sendTo = next && !next.startsWith("--") ? next : (e.ADMIN_EMAILS?.split(",")[0]?.trim() ?? "");
+  }
+
+  console.log("PlaceMetric doctor\n");
+  checkEnv();
+  await checkDatabase("DATABASE_URL");
+  await checkDatabase("DATABASE_URL_DIRECT");
+  await checkGoogle();
+  await checkResend(sendTo);
+
+  const failed = results.filter((s) => s === "FAIL").length;
+  const warned = results.filter((s) => s === "WARN").length;
+  console.log(`\n${failed ? `${failed} failed` : "All checks passed"}${warned ? `, ${warned} warning${warned === 1 ? "" : "s"}` : ""}.`);
+  process.exit(failed ? 1 : 0);
+}
+
+void main();

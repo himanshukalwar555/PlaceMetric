@@ -70,18 +70,28 @@ echo "AUTH_SECRET=$(openssl rand -base64 48)" > .env
 docker compose up --build    # app on :3000, Postgres on :5432
 ```
 
+The container runs in production mode, so it also needs the Google and Resend variables in `.env` (see below); without them it stops at startup and lists what is missing.
+
 ## Environment variables
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | prod | Postgres connection string. Empty → embedded PGlite (dev only). |
-| `AUTH_SECRET` | prod | ≥32 random chars for signing sessions. The server refuses to start in production without it. |
+| `DATABASE_URL` | prod | Neon pooled connection string (host contains `-pooler`). Empty → embedded PGlite (dev only). |
+| `DATABASE_URL_DIRECT` | for migrations | Neon direct connection string, used by `npm run db:migrate` and `npm run doctor`. |
+| `AUTH_SECRET` | prod | ≥32 random chars for signing sessions. |
+| `BETTER_AUTH_URL` | prod | Site base URL with no path; `https://` in production. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | prod | Google OAuth client. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
+| `RESEND_API_KEY` | prod | Sends verification and password-reset emails. |
+| `EMAIL_FROM` | prod | Sender, e.g. `PlaceMetric <onboarding@resend.dev>`; that sender only delivers to your own Resend address until you verify a domain. |
+| `ADMIN_EMAILS` | no | Comma-separated emails given the admin role. |
 | `AI_PROVIDER` | no | `auto` (default), `anthropic`, `openai` or `mock`. |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | no | Enables LLM analysis. |
 | `AI_MODEL` | no | Model override (defaults: `claude-sonnet-5-5`, `gpt-5-mini`). |
 | `AI_RATE_LIMIT_PER_MINUTE` | no | Per-user AI request limit (default 10). |
 | `MIGRATE_ON_BOOT` | no | Set `false` when running `npm run db:migrate` in your deploy pipeline. |
 | `SEED_DEMO_DATA` | no | Set `false` to skip demo jobs on an empty Postgres database. |
+
+Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend), printing pass or fail with the likely fix.
 
 ## Scripts
 
@@ -92,6 +102,7 @@ docker compose up --build    # app on :3000, Postgres on :5432
 | `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
+| `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 
 ## Project structure
 

@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { parseEnv, REQUIRED_IN_PRODUCTION, senderAddress } from "@/lib/env-schema";
+
+const valid = {
+  NODE_ENV: "production",
+  DATABASE_URL: "postgresql://u:p@ep-cool-rain-123-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
+  DATABASE_URL_DIRECT: "postgresql://u:p@ep-cool-rain-123.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
+  AUTH_SECRET: "x".repeat(48),
+  BETTER_AUTH_URL: "https://placemetric.vercel.app",
+  GOOGLE_CLIENT_ID: "123-abc.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "GOCSPX-secret",
+  RESEND_API_KEY: "re_123",
+  EMAIL_FROM: "PlaceMetric <onboarding@resend.dev>",
+  ADMIN_EMAILS: "Owner@Example.com, second@example.com",
+};
+
+const issuesFor = (overrides: Record<string, string | undefined>) => {
+  const r = parseEnv({ ...valid, ...overrides });
+  return r.ok ? [] : r.issues;
+};
+
+describe("environment validation", () => {
+  it("accepts a complete production config and normalises admin emails", () => {
+    const r = parseEnv(valid);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.env.ADMIN_EMAILS).toEqual(["owner@example.com", "second@example.com"]);
+  });
+
+  it("lets a fresh clone run in development with nothing set", () => {
+    expect(parseEnv({}).ok).toBe(true);
+  });
+
+  it("lists every missing production variable at once", () => {
+    const r = parseEnv({ NODE_ENV: "production" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) for (const name of REQUIRED_IN_PRODUCTION) expect(r.issues.some((i) => i.startsWith(`${name} `))).toBe(true);
+  });
+
+  it("does not require runtime secrets during next build", () => {
+    expect(parseEnv({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build" }).ok).toBe(true);
+  });
+
+  it("treats blank values as missing", () => {
+    expect(issuesFor({ AUTH_SECRET: "   " })).toEqual(["AUTH_SECRET is required in production"]);
+  });
+
+  it("catches the pooled Neon string pasted into DATABASE_URL_DIRECT", () => {
+    expect(issuesFor({ DATABASE_URL_DIRECT: valid.DATABASE_URL })[0]).toMatch(/^DATABASE_URL_DIRECT .*pooled/);
+  });
+
+  it("rejects a non-Postgres connection string", () => {
+    expect(issuesFor({ DATABASE_URL: "https://console.neon.tech/app/projects" })[0]).toMatch(/^DATABASE_URL must be a connection string/);
+  });
+
+  it("requires both halves of the Google client", () => {
+    expect(issuesFor({ GOOGLE_CLIENT_SECRET: undefined })).toContain(
+      "GOOGLE_CLIENT_SECRET is missing; Google sign-in needs both the client id and the client secret",
+    );
+  });
+
+  it("flags values that look pasted into the wrong variable", () => {
+    expect(issuesFor({ GOOGLE_CLIENT_ID: "GOCSPX-secret" })[0]).toMatch(/^GOOGLE_CLIENT_ID /);
+    expect(issuesFor({ RESEND_API_KEY: "sk_live_123" })[0]).toMatch(/^RESEND_API_KEY /);
+  });
+
+  it("requires https and no path for the production auth URL", () => {
+    expect(issuesFor({ BETTER_AUTH_URL: "http://placemetric.vercel.app" })[0]).toMatch(/https/);
+    expect(issuesFor({ BETTER_AUTH_URL: "https://placemetric.vercel.app/api/auth" })[0]).toMatch(/no path/);
+  });
+
+  it("validates the sender and admin addresses", () => {
+    expect(issuesFor({ EMAIL_FROM: "PlaceMetric" })[0]).toMatch(/^EMAIL_FROM /);
+    expect(issuesFor({ ADMIN_EMAILS: "owner@example.com; other" })[0]).toMatch(/^ADMIN_EMAILS /);
+  });
+
+  it("reads the sender address from either format", () => {
+    expect(senderAddress("PlaceMetric <onboarding@resend.dev>")).toBe("onboarding@resend.dev");
+    expect(senderAddress("auth@placemetric.dev")).toBe("auth@placemetric.dev");
+  });
+});
