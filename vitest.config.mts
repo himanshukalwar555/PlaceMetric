@@ -8,5 +8,11 @@ export default defineConfig({
       "server-only": path.resolve(import.meta.dirname, "tests/stubs/empty.ts"),
     },
   },
-  test: { environment: "node", include: ["tests/**/*.test.ts"] },
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.ts"],
+    // The on-disk module cache goes stale after `next build` and every suite then
+    // fails before running. The suite is fast enough not to need it.
+    fsModuleCache: false,
+  },
 });
