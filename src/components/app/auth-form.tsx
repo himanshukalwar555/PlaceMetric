@@ -90,7 +90,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
       <>
         <h1 className="text-2xl font-semibold">Check your inbox</h1>
         <p className="mt-3 text-muted">
-          We&apos;ve sent a confirmation link to <span className="font-medium text-ink">{sentTo}</span>. Open it to finish creating your account. The link works for 24 hours.
+          We&apos;ve sent an email to <span className="font-medium text-ink">{sentTo}</span>. Open it to finish creating your account; the link works for 24 hours. If this address already has an account, the email tells you how to sign in.
         </p>
         <p className="mt-6 text-sm text-muted">
           Nothing arrived? Check spam, or{" "}

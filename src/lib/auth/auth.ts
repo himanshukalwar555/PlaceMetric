@@ -7,6 +7,7 @@ import { after } from "next/server";
 import type { Database } from "../db";
 import * as schema from "../db/schema";
 import type { EmailMessage } from "../email";
+import { existingAccountMessage } from "../email/templates/existing-account";
 import { resetPasswordMessage } from "../email/templates/reset-password";
 import { verifyEmailMessage } from "../email/templates/verify-email";
 import { AUTH_IP_ADDRESS } from "./ip";
@@ -29,6 +30,7 @@ export type AuthConfig = {
 /** Built from explicit config so tests can run the real thing against in-memory PGlite. */
 export function createAuth(c: AuthConfig) {
   const { db } = c;
+  const origin = new URL(c.baseURL).origin;
 
   async function syncRole(userId: string) {
     const [u] = await db.select({ email: schema.user.email, role: schema.user.role }).from(schema.user).where(eq(schema.user.id, userId)).limit(1);
@@ -41,7 +43,7 @@ export function createAuth(c: AuthConfig) {
     appName: "PlaceMetric",
     secret: c.secret,
     baseURL: c.baseURL,
-    trustedOrigins: [new URL(c.baseURL).origin],
+    trustedOrigins: [origin],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: { user: schema.user, session: schema.session, account: schema.account, verification: schema.verification, rateLimit: schema.rateLimit },
@@ -67,6 +69,22 @@ export function createAuth(c: AuthConfig) {
       // the reset replaces that person's password, and Google can link afterwards.
       onPasswordReset: async ({ user }) => {
         await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
+      },
+      // Sign-up with a registered address answers exactly like a new sign-up (no
+      // enumeration), so without this nothing would arrive. Tell the inbox owner how
+      // they sign in instead.
+      onExistingUserSignUp: async ({ user }) => {
+        const providers = (await db.select({ providerId: schema.account.providerId }).from(schema.account).where(eq(schema.account.userId, user.id))).map((a) => a.providerId);
+        await c.sendEmail({
+          to: user.email,
+          ...existingAccountMessage({
+            name: user.name,
+            google: providers.includes("google"),
+            password: providers.includes("credential"),
+            loginUrl: `${origin}/login`,
+            resetUrl: `${origin}/forgot-password`,
+          }),
+        });
       },
     },
 
