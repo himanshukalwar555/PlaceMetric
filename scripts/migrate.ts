@@ -2,10 +2,12 @@
  * npm run db:migrate              dry run: show the target and each pending migration's SQL; changes nothing
  * npm run db:migrate -- --apply   apply the pending migrations
  *
+ * When GITHUB_OUTPUT is set (GitHub Actions), it also writes `pending=<count>` there.
+ *
  * Uses DATABASE_URL_DIRECT (Neon's direct, non-pooled connection). The app never
  * migrates a remote database itself; this script, run on purpose, is the only way.
  */
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -52,6 +54,8 @@ async function main() {
     const before = await lastApplied(client);
     // Same rule as drizzle's migrator: a migration is pending if it is newer than the last one applied.
     const pending = journal.entries.filter((e) => before.lastWhen === null || e.when > before.lastWhen);
+    // In GitHub Actions, expose the count so the workflow can gate the migrate job on it.
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `pending=${pending.length}\n`);
     console.log(`Applied: ${before.count} of ${journal.entries.length}`);
     if (!pending.length) {
       console.log("Pending: none. The database is up to date.");

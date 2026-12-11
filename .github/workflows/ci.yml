@@ -3,6 +3,15 @@ on:
   push: { branches: [main] }
   pull_request:
 
+# One run per ref at a time. Pull request runs replace each other; runs on main
+# queue instead, so two deploys (or two migrations) never overlap.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PRODUCTION_URL: https://placemetric.vercel.app
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -27,3 +36,66 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with: { context: ., push: false, tags: "placemetric:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
+
+  # Read-only: lists pending migrations against Neon and outputs how many there are.
+  migrations-check:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.dry-run.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - id: dry-run
+        run: npm run db:migrate
+        env: { DATABASE_URL_DIRECT: "${{ secrets.DATABASE_URL_DIRECT }}" }
+
+  # Writes to Neon, so it waits for the owner's approval (the production environment
+  # has a required reviewer). Runs only when something is pending.
+  migrate:
+    needs: [verify, docker, migrations-check]
+    if: needs.migrations-check.outputs.pending != '0'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:migrate -- --apply
+        env: { DATABASE_URL_DIRECT: "${{ secrets.DATABASE_URL_DIRECT }}" }
+
+  # Deploys after verify and docker pass, and after migrate if it ran. With nothing
+  # pending, migrate is skipped and the deploy goes out without approval.
+  deploy:
+    needs: [verify, docker, migrations-check, migrate]
+    if: >-
+      always() &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' &&
+      needs.docker.result == 'success' &&
+      needs.migrations-check.result == 'success' &&
+      (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm install --global vercel@69.0.0
+      - run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+      - run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
+      - name: Smoke test
+        run: |
+          body=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/api/health")
+          echo "$body"
+          echo "$body" | grep -q '"db":"up"'
+          # The privacy page promises personal details are redacted before any AI call.
+          # Redaction arrives in Phase 2; until then production must run the offline engine.
+          echo "$body" | grep -q '"ai":"mock"' || { echo "An AI provider key is set in production before redaction exists. Remove it from Vercel."; exit 1; }

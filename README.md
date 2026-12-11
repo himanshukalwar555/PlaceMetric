@@ -128,6 +128,19 @@ drizzle/               generated SQL migrations
 tests/                 Vitest suites
 ```
 
+## Deploy
+
+Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore). Git-triggered Vercel deploys are off (`vercel.json`); GitHub Actions deploys from `main`:
+
+1. `verify` (typecheck, lint, tests, build, migrations in sync) and `docker` pass.
+2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
+3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
+4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, then checks `/api/health`. With nothing pending, it goes out without approval.
+
+GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`. Environment `production` with a required reviewer.
+
+Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`. The app refuses to start if any is missing or malformed. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
+
 ## Security notes
 
 - Passwords hashed with bcrypt; login timing is equalised for unknown emails; per-IP rate limits on login and registration.
@@ -138,7 +151,7 @@ tests/                 Vitest suites
 
 ## Production checklist
 
-- [ ] `npm run db:migrate -- --apply` in the deploy pipeline
+- [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
 - [ ] Swap the in-memory rate limiter (`lib/rate-limit.ts`) for Redis when running more than one instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
 - [ ] Replace demo jobs with a real source (licensed job APIs)
