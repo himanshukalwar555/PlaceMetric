@@ -19,7 +19,8 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(() => {
-  // A new array per test: a send that lands late is recorded in its own test's list.
+  // A send from an earlier test can land after this mock is installed (emails go out
+  // after the response), so assertions pick their emails by recipient with `to()`.
   const mine: ResendCall[] = [];
   calls = mine;
   const realFetch = globalThis.fetch;
@@ -58,13 +59,18 @@ function signUp(auth: { handler: (r: Request) => Promise<Response> }, email: str
   );
 }
 
-describe("sign-up email delivery through Resend", () => {
+/** The emails captured in this test that were sent to `address`. */
+const to = (address: string) => calls.filter((c) => c.to.includes(address));
+
+// Each test re-imports the app (vi.resetModules), which is slow when the whole suite
+// runs in parallel; the default 5 s timeout made this file flaky.
+describe("sign-up email delivery through Resend", { timeout: 30_000 }, () => {
   it("sends the verification email for a new address", async () => {
     const { auth } = await loadApp({ RESEND_API_KEY: KEY, EMAIL_FROM: FROM });
     expect((await signUp(auth, "fresh@example.com")).status).toBe(200);
 
-    await vi.waitFor(() => expect(calls).toHaveLength(1));
-    const [call] = calls;
+    await vi.waitFor(() => expect(to("fresh@example.com")).toHaveLength(1), { timeout: 10_000 });
+    const [call] = to("fresh@example.com");
     expect(call).toMatchObject({ to: ["fresh@example.com"], from: FROM, subject: "Confirm your email for PlaceMetric", authorization: `Bearer ${KEY}` });
     expect(call!.text).toMatch(`${BASE}/api/auth/verify-email?token=`);
     expect(call!.html).toContain("Confirm email");
@@ -81,10 +87,11 @@ describe("sign-up email delivery through Resend", () => {
     expect(((await res.json()) as { token: string | null }).token).toBeNull();
 
     // ...but the inbox owner still gets an email, telling them how they sign in.
-    await vi.waitFor(() => expect(calls).toHaveLength(1));
-    expect(calls[0]).toMatchObject({ to: ["googler@example.com"], subject: "You already have a PlaceMetric account", authorization: `Bearer ${KEY}` });
-    expect(calls[0]!.text).toContain("Continue with Google");
-    expect(calls[0]!.text).toContain(`${BASE}/login`);
+    await vi.waitFor(() => expect(to("googler@example.com")).toHaveLength(1), { timeout: 10_000 });
+    const [call] = to("googler@example.com");
+    expect(call).toMatchObject({ to: ["googler@example.com"], subject: "You already have a PlaceMetric account", authorization: `Bearer ${KEY}` });
+    expect(call!.text).toContain("Continue with Google");
+    expect(call!.text).toContain(`${BASE}/login`);
   });
 
   it("does not call Resend when no key is set (the local fallback prints instead)", async () => {
@@ -93,6 +100,6 @@ describe("sign-up email delivery through Resend", () => {
     const { auth } = await loadApp({});
     expect((await signUp(auth, "nokey@example.com")).status).toBe(200);
     await vi.waitFor(() => expect(log.mock.calls.flat().join("\n")).toContain("--- email (not sent) ---"));
-    expect(calls).toHaveLength(0);
+    expect(to("nokey@example.com")).toHaveLength(0);
   });
 });
