@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
@@ -14,6 +15,49 @@ import { AUTH_IP_ADDRESS } from "./ip";
 import { roleFor } from "./roles";
 
 const DAY = 60 * 60 * 24;
+
+export const PASSWORD_REUSED = { code: "PASSWORD_REUSED", message: "Choose a password you haven't used for this account." } as const;
+
+type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
+
+/** True when `password` matches the user's current password hash (false if they have none). */
+async function isCurrentPassword(ctx: HookContext, userId: string, password: string) {
+  const account = await ctx.context.internalAdapter.findCredentialAccount(userId);
+  if (!account?.password) return false;
+  return ctx.context.password.verify({ hash: account.password, password });
+}
+
+/**
+ * Rejects a new password equal to the current one, before Better Auth changes
+ * anything (a rejected reset leaves its token usable).
+ *
+ * - change-password: checked only once the submitted current password verifies,
+ *   so a stolen session can't use the message to test password guesses. With the
+ *   current password confirmed, "new equals stored" is "new equals current".
+ * - reset-password: checked only for a live token; bad tokens get Better Auth's
+ *   own INVALID_TOKEN. Only someone holding the emailed link learns the answer.
+ */
+const rejectReusedPassword = createAuthMiddleware(async (ctx) => {
+  const body = (ctx.body ?? {}) as Record<string, unknown>;
+  const newPassword = body.newPassword;
+  if (typeof newPassword !== "string" || !newPassword) return;
+
+  if (ctx.path === "/change-password") {
+    const currentPassword = body.currentPassword;
+    if (typeof currentPassword !== "string" || currentPassword !== newPassword) return;
+    const session = await getSessionFromCtx(ctx);
+    if (session && (await isCurrentPassword(ctx, session.user.id, currentPassword))) throw APIError.from("BAD_REQUEST", PASSWORD_REUSED);
+    return;
+  }
+
+  if (ctx.path === "/reset-password") {
+    const token = body.token ?? (ctx.query as Record<string, unknown> | undefined)?.token;
+    if (typeof token !== "string" || !token) return;
+    const verification = await ctx.context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+    if (!verification || verification.expiresAt < new Date()) return;
+    if (await isCurrentPassword(ctx, verification.value, newPassword)) throw APIError.from("BAD_REQUEST", PASSWORD_REUSED);
+  }
+});
 
 export type AuthConfig = {
   db: Database;
@@ -143,6 +187,8 @@ export function createAuth(c: AuthConfig) {
         create: { after: async (s) => syncRole(s.userId) },
       },
     },
+
+    hooks: { before: rejectReusedPassword },
 
     plugins: [nextCookies()],
   });

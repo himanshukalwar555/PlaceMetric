@@ -295,3 +295,57 @@ describe("session helpers", () => {
     await expect(requireApiUser()).rejects.toMatchObject({ status: 401, code: "unauthorized" });
   });
 });
+
+describe("a new password must differ from the current one", () => {
+  const REUSED = { code: "PASSWORD_REUSED", message: "Choose a password you haven't used for this account." };
+  const errorOf = async (res: Response) => ({ status: res.status, ...((await res.json()) as { code: string; message: string }) });
+
+  async function resetToken(email: string) {
+    await post("/request-password-reset", { email, redirectTo: "/reset-password" });
+    return lastLinkTo(email, "reset-password").pathname.split("/").pop()!;
+  }
+
+  it("reset: rejects the current password and keeps the link usable", async () => {
+    const email = "reuse-reset@example.com";
+    await signUpAndVerify(email, "current-password-1");
+    const token = await resetToken(email);
+
+    expect(await errorOf(await post("/reset-password", { token, newPassword: "current-password-1" }))).toMatchObject({ status: 400, ...REUSED });
+    // Nothing changed: the old password still works and the same link still resets.
+    expect((await post("/sign-in/email", { email, password: "current-password-1" })).status).toBe(200);
+    expect((await post("/reset-password", { token, newPassword: "different-password-2" })).status).toBe(200);
+    expect((await post("/sign-in/email", { email, password: "different-password-2" })).status).toBe(200);
+  });
+
+  it("reset: a bad token still gets Better Auth's own error", async () => {
+    expect(await errorOf(await post("/reset-password", { token: "not-a-real-token", newPassword: "current-password-1" }))).toMatchObject({ status: 400, code: "INVALID_TOKEN" });
+  });
+
+  it("reset: an account with no password (Google only) can set any password", async () => {
+    const email = "reuse-google@example.com";
+    const [u] = await db.insert(schema.user).values({ name: "G", email, emailVerified: true }).returning();
+    await db.insert(schema.account).values({ userId: u!.id, providerId: "google", accountId: "google-sub-reuse" });
+    expect((await post("/reset-password", { token: await resetToken(email), newPassword: "first-password-1" })).status).toBe(200);
+  });
+
+  it("change: rejects the current password and changes nothing", async () => {
+    const email = "reuse-change@example.com";
+    const { cookie } = await signUpAndVerify(email, "current-password-1");
+
+    const res = await post("/change-password", { currentPassword: "current-password-1", newPassword: "current-password-1", revokeOtherSessions: true }, { cookie });
+    expect(await errorOf(res)).toMatchObject({ status: 400, ...REUSED });
+    expect(await sessionUser(cookie)).not.toBeNull();
+    expect((await post("/sign-in/email", { email, password: "current-password-1" })).status).toBe(200);
+
+    expect((await post("/change-password", { currentPassword: "current-password-1", newPassword: "different-password-2" }, { cookie })).status).toBe(200);
+    expect((await post("/sign-in/email", { email, password: "different-password-2" })).status).toBe(200);
+  });
+
+  it("change: with a wrong current password, says only that, even if the new one matches", async () => {
+    const email = "reuse-oracle@example.com";
+    const { cookie } = await signUpAndVerify(email, "real-password-1");
+    // A stolen session must not be able to confirm a guess through the reuse message.
+    const res = await post("/change-password", { currentPassword: "wrong-guess-1", newPassword: "real-password-1" }, { cookie });
+    expect(await errorOf(res)).toMatchObject({ status: 400, code: "INVALID_PASSWORD" });
+  });
+});

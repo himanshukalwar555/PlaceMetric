@@ -104,6 +104,7 @@ export function ResetPasswordForm({ token, error: linkError }: { token: string |
     setLoading(true);
     const { error } = await authClient.resetPassword({ newPassword: password, token: token! });
     setLoading(false);
+    if (error?.code === "PASSWORD_REUSED") return setFields({ password: authErrorMessage(error) });
     if (error) return setError(authErrorMessage(error));
     setDone(true);
   }

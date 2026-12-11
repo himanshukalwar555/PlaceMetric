@@ -48,6 +48,7 @@ function usePasswordForm() {
     setLoading(false);
     if (error) {
       if (error.code === "INVALID_PASSWORD") setFields({ currentPassword: authErrorMessage(error) });
+      if (error.code === "PASSWORD_REUSED") setFields({ newPassword: authErrorMessage(error) });
       toast.error(authErrorMessage(error));
       return;
     }

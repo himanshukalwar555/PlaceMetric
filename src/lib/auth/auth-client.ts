@@ -20,6 +20,8 @@ export function authErrorMessage(error: { code?: string; message?: string; statu
       return "Use at least 8 characters.";
     case "PASSWORD_TOO_LONG":
       return "Use at most 128 characters.";
+    case "PASSWORD_REUSED":
+      return "Choose a password you haven't used for this account.";
     case "INVALID_PASSWORD":
       return "Your current password is incorrect.";
     case "INVALID_TOKEN":
