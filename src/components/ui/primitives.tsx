@@ -98,10 +98,14 @@ export function Choice({ type, name, value, label, description, checked, default
   );
 }
 
-/** Submits the form when Enter is pressed on a checkbox or radio. Attach to a form's onKeyDown. */
+/**
+ * Submits the form when Enter is pressed on a checkbox, radio or closed select,
+ * which browsers don't do themselves. Attach to a form's onKeyDown.
+ */
 export function submitOnEnter(e: React.KeyboardEvent<HTMLFormElement>) {
   const t = e.target as HTMLInputElement;
-  if (e.key === "Enter" && t.tagName === "INPUT" && (t.type === "checkbox" || t.type === "radio")) {
+  const choice = t.tagName === "INPUT" && (t.type === "checkbox" || t.type === "radio");
+  if (e.key === "Enter" && !e.nativeEvent.isComposing && (choice || t.tagName === "SELECT")) {
     e.preventDefault();
     e.currentTarget.requestSubmit();
   }

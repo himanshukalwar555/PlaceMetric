@@ -26,7 +26,7 @@ function GoogleIcon() {
 
 export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; googleEnabled: boolean }) {
   const params = useSearchParams();
-  const next = safeNext(params.get("next"), mode === "register" ? "/resume" : "/dashboard");
+  const next = safeNext(params.get("next"), mode === "register" ? "/onboarding" : "/dashboard");
   const oauthError = params.get("error");
   const [loading, setLoading] = useState<"email" | "google" | null>(null);
   const [error, setError] = useState<string | null>(oauthError ? (OAUTH_ERRORS[oauthError] ?? "Google sign-in didn't work. Try again.") : null);
@@ -76,7 +76,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: next,
-      newUserCallbackURL: "/resume",
+      newUserCallbackURL: "/onboarding",
       errorCallbackURL: "/login",
     });
     if (error) {

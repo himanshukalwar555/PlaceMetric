@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-const PROTECTED = ["/dashboard", "/career", "/skills", "/learning", "/resume", "/interview", "/jobs", "/assessments", "/certificates", "/ideas", "/settings", "/help"];
+const PROTECTED = ["/dashboard", "/career", "/skills", "/learning", "/resume", "/interview", "/jobs", "/assessments", "/certificates", "/ideas", "/settings", "/help", "/onboarding"];
 
 /**
  * A fast, optimistic check: no session cookie on a protected page means sign in.

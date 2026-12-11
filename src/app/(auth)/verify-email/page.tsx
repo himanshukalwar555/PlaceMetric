@@ -13,7 +13,7 @@ type Search = Promise<{ next?: string; error?: string; email?: string }>;
  */
 export default async function Page({ searchParams }: { searchParams: Search }) {
   const { next: rawNext, error, email } = await searchParams;
-  const next = safeNext(rawNext, "/resume");
+  const next = safeNext(rawNext, "/onboarding");
   if (!error && (await getCurrentUser())) redirect(next);
   return <VerifyEmailForm email={email ?? ""} error={error ?? null} next={next} />;
 }
