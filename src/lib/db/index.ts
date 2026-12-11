@@ -50,7 +50,9 @@ async function connect(): Promise<Database> {
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const dataDir = target.persist ? path.join(process.cwd(), ".data", "pglite") : undefined;
   if (dataDir) mkdirSync(dataDir, { recursive: true });
-  const client = new PGlite(dataDir, { extensions: { vector } });
+  // Options form, not `new PGlite(dataDir, opts)`: with an undefined dataDir (tests,
+  // in memory) that form drops `extensions`, and the pgvector migration fails.
+  const client = new PGlite({ dataDir, extensions: { vector } });
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
   await seedIfEmpty(db as unknown as Database);
