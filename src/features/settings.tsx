@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Panel, PanelHeader, Select } from "@/components/ui/primitives";
+import { authClient, authErrorMessage } from "@/lib/auth/auth-client";
 import { api, ClientApiError } from "@/lib/client";
 
 type Profile = { name: string; email: string; targetRole: string | null; experience: string; college: string | null; graduationYear: number | null };
@@ -20,7 +21,6 @@ function useForm(url: string, method: string, success: string, after?: () => voi
       await api(url, { method, json: Object.fromEntries(new FormData(form)) });
       toast.success(success);
       after?.();
-      if (method === "PATCH" && url.endsWith("password")) form.reset();
     } catch (err) {
       if (err instanceof ClientApiError) setFields(err.fields ?? {});
       toast.error(err instanceof Error ? err.message : "Couldn't save");
@@ -31,10 +31,36 @@ function useForm(url: string, method: string, success: string, after?: () => voi
   return { loading, fields, onSubmit };
 }
 
-export function SettingsForms({ profile }: { profile: Profile }) {
+function usePasswordForm() {
+  const [loading, setLoading] = useState(false);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const { currentPassword = "", newPassword = "" } = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const invalid: Record<string, string> = {};
+    if (!currentPassword) invalid.currentPassword = "Enter your current password";
+    if (newPassword.length < 8) invalid.newPassword = "Use at least 8 characters";
+    setFields(invalid);
+    if (Object.keys(invalid).length) return;
+    setLoading(true);
+    const { error } = await authClient.changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
+    setLoading(false);
+    if (error) {
+      if (error.code === "INVALID_PASSWORD") setFields({ currentPassword: authErrorMessage(error) });
+      toast.error(authErrorMessage(error));
+      return;
+    }
+    form.reset();
+    toast.success("Password changed. Your other devices are signed out.");
+  }
+  return { loading, fields, onSubmit };
+}
+
+export function SettingsForms({ profile, hasPassword }: { profile: Profile; hasPassword: boolean }) {
   const router = useRouter();
   const p = useForm("/api/account/profile", "PATCH", "Profile saved", () => router.refresh());
-  const pw = useForm("/api/account/password", "PATCH", "Password changed");
+  const pw = usePasswordForm();
   const [confirmDelete, setConfirmDelete] = useState("");
   const [deleting, setDeleting] = useState(false);
   const year = new Date().getFullYear();
@@ -60,14 +86,20 @@ export function SettingsForms({ profile }: { profile: Profile }) {
         </form>
       </Panel>
 
-      <Panel>
-        <PanelHeader title="Password" />
-        <form onSubmit={pw.onSubmit} className="grid gap-4 p-5 sm:grid-cols-2">
-          <Field label="Current password" htmlFor="currentPassword" error={pw.fields.currentPassword?.[0]}><Input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required /></Field>
-          <Field label="New password" htmlFor="newPassword" hint="At least 8 characters" error={pw.fields.newPassword?.[0]}><Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} required /></Field>
-          <div className="flex justify-end sm:col-span-2"><Button type="submit" loading={pw.loading} variant="secondary">Change password</Button></div>
-        </form>
-      </Panel>
+      {hasPassword ? (
+        <Panel>
+          <PanelHeader title="Password" />
+          <form onSubmit={pw.onSubmit} className="grid gap-4 p-5 sm:grid-cols-2" noValidate>
+            <Field label="Current password" htmlFor="currentPassword" error={pw.fields.currentPassword}><Input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required /></Field>
+            <Field label="New password" htmlFor="newPassword" hint="At least 8 characters" error={pw.fields.newPassword}><Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} required /></Field>
+            <div className="flex justify-end sm:col-span-2"><Button type="submit" loading={pw.loading} variant="secondary">Change password</Button></div>
+          </form>
+        </Panel>
+      ) : (
+        <Panel>
+          <PanelHeader title="Password" description="You sign in with Google, so there's no PlaceMetric password. To add one, sign out and use Forgot password with this email." />
+        </Panel>
+      )}
 
       <Panel className="border-bad/30">
         <PanelHeader title="Delete account" description="Permanently deletes your account, resumes, reports and certificates. This can't be undone." />

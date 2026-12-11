@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { gradeAssessment } from "@/lib/analysis/grading";
-import { signSession, verifySession } from "@/lib/auth/token";
 import { ApiError } from "@/lib/http";
 import { __resetRateLimit, rateLimit } from "@/lib/rate-limit";
 
@@ -9,20 +8,6 @@ describe("assessment grading", () => {
   it("scores as a percentage and treats skipped answers as wrong", () => {
     expect(gradeAssessment(qs, [0, 1, 2, 3]).score).toBe(100);
     expect(gradeAssessment(qs, [0, 1, -1, 0]).score).toBe(50);
-  });
-});
-
-describe("session tokens", () => {
-  const secret = "test-secret-test-secret-test-secret-123";
-  it("round-trips a signed session", async () => {
-    const t = await signSession({ sub: "u1", email: "a@b.co", name: "A" }, secret);
-    expect(await verifySession(t, secret)).toEqual({ sub: "u1", email: "a@b.co", name: "A" });
-  });
-  it("rejects tampered or foreign tokens", async () => {
-    const t = await signSession({ sub: "u1", email: "a@b.co", name: "A" }, secret);
-    expect(await verifySession(t, `${secret}-other`)).toBeNull();
-    expect(await verifySession(`${t.slice(0, -2)}xx`, secret)).toBeNull();
-    expect(await verifySession(undefined, secret)).toBeNull();
   });
 });
 

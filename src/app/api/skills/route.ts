@@ -20,6 +20,6 @@ export const POST = route(async (req) => {
     .insert(schema.skillGapReports)
     .values({ userId: user.id, targetRole: result.targetRole, readiness: result.readiness, result, provider })
     .returning();
-  if (!user.targetRole) await db.update(schema.users).set({ targetRole: result.targetRole }).where(eq(schema.users.id, user.id));
+  if (!user.targetRole) await db.update(schema.user).set({ targetRole: result.targetRole }).where(eq(schema.user.id, user.id));
   return NextResponse.json({ report }, { status: 201 });
 });

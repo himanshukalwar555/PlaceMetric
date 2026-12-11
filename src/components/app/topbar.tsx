@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth/auth-client";
 import { SidebarContent } from "./sidebar";
 
 export function Topbar({ name, email, aiMode }: { name: string; email: string; aiMode: string }) {
@@ -16,7 +17,7 @@ export function Topbar({ name, email, aiMode }: { name: string; email: string; a
   const initials = name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 
   async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await authClient.signOut();
     router.push("/login");
     router.refresh();
   }

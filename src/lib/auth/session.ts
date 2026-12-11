@@ -1,54 +1,44 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
-import { env } from "../env";
 import { ApiError } from "../http";
 import { getDb, schema } from "../db";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySession, type SessionPayload } from "./token";
+import { getAuth } from "./auth";
 
-export async function createSession(user: { id: string; email: string; name: string }) {
-  const token = await signSession({ sub: user.id, email: user.email, name: user.name }, env.AUTH_SECRET);
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
-}
-
-export async function destroySession() {
-  (await cookies()).delete(SESSION_COOKIE);
-}
-
-export const getSession = cache(async (): Promise<SessionPayload | null> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return verifySession(token, env.AUTH_SECRET);
+/** The Better Auth session for this request, checked against the database. */
+export const getSession = cache(async () => {
+  const auth = await getAuth();
+  return auth.api.getSession({ headers: await headers() });
 });
 
-/** Loads the signed-in user from the database; the JWT alone is not trusted for existence. */
+/** The signed-in user's full row, or null. */
 export const getCurrentUser = cache(async () => {
   const session = await getSession();
   if (!session) return null;
   const db = await getDb();
-  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, session.sub)).limit(1);
+  const [user] = await db.select().from(schema.user).where(eq(schema.user.id, session.user.id)).limit(1);
   return user ?? null;
 });
 
+/** For pages: the signed-in user, or a redirect to sign in. */
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user) {
-    // A valid token for a user that no longer exists must be cleared, or middleware
-    // would keep redirecting /login back to the app.
-    redirect((await getSession()) ? "/api/auth/logout" : "/login");
-  }
+  if (!user) redirect("/login");
   return user;
 }
 
+/** For API routes: the signed-in user, or a 401. */
 export async function requireApiUser() {
   const user = await getCurrentUser();
   if (!user) throw new ApiError(401, "unauthorized", "Sign in to continue.");
+  return user;
+}
+
+/** For admin pages. Non-admins get a 404, so the page's existence isn't revealed. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.role !== "admin") notFound();
   return user;
 }

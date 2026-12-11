@@ -168,11 +168,6 @@ export const profileRequest = z.object({
   graduationYear: z.coerce.number().int().min(1990).max(2040).optional().or(z.literal("")),
 });
 
-export const passwordRequest = z.object({
-  currentPassword: z.string().min(1, "Enter your current password"),
-  newPassword: z.string().min(8, "Use at least 8 characters").max(128),
-});
-
 export const certificateRequest = z.object({
   title: z.string().trim().min(2, "Enter the certificate name").max(200),
   issuer: z.string().trim().min(2, "Enter who issued it").max(200),

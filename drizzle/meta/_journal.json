@@ -22,6 +22,20 @@
       "when": 1796983573534,
       "tag": "0002_enable_pgvector",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796985642222,
+      "tag": "0003_better_auth_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796985649007,
+      "tag": "0004_drop_legacy_users",
+      "breakpoints": true
     }
   ]
 }

@@ -1,21 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
+import { getSessionCookie } from "better-auth/cookies";
 
 const PROTECTED = ["/dashboard", "/career", "/skills", "/learning", "/resume", "/interview", "/jobs", "/assessments", "/certificates", "/ideas", "/settings", "/help"];
-const AUTH_PAGES = ["/login", "/register"];
 
-export async function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const secret = process.env.AUTH_SECRET ?? "dev-only-insecure-secret-change-me-0123456789";
-  const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value, secret);
-
-  if (!session && PROTECTED.some((p) => pathname.startsWith(p))) {
+/**
+ * A fast, optimistic check: no session cookie on a protected page means sign in.
+ * It does not validate the cookie. Every page and API route checks the session
+ * against the database (requireUser / requireApiUser), which is the real check.
+ * Signed-in visitors to /login and /register are redirected by those pages
+ * themselves after a real session check, so a stale cookie can't cause a loop.
+ */
+export function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && !getSessionCookie(req)) {
     const url = new URL("/login", req.url);
-    url.searchParams.set("next", pathname);
+    url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
-  }
-  if (session && AUTH_PAGES.includes(pathname)) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
   return NextResponse.next();
 }
