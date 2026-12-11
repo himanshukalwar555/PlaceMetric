@@ -8,6 +8,8 @@ export default defineConfig({
       "server-only": path.resolve(import.meta.dirname, "tests/stubs/empty.ts"),
     },
   },
+  // tsconfig keeps JSX as-is for Next; tests (email templates) need it compiled.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
