@@ -3,6 +3,7 @@ import { Badge, Panel, PanelHeader, PageHeader } from "@/components/ui/primitive
 import { InterviewStart } from "@/features/interview-start";
 import { requireUser } from "@/lib/auth/session";
 import { interviewList } from "@/lib/data";
+import { getProfile } from "@/lib/profile";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Mock Interview" };
@@ -10,11 +11,11 @@ const LABEL = { behavioral: "Behavioural", technical: "Technical", system_design
 
 export default async function InterviewPage() {
   const user = await requireUser();
-  const sessions = await interviewList(user.id, 10);
+  const [sessions, profile] = await Promise.all([interviewList(user.id, 10), getProfile(user.id)]);
   return (
     <>
       <PageHeader title="Mock Interview" description="Practise with an AI interviewer. You'll get coaching after each answer and a score at the end." />
-      <Panel className="mb-6"><PanelHeader title="Start a practice interview" /><InterviewStart defaultRole={user.targetRole ?? ""} /></Panel>
+      <Panel className="mb-6"><PanelHeader title="Start a practice interview" /><InterviewStart defaultRole={profile?.targetRoles[0] ?? ""} /></Panel>
       <Panel>
         <PanelHeader title="Past sessions" />
         {sessions.length ? (

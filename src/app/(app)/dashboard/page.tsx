@@ -22,12 +22,10 @@ export default async function Dashboard() {
   const progress = gap ? await learningProgressFor(gap.id) : [];
   const totalGoals = gap?.result.roadmap.reduce((n, p) => n + p.goals.length, 0) ?? 0;
   const pathPct = totalGoals ? Math.round((progress.length / totalGoals) * 100) : 0;
-  const profileDone = !!user.targetRole;
 
   const steps = [
     { done: !!analysis, label: "Analyse your resume", href: "/resume" },
     { done: !!gap, label: "Pick a target role", href: "/skills" },
-    { done: profileDone, label: "Complete your profile", href: "/settings" },
     { done: stats.interviews > 0, label: "Do a mock interview", href: "/interview" },
     { done: stats.certs > 0, label: "Earn a certificate", href: "/assessments" },
   ];

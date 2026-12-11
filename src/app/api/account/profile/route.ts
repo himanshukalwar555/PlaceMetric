@@ -1,28 +1,26 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { eq } from "drizzle-orm";
+import { ZodError } from "zod";
 import { getDb, schema } from "@/lib/db";
-import { readJson, route } from "@/lib/http";
+import { ApiError, route } from "@/lib/http";
 import { getAuth } from "@/lib/auth/auth";
 import { requireApiUser } from "@/lib/auth/session";
-import { profileRequest } from "@/lib/ai/schemas";
-
-const orNull = <T,>(v: T | "" | undefined) => (v === "" || v === undefined ? null : v);
+import { accountNameRequest } from "@/lib/ai/schemas";
+import { fullProfile, saveProfile } from "@/lib/profile";
 
 export const PATCH = route(async (req) => {
   const user = await requireApiUser();
-  const b = await readJson(req, profileRequest);
+  const body: unknown = await req.json().catch(() => {
+    throw new ApiError(400, "invalid_json", "Request body must be valid JSON.");
+  });
+  // Validate the name and the profile together, so the form shows every field error at once.
+  const name = accountNameRequest.safeParse(body);
+  const profile = fullProfile().safeParse(body);
+  if (!name.success || !profile.success) throw new ZodError([...(name.error?.issues ?? []), ...(profile.error?.issues ?? [])]);
   const db = await getDb();
-  await db
-    .update(schema.user)
-    .set({
-      name: b.name,
-      targetRole: orNull(b.targetRole),
-      experience: b.experience,
-      college: orNull(b.college),
-      graduationYear: orNull(b.graduationYear),
-    })
-    .where(eq(schema.user.id, user.id));
+  await db.update(schema.user).set({ name: name.data.name }).where(eq(schema.user.id, user.id));
+  await saveProfile(user.id, profile.data, { db });
   return NextResponse.json({ ok: true });
 });
 

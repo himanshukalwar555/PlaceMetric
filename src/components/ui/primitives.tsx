@@ -34,16 +34,77 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
 ));
 Select.displayName = "Select";
 
+/**
+ * A labelled control. The error (or hint) is linked to the control with
+ * aria-describedby, and an error sets aria-invalid, so screen readers announce both.
+ */
 export function Field({ label, htmlFor, hint, error, children, className }: { label: string; htmlFor: string; hint?: string; error?: string; children: React.ReactNode; className?: string }) {
+  const noteId = error ? `${htmlFor}-error` : hint ? `${htmlFor}-hint` : undefined;
+  const control = React.isValidElement<React.HTMLAttributes<HTMLElement>>(children)
+    ? React.cloneElement(children, { "aria-describedby": noteId, "aria-invalid": error ? true : undefined })
+    : children;
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={htmlFor} className="block text-sm font-medium">
         {label}
       </label>
-      {children}
-      {error ? <p className="text-sm text-bad">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {control}
+      {error ? <p id={noteId} className="text-sm text-bad">{error}</p> : hint ? <p id={noteId} className="text-xs text-muted">{hint}</p> : null}
     </div>
   );
+}
+
+/**
+ * A group of checkboxes or radios with a legend. The error or hint is linked to
+ * the group, and Enter on any option submits the form (browsers only do that for text inputs).
+ */
+export function ChoiceGroup({ legend, name, hint, error, children, className, columns = 2 }: { legend: string; name: string; hint?: React.ReactNode; error?: string; children: React.ReactNode; className?: string; columns?: 1 | 2 }) {
+  const noteId = error ? `${name}-error` : hint ? `${name}-hint` : undefined;
+  return (
+    <fieldset aria-describedby={noteId} aria-invalid={error ? true : undefined} className={cn("min-w-0 space-y-2", className)}>
+      <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
+      <div className={cn("grid gap-2", columns === 2 && "sm:grid-cols-2")}>{children}</div>
+      {error ? <p id={noteId} className="text-sm text-bad">{error}</p> : hint ? <p id={noteId} aria-live="polite" className="text-xs text-muted">{hint}</p> : null}
+    </fieldset>
+  );
+}
+
+export function Choice({ type, name, value, label, description, checked, defaultChecked, disabled, onChange }: { type: "checkbox" | "radio"; name: string; value: string; label: string; description?: string; checked?: boolean; defaultChecked?: boolean; disabled?: boolean; onChange?: (checked: boolean) => void }) {
+  const id = `${name}-${value.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+  return (
+    <label
+      htmlFor={id}
+      className={cn(
+        "flex min-h-11 cursor-pointer items-start gap-3 rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5 text-sm transition-colors hover:bg-sunken has-[:checked]:border-brand has-[:checked]:bg-brand/8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+        disabled && "cursor-not-allowed opacity-50 hover:bg-surface",
+      )}
+    >
+      <input
+        id={id}
+        type={type}
+        name={name}
+        value={value}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        disabled={disabled}
+        onChange={onChange ? (e) => onChange(e.target.checked) : undefined}
+        className="mt-0.5 size-4 shrink-0 accent-[var(--color-brand)] focus-visible:outline-none"
+      />
+      <span className="min-w-0">
+        <span className="block font-medium">{label}</span>
+        {description && <span className="block text-xs text-muted">{description}</span>}
+      </span>
+    </label>
+  );
+}
+
+/** Submits the form when Enter is pressed on a checkbox or radio. Attach to a form's onKeyDown. */
+export function submitOnEnter(e: React.KeyboardEvent<HTMLFormElement>) {
+  const t = e.target as HTMLInputElement;
+  if (e.key === "Enter" && t.tagName === "INPUT" && (t.type === "checkbox" || t.type === "radio")) {
+    e.preventDefault();
+    e.currentTarget.requestSubmit();
+  }
 }
 
 const tones = {

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
 
@@ -5,7 +6,7 @@ const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 };
 
-export const experienceLevel = pgEnum("experience_level", ["student", "entry", "mid", "senior", "lead"]);
+export const careerStatus = pgEnum("career_status", ["student", "professional"]);
 export const interviewMode = pgEnum("interview_mode", ["behavioral", "technical", "system_design"]);
 
 export const userRole = pgEnum("user_role", ["user", "admin"]);
@@ -15,8 +16,8 @@ const updatedAt = timestamp("updated_at", { withTimezone: true }).defaultNow().$
 /**
  * Better Auth tables. Property names are the field names Better Auth expects;
  * column names stay snake_case. `role` is set on the server from ADMIN_EMAILS and
- * can never be written by a client. Target role, experience, college and
- * graduation year move to `profiles` with onboarding.
+ * can never be written by a client. Everything about the person's career lives
+ * in `profiles`.
  */
 export const user = pgTable("user", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -25,10 +26,28 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
   role: userRole("role").default("user").notNull(),
-  targetRole: varchar("target_role", { length: 120 }),
-  experience: experienceLevel("experience").default("entry").notNull(),
+  ...timestamps,
+  updatedAt,
+});
+
+/**
+ * One row per user, filled in by onboarding. Every field is nullable because each
+ * step saves as it goes; `onboardingCompletedAt` is set only when all steps are valid.
+ * `onboardingStep` is the step to resume at (1-based).
+ */
+export const profiles = pgTable("profiles", {
+  userId: uuid("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  status: careerStatus("status"),
   college: varchar("college", { length: 200 }),
+  degree: varchar("degree", { length: 120 }),
   graduationYear: integer("graduation_year"),
+  // `current_role` is a reserved word in Postgres.
+  currentTitle: varchar("current_title", { length: 120 }),
+  yearsExperience: integer("years_experience"),
+  targetRoles: text("target_roles").array().default(sql`'{}'::text[]`).notNull(),
+  preferredLocations: text("preferred_locations").array().default(sql`'{}'::text[]`).notNull(),
+  onboardingStep: integer("onboarding_step").default(1).notNull(),
+  onboardingCompletedAt: timestamp("onboarding_completed_at", { withTimezone: true }),
   ...timestamps,
   updatedAt,
 });
@@ -281,4 +300,5 @@ export const supportTickets = pgTable("support_tickets", {
 });
 
 export type User = typeof user.$inferSelect;
+export type Profile = typeof profiles.$inferSelect;
 export type Job = typeof jobs.$inferSelect;

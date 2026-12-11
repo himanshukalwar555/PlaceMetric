@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { readJson, route } from "@/lib/http";
 import { requireApiUser } from "@/lib/auth/session";
@@ -20,6 +19,5 @@ export const POST = route(async (req) => {
     .insert(schema.skillGapReports)
     .values({ userId: user.id, targetRole: result.targetRole, readiness: result.readiness, result, provider })
     .returning();
-  if (!user.targetRole) await db.update(schema.user).set({ targetRole: result.targetRole }).where(eq(schema.user.id, user.id));
   return NextResponse.json({ report }, { status: 201 });
 });

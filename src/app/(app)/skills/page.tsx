@@ -7,6 +7,7 @@ import { SkillRadar } from "@/features/skill-radar";
 import { ROLES } from "@/lib/analysis/taxonomy";
 import { requireUser } from "@/lib/auth/session";
 import { latestResume, latestSkillGap } from "@/lib/data";
+import { getProfile } from "@/lib/profile";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Skill Analysis" };
@@ -14,7 +15,7 @@ const IMPORTANCE = { critical: { tone: "bad", label: "Critical" }, important: { 
 
 export default async function SkillsPage() {
   const user = await requireUser();
-  const [resume, report] = await Promise.all([latestResume(user.id), latestSkillGap(user.id)]);
+  const [resume, report, profile] = await Promise.all([latestResume(user.id), latestSkillGap(user.id), getProfile(user.id)]);
   if (!resume) return (<><PageHeader title="Skill Analysis" /><NeedResume what="Skill analysis" /></>);
   const g = report?.result;
   return (
@@ -22,7 +23,7 @@ export default async function SkillsPage() {
       <PageHeader title="Skill Analysis" description="Compare the skills on your resume with what employers expect for a role." />
       <Panel className="mb-6">
         <PanelHeader title="Which role are you aiming for?" description={report ? `Last analysed: ${report.targetRole}, ${formatDate(report.createdAt)}` : undefined} />
-        <SkillForm roles={ROLES.map((r) => r.title)} defaultRole={report?.targetRole ?? user.targetRole ?? ""} />
+        <SkillForm roles={ROLES.map((r) => r.title)} defaultRole={report?.targetRole ?? profile?.targetRoles[0] ?? ""} />
       </Panel>
       {g && (
         <div className="space-y-6">

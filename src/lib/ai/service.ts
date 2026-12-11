@@ -137,10 +137,10 @@ ${clip(resumeText, 10_000)}
   );
 }
 
-export function careerInsights(resumeText: string, user: Parameters<typeof toInsightsProfile>[0]) {
-  const profile = toInsightsProfile(user);
+export function careerInsights(resumeText: string, source: Parameters<typeof toInsightsProfile>[0]) {
+  const profile = toInsightsProfile(source);
   return structured("career_insights", careerInsightsSchema, careerInsightsPrompt(resumeText, profile), () =>
-    careerInsightsHeuristically(resumeText, profile.targetRole),
+    careerInsightsHeuristically(resumeText, profile.targetRoles[0] ?? null),
   );
 }
 

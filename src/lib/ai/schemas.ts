@@ -160,12 +160,9 @@ export const ideasRequest = z.object({
 });
 
 // ── Account ─────────────────────────────────────────────
-export const profileRequest = z.object({
-  name: z.string().trim().min(2, "Enter your name").max(120),
-  targetRole: z.string().trim().max(120).optional().or(z.literal("")),
-  experience: z.enum(["student", "entry", "mid", "senior", "lead"]),
-  college: z.string().trim().max(200).optional().or(z.literal("")),
-  graduationYear: z.coerce.number().int().min(1990).max(2040).optional().or(z.literal("")),
+/** The account name. Profile fields are validated by src/lib/profile/rules.ts. */
+export const accountNameRequest = z.object({
+  name: z.string({ error: "Enter your name" }).trim().min(2, "Enter your name").max(120, "Name must be 120 characters or fewer"),
 });
 
 export const certificateRequest = z.object({
