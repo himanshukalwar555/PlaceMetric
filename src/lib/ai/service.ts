@@ -15,7 +15,9 @@ import {
   scoreSignals,
   skillGapHeuristically,
 } from "../analysis/engine";
-import { careerInsightsHeuristically, ideasHeuristically, MARKET, quizHeuristically, TRENDING } from "../analysis/market";
+import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "../analysis/market";
+import { careerInsightsPrompt, toInsightsProfile } from "./prompts/career-insights";
+import { clip } from "./text";
 import { resolveRole } from "../analysis/engine";
 import type { ChatMessage } from "../db/schema";
 import {
@@ -77,8 +79,6 @@ async function structured<S extends z.ZodType>(task: string, schema: S, prompt: 
   }
 }
 
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}\n…[truncated]` : s);
-
 export function analyzeResume(text: string) {
   const signals = measureResume(text);
   const measured = scoreSignals(signals);
@@ -137,20 +137,10 @@ ${clip(resumeText, 10_000)}
   );
 }
 
-export function careerInsights(resumeText: string, profile: { targetRole?: string | null; experience: string; graduationYear?: number | null }) {
-  return structured(
-    "career_insights",
-    careerInsightsSchema,
-    `Produce career intelligence for this person.
-Profile: ${JSON.stringify(profile)}
-Indicative Indian market data to stay consistent with (CTC, LPA): ${JSON.stringify(MARKET)}
-Trending skills: ${JSON.stringify(TRENDING)}
-Recommend 3 paths ranked by fit. action hrefs must be one of /resume /skills /learning /interview /jobs /assessments /ideas.
-
-<resume>
-${clip(resumeText, 10_000)}
-</resume>`,
-    () => careerInsightsHeuristically(resumeText, profile.targetRole),
+export function careerInsights(resumeText: string, user: Parameters<typeof toInsightsProfile>[0]) {
+  const profile = toInsightsProfile(user);
+  return structured("career_insights", careerInsightsSchema, careerInsightsPrompt(resumeText, profile), () =>
+    careerInsightsHeuristically(resumeText, profile.targetRole),
   );
 }
 
