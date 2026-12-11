@@ -143,17 +143,22 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 
 ## Security notes
 
-- Passwords hashed with bcrypt; login timing is equalised for unknown emails; per-IP rate limits on login and registration.
-- Session cookie is httpOnly, Secure in production, SameSite=Lax (blocks cross-site POSTs); the JWT is re-checked against the database on every request.
-- Security headers (HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy) set in `next.config.ts`.
-- Uploads: 5 MB cap, type and PDF magic-byte checks, text-only extraction; resume text is clipped before prompting and wrapped in delimiters.
-- Account deletion cascades to all user data.
+- **Auth:** Better Auth with Google and email/password. Passwords are hashed with scrypt. Email sign-ups must verify their address before signing in (links last 24 hours); password reset links last 1 hour, and a reset signs out every other session. A new password equal to the current one is rejected.
+- **Sessions:** stored in Postgres and checked against the database by every page and API route; the middleware only looks for the cookie. Sessions last 7 days and are refreshed daily. The cookie is httpOnly, SameSite=Lax, and Secure on https.
+- **Roles:** `user` or `admin`, set from `ADMIN_EMAILS` on account creation and re-checked at every sign-in. No auth endpoint can write the role.
+- **Rate limits (auth):** stored in Postgres (`rate_limit`), keyed by client IP from `x-forwarded-for`, which Vercel overwrites. Sign-in 5 a minute, sign-up 3 a minute, reset and verification emails 3 per 5 minutes.
+- **Rate limits (AI and support):** still held in process memory, so each serverless instance counts separately. Phase 2 moves them to Postgres.
+- **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
+- **AI providers:** no AI provider key is set in production until personal details (emails, phones, addresses) are redacted before every AI call (Phase 2). Until then production uses the offline engine, and the deploy's smoke test fails if `/api/health` reports any other provider. Provider keys are only ever used on the server.
+- **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
+- **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.
+- **Data ownership:** every query on user data filters by the session user's id. Deleting an account cascades to all of that user's data.
 
 ## Production checklist
 
 - [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
-- [ ] Swap the in-memory rate limiter (`lib/rate-limit.ts`) for Redis when running more than one instance
+- [ ] Move the AI and support rate limits (`lib/rate-limit.ts`) to Postgres (Phase 2)
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
 - [ ] Replace demo jobs with a real source (licensed job APIs)
-- [ ] Email verification and password reset (an email provider is needed)
+- [x] Email verification and password reset (Resend)
 - [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data

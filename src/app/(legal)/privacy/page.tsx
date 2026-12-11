@@ -78,7 +78,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Changes and contact">
         <p>
-          If this policy changes, we&apos;ll update the date at the top of this page. For questions or requests about your data, use the <Link href="/help">Help &amp; Support</Link> form after signing in. See also our <Link href="/terms">Terms of Service</Link>.
+          If this policy changes, we&apos;ll update the date at the top of this page. For questions or requests about your data, email <a href="mailto:placemetric.help@gmail.com">placemetric.help@gmail.com</a>, or use the <Link href="/help">Help &amp; Support</Link> form after signing in. See also our <Link href="/terms">Terms of Service</Link>.
         </p>
       </LegalSection>
     </article>

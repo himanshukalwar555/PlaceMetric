@@ -70,7 +70,7 @@ export default function TermsPage() {
 
       <LegalSection title="Changes and contact">
         <p>
-          If these terms change, we&apos;ll update the date at the top of this page. Questions? Use the <Link href="/help">Help &amp; Support</Link> form after signing in.
+          If these terms change, we&apos;ll update the date at the top of this page. Questions? Email <a href="mailto:placemetric.help@gmail.com">placemetric.help@gmail.com</a>, or use the <Link href="/help">Help &amp; Support</Link> form after signing in.
         </p>
       </LegalSection>
     </article>
