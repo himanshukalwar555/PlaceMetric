@@ -1,0 +1,23 @@
+import { SidebarContent } from "@/components/app/sidebar";
+import { Topbar } from "@/components/app/topbar";
+import { requireUser } from "@/lib/auth/session";
+import { activeProvider } from "@/lib/ai/service";
+
+export const dynamic = "force-dynamic";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();
+  return (
+    <div className="lg:grid lg:grid-cols-[256px_1fr]">
+      <aside className="no-print sticky top-0 hidden h-dvh overflow-y-auto lg:block">
+        <SidebarContent />
+      </aside>
+      <div className="min-w-0">
+        <Topbar name={user.name} email={user.email} aiMode={activeProvider} />
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

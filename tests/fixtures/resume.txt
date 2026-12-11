@@ -1,0 +1,23 @@
+Priya Sharma
+priya.sharma@example.com | +91 98765 43210 | linkedin.com/in/priyasharma | github.com/priyas
+
+Summary
+Final-year Computer Science student focused on backend development and APIs.
+
+Education
+B.Tech Computer Science, VIT Vellore, 2026 — CGPA 8.4
+
+Experience
+Software Engineering Intern, Finlytics (May 2025 – Jul 2025)
+- Responsible for working on the payments reconciliation service in Node.js
+- Built REST APIs with Express and PostgreSQL serving 3 internal teams
+- Reduced report generation time by 40% by adding Redis caching
+- Helped with writing unit tests using Jest
+
+Projects
+Campus Events Platform — React, TypeScript, Node.js, MongoDB
+- Developed an events app used by 1,200 students with role-based access
+- Deployed with Docker and GitHub Actions CI/CD to AWS EC2
+
+Skills
+JavaScript, TypeScript, Python, SQL, React, Node.js, Express, PostgreSQL, MongoDB, Redis, Docker, Git, Data Structures

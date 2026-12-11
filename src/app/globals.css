@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #eef1ea;
+  --surface: #fafbf7;
+  --sunken: #e4e8df;
+  --ink: #16263a;
+  --muted: #586577;
+  --line: #d3d9cd;
+  --brand: #2546c8;
+  --brand-ink: #ffffff;
+  --highlight: #f5cf3a;
+  --good: #1f7a4d;
+  --fair: #a8650f;
+  --bad: #b4372f;
+  --rail: #16263a;
+  --rail-ink: #b9c4d2;
+  --rail-active: #22385a;
+}
+
+.dark {
+  --paper: #0e1825;
+  --surface: #142133;
+  --sunken: #0b1420;
+  --ink: #e6ebf1;
+  --muted: #93a1b3;
+  --line: #24344a;
+  --brand: #7b95ff;
+  --brand-ink: #0e1825;
+  --highlight: #f5cf3a;
+  --good: #4fbf86;
+  --fair: #e3a64a;
+  --bad: #ef7d73;
+  --rail: #0a121d;
+  --rail-ink: #8d9bb0;
+  --rail-active: #17263b;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-highlight: var(--highlight);
+  --color-good: var(--good);
+  --color-fair: var(--fair);
+  --color-bad: var(--bad);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-active: var(--rail-active);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 6px;
+  --radius-panel: 12px;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-paper text-ink font-sans; font-feature-settings: "ss01"; }
+  ::selection { background: var(--highlight); color: #16263a; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* The highlighter: the product's one signature mark, used where it reviews your text. */
+@utility marked {
+  background-image: linear-gradient(104deg, transparent 0.4em, color-mix(in oklab, var(--highlight) 75%, transparent) 0.45em, color-mix(in oklab, var(--highlight) 60%, transparent) calc(100% - 0.4em), transparent calc(100% - 0.35em));
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+}
+
+@keyframes sweep { from { background-size: 0% 0.62em; } to { background-size: 100% 0.62em; } }
+.sweep { animation: sweep 900ms cubic-bezier(.6,.1,.2,1) 450ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

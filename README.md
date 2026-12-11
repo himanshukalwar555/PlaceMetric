@@ -1,0 +1,136 @@
+# PlaceMetric — AI Career Intelligence Platform
+
+PlaceMetric helps students and early-career professionals get placement-ready. It scores resumes the way ATS software and recruiters do, maps skill gaps for a target role, builds a week-by-week learning path, runs AI mock interviews, recommends jobs, tracks campus placement drives, and issues certificates for passed skill assessments.
+
+## Modules
+
+| Area | What it does |
+|---|---|
+| **Dashboard** | Resume score trend, setup checklist, learning progress, upcoming drives, top job matches |
+| **Career Intelligence** | Best-fit career paths with fit %, demand, indicative India CTC (LPA), trending skills, next actions |
+| **Skill Analysis** | Readiness score for a target role, competency radar, matched vs. missing skills ranked by importance |
+| **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
+| **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
+| **Mock Interview** | Behavioural / technical / system-design interviews with streamed coaching and a scored debrief |
+| **Job Recommendations** | Listings ranked by skill overlap, filters and saved jobs, plus "paste a JD" fit check with a cover-letter opener |
+| **Placement Drives** | Campus drives with CGPA/branch/batch eligibility checks, deadlines and registration |
+| **Assessments** | Timed 8-question MCQ tests; answers graded server-side; ≥70% issues a certificate |
+| **Certificates** | Earned and external certificates; printable certificate view |
+| **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
+| **Settings / Help** | Profile & academics, password change, account deletion; FAQ and support tickets |
+
+## Tech stack
+
+- **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`)
+- **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts, Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
+- **Data:** PostgreSQL via Drizzle ORM with SQL migrations; embedded **PGlite** (Postgres in WASM) for zero-setup local development
+- **AI:** Vercel AI SDK v7 with Anthropic or OpenAI; typed structured outputs validated by Zod; streaming for interviews
+- **Auth:** Email + password (bcrypt, 12 rounds), HS256 JWT in an httpOnly, SameSite=Lax cookie (jose), edge middleware route guard
+- **Quality:** Vitest unit tests, ESLint (next/core-web-vitals), GitHub Actions CI, multi-stage Docker image with health check
+
+## Architecture
+
+```
+Browser ──▶ middleware.ts (JWT check, redirects)
+   │
+   ├─ Server Components (app/(app)/**/page.tsx) ──▶ lib/data.ts ──▶ Drizzle ──▶ Postgres / PGlite
+   │
+   └─ Client components (features/*) ──fetch──▶ Route Handlers (app/api/**)
+                                                  │  route(): error mapping, request IDs, JSON logs
+                                                  │  requireApiUser() · rateLimit() · Zod input
+                                                  ▼
+                                           lib/ai/service.ts
+                                     ┌────────────┴────────────┐
+                              LLM (Anthropic/OpenAI)   lib/analysis/* (deterministic engine)
+                              grounded with measured   used when no key is set, and as the
+                              signals + taxonomy       automatic fallback if the LLM call fails
+```
+
+**Key design decisions**
+
+- **The product works without an API key.** `lib/analysis` is a deterministic engine (skills taxonomy of ~100 skills, 10 role profiles, ATS heuristics, question banks). It produces output in the exact Zod schemas the LLM must return — a unit test enforces this parity. With no key the app runs in "offline analysis mode"; with a key the engine's measured signals are passed into prompts so LLM scores stay consistent between runs.
+- **Graceful degradation.** Every structured LLM call has a 60 s timeout, 2 retries, schema validation, and falls back to the engine on failure — an AI outage lowers quality instead of breaking pages.
+- **Assessment integrity.** Correct answers never leave the server before submission; grading happens server-side and a submission can't be repeated.
+- **Ownership checks everywhere.** Every query on user data filters by `userId`; IDs are validated before use.
+- **Consistent API errors.** `{ error: { code, message, requestId, fields? } }` with user-facing messages, field-level validation errors, and the request ID logged for support.
+
+## Getting started
+
+```bash
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY or OPENAI_API_KEY
+npm install
+npm run dev                  # http://localhost:3000
+```
+
+No database setup is needed for local development: with `DATABASE_URL` empty, an embedded Postgres is created in `./.data`, migrated, and seeded with demo jobs and placement drives on first start.
+
+### With Docker + Postgres
+
+```bash
+echo "AUTH_SECRET=$(openssl rand -base64 48)" > .env
+docker compose up --build    # app on :3000, Postgres on :5432
+```
+
+## Environment variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | prod | Postgres connection string. Empty → embedded PGlite (dev only). |
+| `AUTH_SECRET` | prod | ≥32 random chars for signing sessions. The server refuses to start in production without it. |
+| `AI_PROVIDER` | no | `auto` (default), `anthropic`, `openai` or `mock`. |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | no | Enables LLM analysis. |
+| `AI_MODEL` | no | Model override (defaults: `claude-sonnet-5-5`, `gpt-5-mini`). |
+| `AI_RATE_LIMIT_PER_MINUTE` | no | Per-user AI request limit (default 10). |
+| `MIGRATE_ON_BOOT` | no | Set `false` when running `npm run db:migrate` in your deploy pipeline. |
+| `SEED_DEMO_DATA` | no | Set `false` to skip demo jobs/drives on an empty Postgres database. |
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` / `build` / `start` | Develop, build, run |
+| `npm run typecheck` · `lint` · `test` | Quality gates (all run in CI) |
+| `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
+| `npm run db:studio` | Browse the database with Drizzle Studio |
+
+## Project structure
+
+```
+src/
+  app/
+    (auth)/            login, register
+    (app)/             authenticated pages (one folder per module) + shared layout, loading, error
+    api/               route handlers (auth, resume, skills, learning, insights, jobs, drives,
+                       interview, assessments, certificates, ideas, account, support, health)
+  components/
+    ui/                design-system primitives (Button, Panel, Field, Badge, ScoreDial…)
+    app/               shell: sidebar, topbar, nav config, providers, auth form
+  features/            client components for each module
+  lib/
+    ai/                schemas.ts (Zod contracts), service.ts (providers, prompts, fallback)
+    analysis/          taxonomy, scoring engine, market data, grading, eligibility
+    auth/              password hashing, JWT, session helpers
+    db/                Drizzle schema, connection (Postgres | PGlite), seed
+    data.ts            read queries used by pages
+    http.ts            route wrapper, ApiError, JSON body parsing
+drizzle/               generated SQL migrations
+tests/                 Vitest suites
+```
+
+## Security notes
+
+- Passwords hashed with bcrypt; login timing is equalised for unknown emails; per-IP rate limits on login and registration.
+- Session cookie is httpOnly, Secure in production, SameSite=Lax (blocks cross-site POSTs); the JWT is re-checked against the database on every request.
+- Security headers (HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy) set in `next.config.ts`.
+- Uploads: 5 MB cap, type and PDF magic-byte checks, text-only extraction; resume text is clipped before prompting and wrapped in delimiters.
+- Account deletion cascades to all user data.
+
+## Production checklist
+
+- [ ] Managed Postgres, `npm run db:migrate` in the pipeline, `MIGRATE_ON_BOOT=false`
+- [ ] Swap the in-memory rate limiter (`lib/rate-limit.ts`) for Redis when running more than one instance
+- [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
+- [ ] Replace demo jobs/drives with a real source (placement-cell admin panel or job API)
+- [ ] Email verification and password reset (an email provider is needed)
+- [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data
