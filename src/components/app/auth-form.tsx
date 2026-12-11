@@ -138,6 +138,13 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
           {isRegister ? "Create account" : "Sign in"}
         </Button>
       </form>
+      {isRegister && (
+        <p className="mt-4 text-xs leading-relaxed text-muted">
+          By creating an account, with Google or with email, you agree to the{" "}
+          <Link className="font-medium text-brand hover:underline" href="/terms">Terms of Service</Link> and{" "}
+          <Link className="font-medium text-brand hover:underline" href="/privacy">Privacy Policy</Link>.
+        </p>
+      )}
       <p className="mt-6 text-sm text-muted">
         {isRegister ? "Already have an account? " : "New to PlaceMetric? "}
         <Link className="font-medium text-brand hover:underline" href={isRegister ? "/login" : "/register"}>

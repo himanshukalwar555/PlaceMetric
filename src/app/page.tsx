@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Briefcase, ClipboardCheck, FileText, MessagesSquare, Radar, Route } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/app/logo";
+import { SiteFooter } from "@/components/app/site-footer";
 import { getSession } from "@/lib/auth/session";
 
 const FEATURES = [
@@ -109,12 +110,7 @@ export default async function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-8 text-sm text-muted">
-          <span>© {new Date().getFullYear()} PlaceMetric</span>
-          <span>Salary figures are indicative ranges, not offers.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
