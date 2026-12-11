@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: placemetric
       POSTGRES_PASSWORD: placemetric
@@ -12,10 +12,19 @@ services:
       retries: 10
     ports: ["5432:5432"]
 
+  # Applies migrations to the local container database, then exits; the app never migrates itself.
+  migrate:
+    build: { context: ., target: build }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL_DIRECT: postgres://placemetric:placemetric@db:5432/placemetric
+    command: ["npm", "run", "db:migrate", "--", "--apply"]
+
   app:
     build: .
     depends_on:
-      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     environment:
       DATABASE_URL: postgres://placemetric:placemetric@db:5432/placemetric
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 48)}

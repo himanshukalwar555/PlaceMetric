@@ -15,6 +15,13 @@
       "when": 1796981212606,
       "tag": "0001_remove_placement_drives",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796983573534,
+      "tag": "0002_enable_pgvector",
+      "breakpoints": true
     }
   ]
 }

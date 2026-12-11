@@ -22,7 +22,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 
 - **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`)
 - **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts, Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
-- **Data:** PostgreSQL via Drizzle ORM with SQL migrations; embedded **PGlite** (Postgres in WASM) for zero-setup local development
+- **Data:** Neon Postgres (serverless driver) with pgvector, via Drizzle ORM with SQL migrations; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development
 - **AI:** Vercel AI SDK v7 with Anthropic or OpenAI; typed structured outputs validated by Zod; streaming for interviews
 - **Auth:** Email + password (bcrypt, 12 rounds), HS256 JWT in an httpOnly, SameSite=Lax cookie (jose), edge middleware route guard
 - **Quality:** Vitest unit tests, ESLint (next/core-web-vitals), GitHub Actions CI, multi-stage Docker image with health check
@@ -61,7 +61,7 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-No database setup is needed for local development: with `DATABASE_URL` empty, an embedded Postgres is created in `./.data`, migrated, and seeded with demo jobs on first start.
+No database setup is needed for local development: `npm run dev` always uses an embedded Postgres in `./.data`, migrated and seeded with demo jobs on first start, even when `DATABASE_URL` is set. Use `npm run dev:neon` to work against the real database on purpose. The app never migrates or seeds a remote database; migrations run only through `npm run db:migrate -- --apply`.
 
 ### With Docker + Postgres
 
@@ -76,8 +76,9 @@ The container runs in production mode, so it also needs the Google and Resend va
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | prod | Neon pooled connection string (host contains `-pooler`). Empty → embedded PGlite (dev only). |
+| `DATABASE_URL` | prod | Neon pooled connection string (host contains `-pooler`). Used in production, and in development only with `npm run dev:neon`. |
 | `DATABASE_URL_DIRECT` | for migrations | Neon direct connection string, used by `npm run db:migrate` and `npm run doctor`. |
+| `DB_TARGET` | no | Development only. `remote` uses `DATABASE_URL` (set by `npm run dev:neon`); anything else uses local PGlite. |
 | `AUTH_SECRET` | prod | ≥32 random chars for signing sessions. |
 | `BETTER_AUTH_URL` | prod | Site base URL with no path; `https://` in production. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | prod | Google OAuth client. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
@@ -88,8 +89,6 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | no | Enables LLM analysis. |
 | `AI_MODEL` | no | Model override (defaults: `claude-sonnet-5-5`, `gpt-5-mini`). |
 | `AI_RATE_LIMIT_PER_MINUTE` | no | Per-user AI request limit (default 10). |
-| `MIGRATE_ON_BOOT` | no | Set `false` when running `npm run db:migrate` in your deploy pipeline. |
-| `SEED_DEMO_DATA` | no | Set `false` to skip demo jobs on an empty Postgres database. |
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend), printing pass or fail with the likely fix.
 
@@ -100,7 +99,8 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run dev` / `build` / `start` | Develop, build, run |
 | `npm run typecheck` · `lint` · `test` | Quality gates (all run in CI) |
 | `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
-| `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
+| `npm run dev:neon` | Develop against the real database in `DATABASE_URL` (Neon); `npm run dev` always uses local PGlite |
+| `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 
@@ -121,7 +121,7 @@ src/
     ai/                schemas.ts (Zod contracts), service.ts (providers, prompts, fallback)
     analysis/          taxonomy, scoring engine, market data, grading
     auth/              password hashing, JWT, session helpers
-    db/                Drizzle schema, connection (Postgres | PGlite), seed
+    db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     data.ts            read queries used by pages
     http.ts            route wrapper, ApiError, JSON body parsing
 drizzle/               generated SQL migrations
@@ -138,7 +138,7 @@ tests/                 Vitest suites
 
 ## Production checklist
 
-- [ ] Managed Postgres, `npm run db:migrate` in the pipeline, `MIGRATE_ON_BOOT=false`
+- [ ] `npm run db:migrate -- --apply` in the deploy pipeline
 - [ ] Swap the in-memory rate limiter (`lib/rate-limit.ts`) for Redis when running more than one instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
 - [ ] Replace demo jobs with a real source (licensed job APIs)

@@ -6,7 +6,10 @@ type NewJob = Omit<typeof jobs.$inferInsert, "postedAt">;
 
 const day = 86_400_000;
 
-/** Seeds demo job listings the first time an empty database boots. */
+/**
+ * Seeds demo job listings into an empty local PGlite database. Called only for PGlite
+ * (see db/index.ts): real job data in Neon comes from the licensed job APIs.
+ */
 export async function seedIfEmpty(db: Database) {
   const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(jobs);
   if ((row?.n ?? 0) > 0) return;

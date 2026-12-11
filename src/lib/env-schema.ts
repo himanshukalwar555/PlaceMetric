@@ -17,6 +17,8 @@ const raw = z.object({
 
   DATABASE_URL: text,
   DATABASE_URL_DIRECT: text,
+  // Development only: "remote" opts in to DATABASE_URL (npm run dev:neon); otherwise local PGlite.
+  DB_TARGET: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.enum(["local", "remote"]).optional()),
 
   AUTH_SECRET: text,
   BETTER_AUTH_URL: text,
@@ -73,6 +75,8 @@ const schema = raw
     if (e.DATABASE_URL_DIRECT && isNeonPooledUrl(e.DATABASE_URL_DIRECT)) {
       issue("DATABASE_URL_DIRECT", "is Neon's pooled connection string (host contains -pooler). Use the direct one; migrations need it.");
     }
+
+    if (e.DB_TARGET === "remote" && !e.DATABASE_URL) issue("DB_TARGET", "is remote but DATABASE_URL is not set");
 
     if (e.AUTH_SECRET && e.AUTH_SECRET.length < 32) issue("AUTH_SECRET", "must be at least 32 characters. Generate one with: openssl rand -base64 48");
 

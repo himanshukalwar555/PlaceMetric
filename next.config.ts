@@ -12,7 +12,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ["@electric-sql/pglite", "pg", "unpdf"],
+  // Loaded from node_modules at runtime: PGlite and its pgvector extension read their
+  // WASM and extension files from disk, which bundling breaks.
+  serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector", "pg", "unpdf"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

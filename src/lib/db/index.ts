@@ -5,35 +5,59 @@ import { env } from "../env";
 import { logger } from "../logger";
 import * as schema from "./schema";
 import { seedIfEmpty } from "./seed";
+import { resolveDbTarget, type DbTarget } from "./target";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
+export const dbTarget: DbTarget = resolveDbTarget(env);
+
+/**
+ * Remote databases (Neon, or any Postgres) are never migrated or seeded here:
+ * migrations run as a pipeline step (npm run db:migrate), which keeps serverless
+ * cold starts fast and means the app never changes the real database on its own.
+ */
 async function connect(): Promise<Database> {
-  if (env.DATABASE_URL) {
+  const target = dbTarget;
+
+  if (target.kind === "neon") {
+    // Serverless driver over WebSockets (Node 22+ provides a global WebSocket).
+    // A Pool, not the HTTP driver, because auth needs interactive transactions.
+    const { Pool } = await import("@neondatabase/serverless");
+    const { drizzle } = await import("drizzle-orm/neon-serverless");
+    const pool = new Pool({ connectionString: target.url, max: 5, idleTimeoutMillis: 10_000 });
+    pool.on("error", (err: Error) => logger.error("db_pool_error", { error: err.message }));
+    logger.info("db_connected", { driver: "neon", host: target.host });
+    return drizzle(pool, { schema }) as unknown as Database;
+  }
+
+  if (target.kind === "postgres") {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
-    const { migrate } = await import("drizzle-orm/node-postgres/migrator");
-    const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10, idleTimeoutMillis: 30_000 });
-    const db = drizzle(pool, { schema });
-    if (process.env.MIGRATE_ON_BOOT !== "false") await migrate(db, { migrationsFolder: MIGRATIONS });
-    if (process.env.SEED_DEMO_DATA !== "false") await seedIfEmpty(db as unknown as Database);
-    logger.info("db_connected", { driver: "postgres" });
-    return db as unknown as Database;
+    const pool = new Pool({ connectionString: target.url, max: 10, idleTimeoutMillis: 30_000 });
+    pool.on("error", (err) => logger.error("db_pool_error", { error: err.message }));
+    logger.info("db_connected", { driver: "postgres", host: target.host });
+    return drizzle(pool, { schema }) as unknown as Database;
   }
-  // Zero-setup local development: embedded Postgres (WASM) persisted to ./.data
+
+  // Local development and tests: embedded Postgres (WASM) with pgvector, persisted to
+  // ./.data. It is migrated and seeded with demo jobs automatically; nothing else is.
   const { PGlite } = await import("@electric-sql/pglite");
+  const { vector } = await import("@electric-sql/pglite-pgvector");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
-  const dataDir = process.env.NODE_ENV === "test" ? undefined : path.join(process.cwd(), ".data", "pglite");
+  const dataDir = target.persist ? path.join(process.cwd(), ".data", "pglite") : undefined;
   if (dataDir) mkdirSync(dataDir, { recursive: true });
-  const client = new PGlite(dataDir);
+  const client = new PGlite(dataDir, { extensions: { vector } });
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
   await seedIfEmpty(db as unknown as Database);
   logger.info("db_connected", { driver: "pglite", dataDir });
+  if (env.DATABASE_URL && env.NODE_ENV === "development") {
+    logger.info("db_local_by_default", { note: "DATABASE_URL is set but ignored; run `npm run dev:neon` to use it" });
+  }
   return db as unknown as Database;
 }
 
