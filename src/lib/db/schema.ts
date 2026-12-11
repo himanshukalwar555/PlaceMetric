@@ -16,8 +16,6 @@ export const users = pgTable("users", {
   targetRole: varchar("target_role", { length: 120 }),
   experience: experienceLevel("experience").default("entry").notNull(),
   college: varchar("college", { length: 200 }),
-  branch: varchar("branch", { length: 120 }),
-  cgpa: real("cgpa"),
   graduationYear: integer("graduation_year"),
   ...timestamps,
 });
@@ -148,32 +146,6 @@ export const savedJobs = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
 );
 
-export const placementDrives = pgTable("placement_drives", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  company: varchar("company", { length: 200 }).notNull(),
-  role: varchar("role", { length: 200 }).notNull(),
-  ctcLpa: real("ctc_lpa").notNull(),
-  location: varchar("location", { length: 120 }).notNull(),
-  driveDate: timestamp("drive_date", { withTimezone: true }).notNull(),
-  registrationDeadline: timestamp("registration_deadline", { withTimezone: true }).notNull(),
-  minCgpa: real("min_cgpa").notNull(),
-  eligibleBranches: jsonb("eligible_branches").$type<string[]>().notNull(),
-  graduationYears: jsonb("graduation_years").$type<number[]>().notNull(),
-  rounds: jsonb("rounds").$type<string[]>().notNull(),
-  skills: jsonb("skills").$type<string[]>().notNull(),
-  description: text("description").notNull(),
-});
-
-export const driveRegistrations = pgTable(
-  "drive_registrations",
-  {
-    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    driveId: uuid("drive_id").notNull().references(() => placementDrives.id, { onDelete: "cascade" }),
-    ...timestamps,
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.driveId] })],
-);
-
 export const assessmentStatus = pgEnum("assessment_status", ["in_progress", "submitted"]);
 
 export const assessments = pgTable(
@@ -240,4 +212,3 @@ export const supportTickets = pgTable("support_tickets", {
 
 export type User = typeof users.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
-export type PlacementDrive = typeof placementDrives.$inferSelect;

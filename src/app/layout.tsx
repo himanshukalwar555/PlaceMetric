@@ -5,7 +5,7 @@ import { Providers } from "@/components/app/providers";
 
 export const metadata: Metadata = {
   title: { default: "PlaceMetric — career intelligence for students", template: "%s · PlaceMetric" },
-  description: "Resume scoring, skill-gap analysis, mock interviews and placement drive tracking, powered by AI.",
+  description: "Resume scoring, skill-gap analysis, mock interviews and job matching, powered by AI.",
 };
 
 export const viewport: Viewport = {

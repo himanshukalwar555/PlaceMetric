@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2, ClipboardCheck, FileText, MessagesSquare, Radar, Route } from "lucide-react";
+import { ArrowUpRight, Briefcase, ClipboardCheck, FileText, MessagesSquare, Radar, Route } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/app/logo";
 import { getSession } from "@/lib/auth/session";
@@ -9,7 +9,7 @@ const FEATURES = [
   { icon: Radar, title: "Skill Analysis", body: "See which skills a target role screens for, and which ones your resume doesn't show yet." },
   { icon: Route, title: "Learning Path", body: "A week-by-week plan with a portfolio project for each phase. Tick goals off as you go." },
   { icon: MessagesSquare, title: "Mock Interview", body: "Behavioural, technical or system design practice, with coaching after every answer." },
-  { icon: Building2, title: "Placement Drives", body: "Upcoming campus drives, checked against your CGPA, branch and batch before you register." },
+  { icon: Briefcase, title: "Job Recommendations", body: "Openings ranked by how well your resume fits, with the skills you still need for each." },
   { icon: ClipboardCheck, title: "Assessments", body: "Timed skill tests. Score 70% or more and you earn a certificate you can share." },
 ];
 

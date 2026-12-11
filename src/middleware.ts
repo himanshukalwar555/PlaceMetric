@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth/token";
 
-const PROTECTED = ["/dashboard", "/career", "/skills", "/learning", "/resume", "/interview", "/jobs", "/drives", "/assessments", "/certificates", "/ideas", "/settings", "/help"];
+const PROTECTED = ["/dashboard", "/career", "/skills", "/learning", "/resume", "/interview", "/jobs", "/assessments", "/certificates", "/ideas", "/settings", "/help"];
 const AUTH_PAGES = ["/login", "/register"];
 
 export async function middleware(req: NextRequest) {

@@ -1,5 +1,5 @@
 import {
-  Award, Briefcase, Building2, ClipboardCheck, Compass, FileText, LayoutDashboard, Lightbulb, LifeBuoy, MessagesSquare, Radar, Route, Settings,
+  Award, Briefcase, ClipboardCheck, Compass, FileText, LayoutDashboard, Lightbulb, LifeBuoy, MessagesSquare, Radar, Route, Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -13,7 +13,6 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/resume", label: "Resume Analyzer", icon: FileText },
   { href: "/interview", label: "Mock Interview", icon: MessagesSquare },
   { href: "/jobs", label: "Job Recommendations", icon: Briefcase },
-  { href: "/drives", label: "Placement Drives", icon: Building2 },
 ];
 
 export const TOOLS_NAV: NavItem[] = [

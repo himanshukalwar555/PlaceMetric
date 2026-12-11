@@ -37,7 +37,7 @@ export function SupportForm() {
     >
       <Field label="Topic" htmlFor="topic">
         <Select id="topic" name="topic" defaultValue="ai_results">
-          <option value="account">Account and sign-in</option><option value="ai_results">Resume or AI results</option><option value="placement">Placement drives</option><option value="bug">Something isn&apos;t working</option><option value="other">Other</option>
+          <option value="account">Account and sign-in</option><option value="ai_results">Resume or AI results</option><option value="bug">Something isn&apos;t working</option><option value="other">Other</option>
         </Select>
       </Field>
       <Field label="Subject" htmlFor="subject" error={fields.subject?.[0]}><Input id="subject" name="subject" required /></Field>

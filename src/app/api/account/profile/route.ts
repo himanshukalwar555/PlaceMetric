@@ -18,8 +18,6 @@ export const PATCH = route(async (req) => {
       targetRole: orNull(b.targetRole),
       experience: b.experience,
       college: orNull(b.college),
-      branch: orNull(b.branch),
-      cgpa: orNull(b.cgpa),
       graduationYear: orNull(b.graduationYear),
     })
     .where(eq(schema.users.id, user.id));

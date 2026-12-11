@@ -137,7 +137,7 @@ ${clip(resumeText, 10_000)}
   );
 }
 
-export function careerInsights(resumeText: string, profile: { targetRole?: string | null; experience: string; branch?: string | null; graduationYear?: number | null }) {
+export function careerInsights(resumeText: string, profile: { targetRole?: string | null; experience: string; graduationYear?: number | null }) {
   return structured(
     "career_insights",
     careerInsightsSchema,

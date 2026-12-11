@@ -1,19 +1,18 @@
 # PlaceMetric — AI Career Intelligence Platform
 
-PlaceMetric helps students and early-career professionals get placement-ready. It scores resumes the way ATS software and recruiters do, maps skill gaps for a target role, builds a week-by-week learning path, runs AI mock interviews, recommends jobs, tracks campus placement drives, and issues certificates for passed skill assessments.
+PlaceMetric helps students and early-career professionals get placement-ready. It scores resumes the way ATS software and recruiters do, maps skill gaps for a target role, builds a week-by-week learning path, runs AI mock interviews, recommends jobs, and issues certificates for passed skill assessments.
 
 ## Modules
 
 | Area | What it does |
 |---|---|
-| **Dashboard** | Resume score trend, setup checklist, learning progress, upcoming drives, top job matches |
+| **Dashboard** | Resume score trend, setup checklist, learning progress, top job matches |
 | **Career Intelligence** | Best-fit career paths with fit %, demand, indicative India CTC (LPA), trending skills, next actions |
 | **Skill Analysis** | Readiness score for a target role, competency radar, matched vs. missing skills ranked by importance |
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
 | **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
 | **Mock Interview** | Behavioural / technical / system-design interviews with streamed coaching and a scored debrief |
 | **Job Recommendations** | Listings ranked by skill overlap, filters and saved jobs, plus "paste a JD" fit check with a cover-letter opener |
-| **Placement Drives** | Campus drives with CGPA/branch/batch eligibility checks, deadlines and registration |
 | **Assessments** | Timed 8-question MCQ tests; answers graded server-side; ≥70% issues a certificate |
 | **Certificates** | Earned and external certificates; printable certificate view |
 | **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
@@ -62,7 +61,7 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-No database setup is needed for local development: with `DATABASE_URL` empty, an embedded Postgres is created in `./.data`, migrated, and seeded with demo jobs and placement drives on first start.
+No database setup is needed for local development: with `DATABASE_URL` empty, an embedded Postgres is created in `./.data`, migrated, and seeded with demo jobs on first start.
 
 ### With Docker + Postgres
 
@@ -82,7 +81,7 @@ docker compose up --build    # app on :3000, Postgres on :5432
 | `AI_MODEL` | no | Model override (defaults: `claude-sonnet-5-5`, `gpt-5-mini`). |
 | `AI_RATE_LIMIT_PER_MINUTE` | no | Per-user AI request limit (default 10). |
 | `MIGRATE_ON_BOOT` | no | Set `false` when running `npm run db:migrate` in your deploy pipeline. |
-| `SEED_DEMO_DATA` | no | Set `false` to skip demo jobs/drives on an empty Postgres database. |
+| `SEED_DEMO_DATA` | no | Set `false` to skip demo jobs on an empty Postgres database. |
 
 ## Scripts
 
@@ -101,7 +100,7 @@ src/
   app/
     (auth)/            login, register
     (app)/             authenticated pages (one folder per module) + shared layout, loading, error
-    api/               route handlers (auth, resume, skills, learning, insights, jobs, drives,
+    api/               route handlers (auth, resume, skills, learning, insights, jobs,
                        interview, assessments, certificates, ideas, account, support, health)
   components/
     ui/                design-system primitives (Button, Panel, Field, Badge, ScoreDial…)
@@ -109,7 +108,7 @@ src/
   features/            client components for each module
   lib/
     ai/                schemas.ts (Zod contracts), service.ts (providers, prompts, fallback)
-    analysis/          taxonomy, scoring engine, market data, grading, eligibility
+    analysis/          taxonomy, scoring engine, market data, grading
     auth/              password hashing, JWT, session helpers
     db/                Drizzle schema, connection (Postgres | PGlite), seed
     data.ts            read queries used by pages
@@ -131,6 +130,6 @@ tests/                 Vitest suites
 - [ ] Managed Postgres, `npm run db:migrate` in the pipeline, `MIGRATE_ON_BOOT=false`
 - [ ] Swap the in-memory rate limiter (`lib/rate-limit.ts`) for Redis when running more than one instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
-- [ ] Replace demo jobs/drives with a real source (placement-cell admin panel or job API)
+- [ ] Replace demo jobs with a real source (licensed job APIs)
 - [ ] Email verification and password reset (an email provider is needed)
 - [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data

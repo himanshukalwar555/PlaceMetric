@@ -2,10 +2,6 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { extractSkills } from "./analysis/taxonomy";
-import type { User } from "./db/schema";
-import { checkEligibility } from "./analysis/eligibility";
-
-export { checkEligibility };
 
 const s = schema;
 
@@ -101,32 +97,14 @@ export async function recommendedJobs(userId: string) {
     .sort((a, b) => b.fit - a.fit || +b.job.postedAt - +a.job.postedAt);
 }
 
-export async function drivesFor(user: User) {
-  const db = await getDb();
-  const [drives, regs] = await Promise.all([
-    db.select().from(s.placementDrives).orderBy(s.placementDrives.driveDate),
-    db.select({ driveId: s.driveRegistrations.driveId }).from(s.driveRegistrations).where(eq(s.driveRegistrations.userId, user.id)),
-  ]);
-  const registered = new Set(regs.map((r) => r.driveId));
-  const now = Date.now();
-  return drives.map((d) => ({
-    drive: d,
-    registered: registered.has(d.id),
-    closed: +d.registrationDeadline < now,
-    past: +d.driveDate < now,
-    eligibility: checkEligibility(user, d),
-  }));
-}
-
 export async function dashboardStats(userId: string) {
   const db = await getDb();
-  const count = (table: typeof s.certificates | typeof s.interviewSessions | typeof s.driveRegistrations | typeof s.assessments) =>
+  const count = (table: typeof s.certificates | typeof s.interviewSessions | typeof s.assessments) =>
     db.select({ n: sql<number>`count(*)::int` }).from(table).where(eq(table.userId, userId)).then((r) => r[0]?.n ?? 0);
-  const [certs, interviews, drives, assessmentsTaken] = await Promise.all([
+  const [certs, interviews, assessmentsTaken] = await Promise.all([
     count(s.certificates),
     count(s.interviewSessions),
-    count(s.driveRegistrations),
     count(s.assessments),
   ]);
-  return { certs, interviews, drives, assessmentsTaken };
+  return { certs, interviews, assessmentsTaken };
 }

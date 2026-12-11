@@ -160,16 +160,11 @@ export const ideasRequest = z.object({
 });
 
 // ── Account ─────────────────────────────────────────────
-export { branches } from "../constants";
-import { branches } from "../constants";
-
 export const profileRequest = z.object({
   name: z.string().trim().min(2, "Enter your name").max(120),
   targetRole: z.string().trim().max(120).optional().or(z.literal("")),
   experience: z.enum(["student", "entry", "mid", "senior", "lead"]),
   college: z.string().trim().max(200).optional().or(z.literal("")),
-  branch: z.enum(branches).optional().or(z.literal("")),
-  cgpa: z.coerce.number().min(0).max(10).optional().or(z.literal("")),
   graduationYear: z.coerce.number().int().min(1990).max(2040).optional().or(z.literal("")),
 });
 
@@ -186,7 +181,7 @@ export const certificateRequest = z.object({
 });
 
 export const supportRequest = z.object({
-  topic: z.enum(["account", "ai_results", "placement", "bug", "other"]),
+  topic: z.enum(["account", "ai_results", "bug", "other"]),
   subject: z.string().trim().min(4, "Add a short subject").max(200),
   message: z.string().trim().min(20, "Describe the issue in a few sentences").max(4000),
 });

@@ -9,7 +9,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <SettingsForms profile={{ name: u.name, email: u.email, targetRole: u.targetRole, experience: u.experience, college: u.college, branch: u.branch, cgpa: u.cgpa, graduationYear: u.graduationYear }} />
+      <SettingsForms profile={{ name: u.name, email: u.email, targetRole: u.targetRole, experience: u.experience, college: u.college, graduationYear: u.graduationYear }} />
     </>
   );
 }

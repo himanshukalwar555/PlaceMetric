@@ -1,25 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { checkEligibility } from "@/lib/analysis/eligibility";
 import { gradeAssessment } from "@/lib/analysis/grading";
 import { signSession, verifySession } from "@/lib/auth/token";
 import { ApiError } from "@/lib/http";
 import { __resetRateLimit, rateLimit } from "@/lib/rate-limit";
-
-const drive = { minCgpa: 7.5, eligibleBranches: ["Computer Science"], graduationYears: [2026] };
-
-describe("placement eligibility", () => {
-  it("accepts a matching student", () => {
-    expect(checkEligibility({ cgpa: 8.1, branch: "Computer Science", graduationYear: 2026 }, drive).eligible).toBe(true);
-  });
-  it("lists every failed criterion", () => {
-    const r = checkEligibility({ cgpa: 7, branch: "Civil", graduationYear: 2025 }, drive);
-    expect(r.eligible).toBe(false);
-    expect(r.reasons).toHaveLength(3);
-  });
-  it("asks for missing profile data instead of guessing", () => {
-    expect(checkEligibility({ cgpa: null, branch: "Computer Science", graduationYear: 2026 }, drive).reasons[0]).toMatch(/Settings/);
-  });
-});
 
 describe("assessment grading", () => {
   const qs = [0, 1, 2, 3].map((answer) => ({ question: "q", options: ["a", "b", "c", "d"], answer, explanation: "e" }));

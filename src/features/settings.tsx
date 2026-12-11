@@ -4,10 +4,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Panel, PanelHeader, Select } from "@/components/ui/primitives";
-import { branches } from "@/lib/constants";
 import { api, ClientApiError } from "@/lib/client";
 
-type Profile = { name: string; email: string; targetRole: string | null; experience: string; college: string | null; branch: string | null; cgpa: number | null; graduationYear: number | null };
+type Profile = { name: string; email: string; targetRole: string | null; experience: string; college: string | null; graduationYear: number | null };
 
 function useForm(url: string, method: string, success: string, after?: () => void) {
   const [loading, setLoading] = useState(false);
@@ -43,7 +42,7 @@ export function SettingsForms({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6">
       <Panel>
-        <PanelHeader title="Profile" description="Used to personalise reports and check placement drive eligibility." />
+        <PanelHeader title="Profile" description="Used to personalise your reports, job matches and learning path." />
         <form onSubmit={p.onSubmit} className="grid gap-4 p-5 sm:grid-cols-2">
           <Field label="Full name" htmlFor="name" error={p.fields.name?.[0]}><Input id="name" name="name" defaultValue={profile.name} required /></Field>
           <Field label="Email" htmlFor="email" hint="Contact support to change your email"><Input id="email" value={profile.email} disabled /></Field>
@@ -54,10 +53,6 @@ export function SettingsForms({ profile }: { profile: Profile }) {
             </Select>
           </Field>
           <Field label="College" htmlFor="college"><Input id="college" name="college" defaultValue={profile.college ?? ""} /></Field>
-          <Field label="Branch" htmlFor="branch">
-            <Select id="branch" name="branch" defaultValue={profile.branch ?? ""}><option value="">Select branch</option>{branches.map((b) => <option key={b}>{b}</option>)}</Select>
-          </Field>
-          <Field label="CGPA" htmlFor="cgpa" hint="On a 10-point scale" error={p.fields.cgpa?.[0]}><Input id="cgpa" name="cgpa" type="number" step="0.01" min="0" max="10" defaultValue={profile.cgpa ?? ""} /></Field>
           <Field label="Graduation year" htmlFor="graduationYear" error={p.fields.graduationYear?.[0]}>
             <Select id="graduationYear" name="graduationYear" defaultValue={profile.graduationYear ?? ""}><option value="">Select year</option>{Array.from({ length: 8 }, (_, i) => year - 3 + i).map((y) => <option key={y}>{y}</option>)}</Select>
           </Field>

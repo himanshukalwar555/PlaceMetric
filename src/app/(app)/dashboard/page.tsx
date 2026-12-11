@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge, Meter, Panel, PanelHeader, ScoreDial } from "@/components/ui/primitives";
+import { Meter, Panel, PanelHeader, ScoreDial } from "@/components/ui/primitives";
 import { ScoreTrend } from "@/features/score-trend";
 import { requireUser } from "@/lib/auth/session";
-import { analysisHistory, dashboardStats, drivesFor, latestAnalysis, latestSkillGap, learningProgressFor, recommendedJobs } from "@/lib/data";
+import { analysisHistory, dashboardStats, latestAnalysis, latestSkillGap, learningProgressFor, recommendedJobs } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
@@ -16,19 +16,18 @@ function greeting() {
 
 export default async function Dashboard() {
   const user = await requireUser();
-  const [analysis, history, gap, stats, drives, jobs] = await Promise.all([
-    latestAnalysis(user.id), analysisHistory(user.id, 10), latestSkillGap(user.id), dashboardStats(user.id), drivesFor(user), recommendedJobs(user.id),
+  const [analysis, history, gap, stats, jobs] = await Promise.all([
+    latestAnalysis(user.id), analysisHistory(user.id, 10), latestSkillGap(user.id), dashboardStats(user.id), recommendedJobs(user.id),
   ]);
   const progress = gap ? await learningProgressFor(gap.id) : [];
   const totalGoals = gap?.result.roadmap.reduce((n, p) => n + p.goals.length, 0) ?? 0;
   const pathPct = totalGoals ? Math.round((progress.length / totalGoals) * 100) : 0;
-  const upcoming = drives.filter((d) => !d.past && !d.closed).slice(0, 3);
-  const profileDone = user.cgpa != null && !!user.branch && !!user.graduationYear;
+  const profileDone = !!user.targetRole;
 
   const steps = [
     { done: !!analysis, label: "Analyse your resume", href: "/resume" },
     { done: !!gap, label: "Pick a target role", href: "/skills" },
-    { done: profileDone, label: "Add academic details", href: "/settings" },
+    { done: profileDone, label: "Complete your profile", href: "/settings" },
     { done: stats.interviews > 0, label: "Do a mock interview", href: "/interview" },
     { done: stats.certs > 0, label: "Earn a certificate", href: "/assessments" },
   ];
@@ -79,7 +78,7 @@ export default async function Dashboard() {
         </Panel>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel>
           <PanelHeader title="Learning path" action={gap && <Link href="/learning" className="text-sm text-brand hover:underline">Continue</Link>} />
           <div className="p-5">
@@ -97,22 +96,6 @@ export default async function Dashboard() {
         </Panel>
 
         <Panel>
-          <PanelHeader title="Upcoming drives" action={<Link href="/drives" className="text-sm text-brand hover:underline">All drives</Link>} />
-          <ul className="divide-y divide-line">
-            {upcoming.map(({ drive: d, eligibility, registered }) => (
-              <li key={d.id} className="px-5 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{d.company}</span>
-                  {registered ? <Badge tone="brand">Registered</Badge> : eligibility.eligible ? <Badge tone="good">Eligible</Badge> : null}
-                </div>
-                <div className="mt-0.5 flex items-center gap-1 text-xs text-muted"><CalendarDays className="size-3" /> {formatDate(d.driveDate)} · <span>₹{d.ctcLpa} LPA</span></div>
-              </li>
-            ))}
-            {!upcoming.length && <li className="px-5 py-6 text-sm text-muted">No open drives right now.</li>}
-          </ul>
-        </Panel>
-
-        <Panel>
           <PanelHeader title="Top job matches" action={<Link href="/jobs" className="text-sm text-brand hover:underline">All jobs</Link>} />
           <ul className="divide-y divide-line">
             {jobs.slice(0, 3).map(({ job, fit }) => (
@@ -126,12 +109,11 @@ export default async function Dashboard() {
       </div>
 
       <Panel className="mt-6">
-        <dl className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
+        <dl className="grid grid-cols-2 divide-line sm:grid-cols-3 sm:divide-x">
           {[
             { k: "Mock interviews", v: stats.interviews, href: "/interview" },
             { k: "Assessments taken", v: stats.assessmentsTaken, href: "/assessments" },
             { k: "Certificates", v: stats.certs, href: "/certificates" },
-            { k: "Drives registered", v: stats.drives, href: "/drives" },
           ].map((s) => (
             <Link key={s.k} href={s.href} className="group px-5 py-4 hover:bg-sunken">
               <dt className="flex items-center justify-between text-sm text-muted">{s.k}<ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" /></dt>
