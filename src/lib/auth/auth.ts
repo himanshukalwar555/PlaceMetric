@@ -210,7 +210,9 @@ const globalForAuth = globalThis as unknown as { __auth?: Promise<Auth> };
 export function getAuth(): Promise<Auth> {
   if (!globalForAuth.__auth) {
     globalForAuth.__auth = (async () => {
-      const [{ getDb }, { env }, { sendEmail }] = await Promise.all([import("../db"), import("../env"), import("../email")]);
+      const [{ getDb }, envModule, { sendEmail }] = await Promise.all([import("../db"), import("../env"), import("../email")]);
+      envModule.assertValidEnv();
+      const { env } = envModule;
       const baseURL = env.BETTER_AUTH_URL ?? "http://localhost:3000";
       return createAuth({
         db: await getDb(),

@@ -40,6 +40,15 @@ describe("environment validation", () => {
     expect(parseEnv({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build" }).ok).toBe(true);
   });
 
+  it("validates nothing during next build, so Vercel's [SENSITIVE] placeholders pass", () => {
+    const placeholders = Object.fromEntries(Object.keys(valid).filter((k) => k !== "NODE_ENV").map((k) => [k, "[SENSITIVE]"]));
+    const build = parseEnv({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build", ...placeholders, AI_RATE_LIMIT_PER_MINUTE: "[SENSITIVE]" });
+    expect(build.ok).toBe(true);
+    if (build.ok) expect(build.env.AI_RATE_LIMIT_PER_MINUTE).toBe(10);
+    const strict = parseEnv({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build", ...placeholders }, { strict: true });
+    expect(strict.ok).toBe(false);
+  });
+
   it("treats blank values as missing", () => {
     expect(issuesFor({ AUTH_SECRET: "   " })).toEqual(["AUTH_SECRET is required in production"]);
   });

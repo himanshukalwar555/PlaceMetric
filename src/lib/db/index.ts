@@ -1,7 +1,7 @@
 import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { env } from "../env";
+import { assertValidEnv, env } from "../env";
 import { logger } from "../logger";
 import * as schema from "./schema";
 import { seedIfEmpty } from "./seed";
@@ -16,9 +16,11 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
  * Resolved on first connection, not at import: `next build` imports every route to
  * collect page data, and CI builds without runtime secrets. A production server with
  * no DATABASE_URL still refuses to start (src/instrumentation.ts validates the whole
- * environment first), and this throws on first use if that check is ever bypassed.
+ * environment first), and this validates again on first use, so a bypassed check or
+ * build-time placeholders such as "[SENSITIVE]" never reach a connection.
  */
 function dbTarget(): DbTarget {
+  assertValidEnv();
   return resolveDbTarget(env);
 }
 

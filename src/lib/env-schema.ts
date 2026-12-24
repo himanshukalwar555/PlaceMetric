@@ -64,6 +64,11 @@ export function senderAddress(from: string) {
   return address && EMAIL.test(address) ? address : null;
 }
 
+const normalise = <T extends z.infer<typeof raw>>(e: T) => ({
+  ...e,
+  ADMIN_EMAILS: e.ADMIN_EMAILS?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) ?? [],
+});
+
 const schema = raw
   .superRefine((e, ctx) => {
     const issue = (name: string, message: string) => ctx.addIssue({ code: "custom", path: [name], message });
@@ -108,22 +113,38 @@ const schema = raw
       if (!EMAIL.test(a)) issue("ADMIN_EMAILS", `"${a}" is not an email address; use a comma-separated list`);
     }
 
-    // `next build` evaluates server modules without runtime secrets (in CI, for example).
-    const building = e.NEXT_PHASE === "phase-production-build";
-    if (e.NODE_ENV === "production" && !building) {
+    if (e.NODE_ENV === "production") {
       for (const name of REQUIRED_IN_PRODUCTION) if (!e[name]) issue(name, "is required in production");
     }
   })
-  .transform((e) => ({
-    ...e,
-    ADMIN_EMAILS: e.ADMIN_EMAILS?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) ?? [],
-  }));
+  .transform(normalise);
 
 export type Env = z.infer<typeof schema>;
 
 export type EnvResult = { ok: true; env: Env } | { ok: false; issues: string[] };
 
-export function parseEnv(source: Record<string, string | undefined>): EnvResult {
+export const isBuildPhase = (source: Record<string, string | undefined>) => source.NEXT_PHASE === "phase-production-build";
+
+/**
+ * `next build` evaluates server modules to collect page data, with no runtime
+ * secrets (CI) or with placeholders (Vercel hands Sensitive variables to
+ * `vercel pull` as "[SENSITIVE]"). Nothing is validated then: values are read as
+ * they are, and any that do not even have the right type fall back to defaults.
+ * The server validates strictly at start (src/instrumentation.ts) and again on
+ * first use of the database and auth (`strict`), whatever NEXT_PHASE says.
+ */
+function readWithoutValidation(source: Record<string, string | undefined>): Env {
+  const copy = { ...source };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = raw.safeParse(copy);
+    if (r.success) return normalise(r.data);
+    for (const i of r.error.issues) delete copy[String(i.path[0])];
+  }
+  return normalise(raw.parse({}));
+}
+
+export function parseEnv(source: Record<string, string | undefined>, options: { strict?: boolean } = {}): EnvResult {
+  if (!options.strict && isBuildPhase(source)) return { ok: true, env: readWithoutValidation(source) };
   const r = schema.safeParse(source);
   if (r.success) return { ok: true, env: r.data };
   return { ok: false, issues: r.error.issues.map((i) => `${i.path.join(".") || "env"} ${i.message}`) };

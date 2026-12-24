@@ -48,6 +48,43 @@ describe("startup configuration", { timeout: 30_000 }, () => {
     await expect(getDb()).rejects.toThrow("DATABASE_URL is required in production");
   });
 
+  // Vercel hands Sensitive variables to `vercel pull` as this placeholder.
+  const sensitive = (phase?: string) => {
+    productionEnv(phase);
+    vi.stubEnv("BETTER_AUTH_URL", "https://placemetric.vercel.app");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "123-abc.apps.googleusercontent.com");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "GOCSPX-secret");
+    vi.stubEnv("EMAIL_FROM", "PlaceMetric <onboarding@resend.dev>");
+    for (const name of SENSITIVE) vi.stubEnv(name, "[SENSITIVE]");
+  };
+  const SENSITIVE = ["DATABASE_URL", "AUTH_SECRET", "RESEND_API_KEY", "ADMIN_EMAILS"];
+
+  it("lets next build import the database and auth modules when secrets are [SENSITIVE] placeholders", async () => {
+    sensitive("phase-production-build");
+    await expect(import("@/instrumentation").then((m) => m.register())).resolves.toBeUndefined();
+    await expect(import("@/lib/db")).resolves.toBeDefined();
+    await expect(import("@/lib/auth/session")).resolves.toBeDefined();
+  });
+
+  it("refuses to start a production server whose secrets are [SENSITIVE] placeholders, listing all four", async () => {
+    sensitive();
+    const { register } = await import("@/instrumentation");
+    const error = await register().then(() => null, (e: Error) => e);
+    expect(error?.message).toMatch(/^Invalid environment configuration \(4 problems\)/);
+    expect(error?.message).toContain("DATABASE_URL must be a connection string starting with postgres://");
+    expect(error?.message).toContain("AUTH_SECRET must be at least 32 characters");
+    expect(error?.message).toContain("RESEND_API_KEY should start with re_");
+    expect(error?.message).toContain('ADMIN_EMAILS "[SENSITIVE]" is not an email address');
+  });
+
+  it("refuses to connect with [SENSITIVE] placeholders even if NEXT_PHASE still says build", async () => {
+    sensitive("phase-production-build");
+    const { getDb } = await import("@/lib/db");
+    await expect(getDb()).rejects.toThrow("DATABASE_URL must be a connection string");
+    const { getAuth } = await import("@/lib/auth/auth");
+    await expect(getAuth()).rejects.toThrow("AUTH_SECRET must be at least 32 characters");
+  });
+
   it("keeps build:ci's list of required variables in step with the env schema", () => {
     const script = readFileSync(path.join(process.cwd(), "scripts", "build-ci.mjs"), "utf8");
     const list = /const REQUIRED = (\[[^\]]*\]);/.exec(script)?.[1];
