@@ -26,11 +26,14 @@ type Request = {
   providers: readonly Provider[];
   prompt: RedactedPrompt;
   onAttempt(attempt: Attempt): void;
-  /** For all attempts together. The routes may run for 60 seconds, and the offline engine and the database need some of that. */
-  budgetMs?: number;
+  deadlineMs?: number;
 };
 
-const BUDGET_MS = 50_000;
+/**
+ * For all attempts together. Once it is reached, the attempt that is running is stopped and no other is made, so that
+ * the offline engine answers. The routes may run for 60 seconds, and the engine and the database need some of that.
+ */
+export const CHAIN_DEADLINE_MS = 45_000;
 /** With less time than this left, another attempt would only delay the offline engine. */
 const SHORTEST_ATTEMPT_MS = 3_000;
 /** How long a streamed reply may take to start, and then to continue. */
@@ -98,8 +101,8 @@ export async function ask<T>(provider: Provider, prompt: RedactedPrompt, schema:
 }
 
 /** A structured answer that fits the schema, from the first provider that manages one. Each provider may repair its output once. */
-export async function generate<T>({ providers, prompt, schema, onAttempt, budgetMs = BUDGET_MS }: Request & { schema: z.ZodType<T> }): Promise<{ output: T; provider: AIProviderName } | null> {
-  const deadline = performance.now() + budgetMs;
+export async function generate<T>({ providers, prompt, schema, onAttempt, deadlineMs = CHAIN_DEADLINE_MS }: Request & { schema: z.ZodType<T> }): Promise<{ output: T; provider: AIProviderName } | null> {
+  const deadline = performance.now() + deadlineMs;
   for (const provider of providers) {
     let repair: Repair | undefined;
     for (const attempt of [1, 2] as const) {
@@ -119,8 +122,8 @@ export async function generate<T>({ providers, prompt, schema, onAttempt, budget
  * Streams plain text to `send`, with the candidate's name put back. The next provider is tried only while nothing has
  * been sent: after that a reply that breaks off stays as it is, because starting again would repeat it.
  */
-export async function stream({ providers, prompt, onAttempt, send, budgetMs = BUDGET_MS }: Request & { send(text: string): void }): Promise<AIProviderName | null> {
-  const deadline = performance.now() + budgetMs;
+export async function stream({ providers, prompt, onAttempt, send, deadlineMs = CHAIN_DEADLINE_MS }: Request & { send(text: string): void }): Promise<AIProviderName | null> {
+  const deadline = performance.now() + deadlineMs;
   for (const provider of providers) {
     const left = timeLeft(deadline);
     if (left < SHORTEST_ATTEMPT_MS) return null;

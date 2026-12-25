@@ -33,12 +33,19 @@ type Body = {
   chat_template_kwargs?: unknown;
   stream?: boolean;
 };
-type Reply = (body: Body) => Response;
+type Reply = (body: Body, signal: AbortSignal) => Response | Promise<Response>;
 
 const usage = { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 };
 const completion = (output: unknown): Reply => () =>
   Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: typeof output === "string" ? output : JSON.stringify(output) }, finish_reason: "stop" }], usage });
 const status = (code: number, body: unknown = { error: { message: "Ledgerbird" } }): Reply => () => Response.json(body, { status: code });
+/** Never answers. Like fetch, it also stops when the signal was aborted before it started. */
+const silent: Reply = (_, signal) =>
+  new Promise((_, reject) => {
+    const stop = () => reject(signal.reason);
+    if (signal.aborted) stop();
+    else signal.addEventListener("abort", stop);
+  });
 const chunks = (...pieces: string[]): Reply => () => {
   const events = [...pieces.map((content) => ({ choices: [{ index: 0, delta: { content }, finish_reason: null }] })), { choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage, x_groq: { usage } }];
   const lines = events.map((e) => `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: "m", ...e })}\n\n`);
@@ -59,7 +66,22 @@ function answer(replies: Partial<Record<Name, Reply | Reply[]>>) {
     const reply = [replies[to] ?? []].flat()[sent.filter((s) => s.to === to).length];
     sent.push({ to, body });
     if (!reply) throw new Error(`${to} was asked more often than expected`);
-    return reply(body);
+    // Not the signal of `req`, which stops following this one as soon as `req` is garbage collected.
+    return reply(body, init!.signal!);
+  });
+}
+
+/** Waiting for a provider takes no time here. The clock stands still, except that it moves on by the time a wait would have taken. */
+function skipWaiting() {
+  let now = Math.floor(performance.now()); // Fractions would not add up exactly.
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const controller = new AbortController();
+    setTimeout(() => {
+      now += ms;
+      controller.abort(new DOMException("Too late", "TimeoutError"));
+    }, 50);
+    return controller.signal;
   });
 }
 
@@ -116,6 +138,16 @@ describe("AI service", { timeout: 30_000 }, () => {
       expect(text).toContain("ledgerbird");
       expect(PERSONAL.filter((p) => text.includes(p))).toEqual([]);
     }
+  });
+
+  it("gives up on silent providers after 45 seconds and answers with the offline engine", async () => {
+    const { analyzeResume } = await load();
+    answer({ groq: silent, nim: silent });
+    skipWaiting();
+    expect(await analyzeResume(RESUME, me())).toEqual({ result: analyzeResumeHeuristically(RESUME), provider: "offline" });
+    expect(await summary()).toEqual(["groq 1 timeout timeout", "nim 1 timeout timeout", "offline 1 ok"]);
+    // NIM alone may take 30 seconds, but only 25 were left.
+    expect(Object.fromEntries((await rows()).map((r) => [r.provider, r.latencyMs]))).toEqual({ groq: 20_000, nim: 25_000, offline: 0 });
   });
 
   it("records every attempt at a request, without the prompt or the output", async () => {

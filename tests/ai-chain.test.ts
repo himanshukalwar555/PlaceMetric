@@ -2,7 +2,7 @@ import { APICallError } from "ai";
 import { convertArrayToReadableStream, MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ask, generate, stream, type Attempt } from "@/lib/ai/chain";
+import { ask, CHAIN_DEADLINE_MS, generate, stream, type Attempt } from "@/lib/ai/chain";
 import { PROMPTS } from "@/lib/ai/prompts";
 import { providerChain, type Provider } from "@/lib/ai/providers";
 import { redact } from "@/lib/ai/redact";
@@ -25,9 +25,15 @@ const httpError = (statusCode: number | undefined, body?: unknown, cause?: unkno
   new APICallError({ message: "Priya's resume", url: "https://example.com", requestBodyValues: {}, statusCode, responseBody: typeof body === "string" ? body : JSON.stringify(body), cause });
 const rejectedByGroq = (output: unknown) => httpError(400, { error: { message: "Priya", code: "json_validate_failed", failed_generation: output } });
 
-/** What a mock model does with one request: answers with this text, fails, or never answers. */
-type Reply = string | Error | { cutOff: string } | "never";
-const never = (signal?: AbortSignal) => new Promise<never>((_, reject) => signal?.addEventListener("abort", () => reject(signal.reason)));
+/** What a mock model does with one request: answers with this text (at once or after some seconds), fails, or never answers. */
+type Reply = string | Error | { cutOff: string } | { text: string; after: number } | "never";
+const never = (signal?: AbortSignal) =>
+  new Promise<never>((_, reject) => {
+    const stop = () => reject(signal!.reason);
+    if (signal?.aborted) stop();
+    else signal?.addEventListener("abort", stop);
+  });
+const seconds = (n: number) => new Promise<void>((resolve) => setTimeout(resolve, n * 1_000));
 
 type Mock = Provider & { model: MockLanguageModelV4 };
 const provider = (name: Provider["name"], model: MockLanguageModelV4, over: Partial<Provider> = {}): Mock =>
@@ -40,8 +46,10 @@ function answering(name: Provider["name"], replies: Reply[], over?: Partial<Prov
       if (reply === undefined) throw new Error("Asked more often than expected");
       if (reply === "never") return never(abortSignal);
       if (reply instanceof Error) throw reply;
-      const text = typeof reply === "string" ? reply : reply.cutOff;
-      return { content: text ? [{ type: "text", text }] : [], finishReason: finished(typeof reply === "string" ? "stop" : "length"), usage, warnings: [] };
+      const answer = { text: "", cutOff: "", after: 0, ...(typeof reply === "string" ? { text: reply } : reply) };
+      if (answer.after) await Promise.race([seconds(answer.after), never(abortSignal)]);
+      const text = answer.cutOff || answer.text;
+      return { content: text ? [{ type: "text", text }] : [], finishReason: finished(answer.cutOff ? "length" : "stop"), usage, warnings: [] };
     },
   });
   return provider(name, model, over);
@@ -51,7 +59,31 @@ let attempts: Attempt[];
 const onAttempt = (a: Attempt) => void attempts.push(a);
 /** "groq 1 ok", "nim 2 invalid_output schema_mismatch"… */
 const seen = () => attempts.map((a) => [a.provider, a.attempt, a.status, a.errorCode].filter((v) => v !== null).join(" "));
-const run = (providers: Provider[], budgetMs?: number) => generate({ providers, prompt, schema, onAttempt, budgetMs });
+const run = (providers: Provider[], deadlineMs?: number) => generate({ providers, prompt, schema, onAttempt, deadlineMs });
+
+/** A clock that only the test moves. AbortSignal.timeout() would keep real time, so it gets a timer on this clock. */
+function stopClock() {
+  vi.useFakeTimers();
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException("Too late", "TimeoutError")), ms);
+    return controller.signal;
+  });
+}
+/** Whether the answer is there after so many seconds more. */
+async function doneAfter(answer: Promise<unknown>, n: number) {
+  let done = false;
+  void answer.then(() => (done = true));
+  await vi.advanceTimersByTimeAsync(n * 1_000);
+  return done;
+}
+/** The two providers as the app sets them up, with their own time limits. */
+const [GROQ, NIM] = providerChain({ ...parsedEnv(), GROQ_API_KEY: "gsk_x", NVIDIA_API_KEY: "nvapi-x" });
+function parsedEnv(vars: Record<string, string> = {}) {
+  const parsed = parseEnv({ NODE_ENV: "development", ...vars });
+  if (!parsed.ok) throw new Error(parsed.issues.join());
+  return parsed.env;
+}
 
 beforeEach(() => {
   attempts = [];
@@ -62,11 +94,7 @@ afterEach(() => {
 });
 
 describe("which providers are tried", () => {
-  const names = (vars: Record<string, string>) => {
-    const parsed = parseEnv({ NODE_ENV: "development", ...vars });
-    if (!parsed.ok) throw new Error(parsed.issues.join());
-    return providerChain(parsed.env).map((p) => `${p.name}:${p.modelId}`);
-  };
+  const names = (vars: Record<string, string>) => providerChain(parsedEnv(vars)).map((p) => `${p.name}:${p.modelId}`);
   const keys = { GROQ_API_KEY: "gsk_x", NVIDIA_API_KEY: "nvapi-x", NIM_MODEL: "a/b" };
 
   it("Groq, then NIM", () => expect(names(keys)).toEqual(["groq:openai/gpt-oss-120b", "nim:a/b"]));
@@ -82,10 +110,9 @@ describe("which providers are tried", () => {
     expect(names({ ...keys, AI_PROVIDER: "offline" })).toEqual([]);
   });
   it("another Groq model, without the reasoning setting that only gpt-oss takes", () => {
-    const parsed = parseEnv({ GROQ_API_KEY: "gsk_x", GROQ_MODEL: "llama-9" });
-    if (!parsed.ok) throw new Error();
-    expect(providerChain(parsed.env)[0]).toMatchObject({ modelId: "llama-9", options: { groq: { strictJsonSchema: true } } });
-    expect(providerChain(parsed.env)[0]!.options.groq).not.toHaveProperty("reasoningEffort");
+    const [groq] = providerChain(parsedEnv({ GROQ_API_KEY: "gsk_x", GROQ_MODEL: "llama-9" }));
+    expect(groq).toMatchObject({ modelId: "llama-9", options: { groq: { strictJsonSchema: true } } });
+    expect(groq!.options.groq).not.toHaveProperty("reasoningEffort");
   });
 });
 
@@ -144,6 +171,13 @@ describe("structured answers", () => {
     expect(request).toMatchObject({ role: "user", content: [{ type: "text", text: expect.stringContaining(problem) }] });
   });
 
+  it("are sent back with everything that is wrong with them", async () => {
+    const groq = answering("groq", ['{"score":700}', GOOD]);
+    await run([groq]);
+    const request = JSON.stringify(groq.model.doGenerateCalls[1]!.prompt.at(-1));
+    expect(request).toContain("- score: Too big: expected number to be <=100\\n- note: Invalid input: expected string, received undefined");
+  });
+
   it("are not repaired twice", async () => {
     const [groq, nim] = [answering("groq", [BAD, BAD]), answering("nim", [BAD, GOOD])];
     expect(await run([groq, nim])).toEqual({ output: PARSED, provider: "nim" });
@@ -193,6 +227,49 @@ describe("structured answers", () => {
     expect(b!.prompt[0]).toMatchObject({ role: "system", content: expect.stringContaining(`${prompt.system}\n\nReply with one JSON object that fits this JSON Schema:\n{`) });
     expect((b!.prompt[0] as { content: string }).content).toContain('"maximum":100');
     for (const call of [a, b]) expect(call!.responseFormat).toMatchObject({ type: "json", schema: { required: ["score", "note"], additionalProperties: false } });
+  });
+});
+
+describe("the deadline of 45 seconds", () => {
+  const groq = (...replies: Reply[]) => answering("groq", replies, { timeoutMs: GROQ!.timeoutMs });
+  const nim = (...replies: Reply[]) => answering("nim", replies, { timeoutMs: NIM!.timeoutMs });
+  const waited = () => attempts.map((a) => a.latencyMs / 1_000);
+  beforeEach(stopClock);
+
+  it("is what all attempts together get, and leaves the routes time for the offline engine", () => {
+    expect(CHAIN_DEADLINE_MS).toBe(45_000);
+    // Without it, one silent attempt at each provider would already take longer.
+    expect(GROQ!.timeoutMs + NIM!.timeoutMs).toBeGreaterThan(CHAIN_DEADLINE_MS);
+  });
+
+  it("stops the attempt that is running and gives up, so the offline engine can answer", async () => {
+    const answer = run([groq("never"), nim("never")]);
+    expect(await doneAfter(answer, 44.9)).toBe(false);
+    expect(await doneAfter(answer, 0.2)).toBe(true);
+    expect(await answer).toBeNull();
+    expect(seen()).toEqual(["groq 1 timeout timeout", "nim 1 timeout timeout"]);
+    expect(waited()).toEqual([20, 25]);
+  });
+
+  it("also covers the repairs", async () => {
+    const answer = run([groq({ text: BAD, after: 15 }, "never"), nim({ text: BAD, after: 6 }, "never")]);
+    expect(await doneAfter(answer, 45.1)).toBe(true);
+    expect(await answer).toBeNull();
+    expect(seen()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 timeout timeout", "nim 1 invalid_output schema_mismatch", "nim 2 timeout timeout"]);
+    expect(waited()).toEqual([15, 20, 6, 4]);
+  });
+
+  it("starts nothing that could not finish in time", async () => {
+    const answer = run([groq({ text: BAD, after: 19 }, { text: BAD, after: 19 }), nim({ text: BAD, after: 5 }, GOOD)]);
+    expect(await doneAfter(answer, 43.1)).toBe(true);
+    expect(await answer).toBeNull();
+    expect(waited()).toEqual([19, 19, 5]);
+  });
+
+  it("does not touch an answer that comes just in time", async () => {
+    const answer = run([groq("never"), nim({ text: GOOD, after: 24.9 })]);
+    await doneAfter(answer, 45);
+    expect(await answer).toEqual({ output: PARSED, provider: "nim" });
   });
 });
 
@@ -268,6 +345,33 @@ describe("streamed answers", () => {
     expect(await answer).toBe("groq");
     expect(sent.join("")).toBe("Good, [CANDIDATE");
     expect(seen()).toEqual(["groq 1 timeout timeout"]);
+  });
+
+  it("end at the deadline, however long the model goes on", async () => {
+    stopClock();
+    const model = new MockLanguageModelV4({
+      doStream: async ({ abortSignal }) => ({
+        stream: new ReadableStream({
+          async start(controller) {
+            controller.enqueue({ type: "text-start", id: "1" });
+            abortSignal!.addEventListener("abort", () => controller.error(abortSignal!.reason));
+            for (let i = 1; !abortSignal!.aborted; i++) {
+              controller.enqueue({ type: "text-delta", id: "1", delta: `${i} ` });
+              await seconds(8);
+            }
+          },
+        }),
+      }),
+    });
+    const nim = streaming("nim", ["Hello"]);
+    const answer = go(provider("groq", model), nim);
+    expect(await doneAfter(answer, 44.9)).toBe(false);
+    expect(await doneAfter(answer, 0.2)).toBe(true);
+    expect(await answer).toBe("groq");
+    // What was sent stays, and no other provider starts again.
+    expect(sent.join("")).toBe("1 2 3 4 5 6 ");
+    expect(attempts).toMatchObject([{ provider: "groq", status: "timeout", latencyMs: 45_000 }]);
+    expect(nim.model.doStreamCalls).toHaveLength(0);
   });
 
   it("are null when no provider has one", async () => {
