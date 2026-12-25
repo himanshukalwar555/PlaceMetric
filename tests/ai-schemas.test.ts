@@ -8,9 +8,8 @@ import {
   actionPages, careerInsightsSchema, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizSchema, RESUME_SECTIONS, resumeAnalysisSchema, skillGapSchema,
 } from "@/lib/ai/schemas";
 import { analyzeResumeHeuristically, interviewFeedbackHeuristically, jobMatchHeuristically, resolveRole, skillGapHeuristically } from "@/lib/analysis/engine";
-import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
 import { careerInsightsHeuristically, ideasHeuristically } from "@/lib/analysis/market";
-import { quizWithAnswersAt } from "./fixtures/quiz";
+import { quizDraft } from "./fixtures/quiz";
 
 // The rules for what a model returns. When one is broken, the model gets the message tested here and one more try.
 
@@ -37,7 +36,7 @@ const good = {
   skillGap: skillGapHeuristically(RESUME, "Backend Engineer"),
   jobMatch: jobMatchHeuristically(RESUME, "Ledgerline needs a backend engineer with Java and Kafka."),
   careerInsights: careerInsightsHeuristically(RESUME, "Backend Engineer"),
-  quiz: quizWithAnswersAt("01230123"),
+  quiz: quizDraft(),
   ideas: { ideas: ideasHeuristically(RESUME, "", "beginner") },
   interviewFeedback: interviewFeedbackHeuristically(interview(["I built it.", "It scaled."])),
 } satisfies Record<Task, object>;
@@ -78,16 +77,24 @@ describe("rules for outputs", () => {
     ["a made-up number for a project nobody has built", "ideas", { ideas: changed(ideas, { resumeBullet: "Built an app used by 500 students." }) }, "ideas.0.resumeBullet: The project is not built yet, so write its metrics as placeholders such as [X%] or [N]"],
     ["7 questions", "quiz", { questions: questions.slice(1) }, "questions: Too small: expected array to have exactly 8 items"],
     ["9 questions", "quiz", { questions: [...questions, questions[0]] }, "questions: Too big: expected array to have exactly 8 items"],
-    ["3 options", "quiz", { questions: changed(questions, { options: ["A", "B", "C"] }) }, "questions.0.options: Too small: expected array to have exactly 4 items"],
-    ["the same option twice", "quiz", { questions: changed(questions, { options: ["A", "B", "C", "A "] }) }, "questions.0.options: The 4 options must all be different"],
+    ["2 wrong options", "quiz", { questions: changed(questions, { wrong: ["A", "B"] }) }, "questions.0.wrong: Too small: expected array to have exactly 3 items"],
+    ["the same option twice", "quiz", { questions: changed(questions, { wrong: ["A", "B", "Right 1 "] }) }, "questions.0: The correct option and the 3 wrong ones must all be different"],
+    ...["All of the above", "None of these.", "Both A and B", "A, B and C", "Neither A nor B", "Options A and C only", "All of the above are correct"].map((option) => [
+      `the option "${option}"`, "quiz", { questions: changed(questions, { wrong: ["A", "B", option] }) },
+      'questions.0: The options are shown in random order, so none may refer to the others, such as "All of the above" or "Both A and B". Replace it with an option that stands on its own',
+    ]),
+    ...["Option B is right.", "It is the second option."].map((explanation) => [
+      `the explanation "${explanation}"`, "quiz", { questions: changed(questions, { explanation }) },
+      "questions.0.explanation: The options are shown in random order, so do not name one by letter, number or place: say what it is",
+    ]),
   ] as [string, Task, object, string][])("%s is sent back", (_, task, change, problem) => {
     expect(problems(task, { ...good[task], ...change })).toEqual([problem]);
   });
 
   it("reports everything that is wrong at once, because there is only one more try", () => {
-    const quiz = quizWithAnswersAt("11111111");
-    quiz.questions[3]!.options[0] = quiz.questions[3]!.options[1]!;
-    expect(problems("quiz", quiz)).toEqual(["questions.3.options: The 4 options must all be different", expect.stringMatching(/^questions: The correct options are not spread over the positions\./)]);
+    const [first, second, ...rest] = questions;
+    const quiz = { questions: [{ ...first!, wrong: ["A", "A", "B"] }, { ...second!, explanation: "Option A." }, ...rest.slice(1)] };
+    expect(problems("quiz", quiz).map((p) => p.split(":")[0])).toEqual(["questions.0", "questions.1.explanation", "questions"]);
   });
 
   it("puts career paths in order of fit without sending them back", () => {
@@ -103,24 +110,9 @@ describe("rules for outputs", () => {
   });
 });
 
-describe("positions of the right answers in a quiz", () => {
-  /** Every way to spread 8 answers over 4 positions. The order makes no difference. */
-  const spreads: string[] = [];
-  for (let a = 0; a <= 8; a++) for (let b = 0; a + b <= 8; b++) for (let c = 0; a + b + c <= 8; c++) spreads.push("0".repeat(a) + "1".repeat(b) + "2".repeat(c) + "3".repeat(8 - a - b - c));
-  const accepted = spreads.filter((s) => quizSchema.safeParse(quizWithAnswersAt(s)).success);
-
-  it("never let someone pass by always choosing the same one", () => {
-    expect(spreads).toHaveLength(165);
-    for (const spread of accepted) {
-      for (const position of [0, 1, 2, 3]) {
-        const { score } = gradeAssessment(quizWithAnswersAt(spread).questions, Array(8).fill(position));
-        expect(score, `always ${position} in ${spread}`).toBeLessThan(PASS_MARK);
-      }
-    }
-  });
-
-  it.each(["01230123", "00112233", "11111023", "11111022", "00001112"])("%s is spread enough", (spread) => expect(accepted).toContain([...spread].sort().join("")));
-  it.each(["11111111", "11111102", "11112222"])("%s is not", (spread) => expect(accepted).not.toContain([...spread].sort().join("")));
+it.each(["a and b", "A AND B", "1 and 2", "Rows in both A and B", "All of the rows", "Nothing", "None", "A", "Both"])("the option %j stands on its own", (option) => {
+  const [first, ...rest] = good.quiz.questions;
+  expect(problems("quiz", { questions: [{ ...first!, correct: option }, ...rest] })).toEqual([]);
 });
 
 describe("output schemas", () => {

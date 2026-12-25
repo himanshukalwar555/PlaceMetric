@@ -2,7 +2,8 @@
  * Indicative market data (India, CTC in LPA). Used to ground AI output and in offline mode.
  * Values are deliberately broad ranges; refresh from your own placement data in production.
  */
-import type { CareerInsights, ProjectIdea, QuizQuestion } from "../ai/schemas";
+import { shuffle } from "./quiz";
+import type { CareerInsights, ProjectIdea, QuizDraft } from "../ai/schemas";
 import { clamp } from "../utils";
 import { extractSkills, ROLES } from "./taxonomy";
 
@@ -70,6 +71,7 @@ export function careerInsightsHeuristically(resumeText: string, targetRole?: str
 }
 
 // ── Assessment bank (offline mode) ──────────────────────
+// `answer` is the index of the right option as written here. arrangeQuiz() gives the options the order people see.
 type Q = [question: string, options: [string, string, string, string], answer: number, explanation: string];
 
 const BANK: Record<string, Q[]> = {
@@ -154,11 +156,12 @@ const GENERIC: Q[] = [
 
 export const ASSESSMENT_SKILLS = Object.keys(BANK);
 
-export function quizHeuristically(skill: string, count = 8): QuizQuestion[] {
+export function quizHeuristically(skill: string, count = 8): QuizDraft[] {
   const key = Object.keys(BANK).find((k) => k.toLowerCase() === skill.toLowerCase());
   const pool = key ? BANK[key]! : GENERIC;
-  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
-  return shuffled.map(([question, options, answer, explanation]) => ({ question, options: [...options], answer, explanation }));
+  return shuffle(pool)
+    .slice(0, count)
+    .map(([question, options, answer, explanation]) => ({ question, correct: options[answer]!, wrong: options.filter((_, i) => i !== answer), explanation }));
 }
 
 // ── Ideas (offline mode) ────────────────────────────────

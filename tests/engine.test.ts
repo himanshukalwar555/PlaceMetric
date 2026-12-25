@@ -5,7 +5,7 @@ import {
   analyzeResumeHeuristically, improveBullet, interviewFeedbackHeuristically, jobMatchHeuristically, measureResume,
   mockInterviewReply, resolveRole, scoreAnswer, skillGapHeuristically, splitBullets,
 } from "@/lib/analysis/engine";
-import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "@/lib/analysis/market";
+import { ASSESSMENT_SKILLS, careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "@/lib/analysis/market";
 import { answersToReview } from "@/lib/ai/prompts/interview-feedback";
 import { careerInsightsSchema, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizQuestionSchema, resumeAnalysisSchema, skillGapSchema } from "@/lib/ai/schemas";
 
@@ -50,8 +50,8 @@ describe("structured outputs match the LLM schemas (offline mode parity)", () =>
   });
   it("job match", () => expect(() => jobMatchSchema.parse(jobMatchHeuristically(resume, JD))).not.toThrow());
   it("career insights", () => expect(() => careerInsightsSchema.parse(careerInsightsHeuristically(resume, "Backend Engineer"))).not.toThrow());
-  // Not quizSchema: two banks have 6 questions, and in most the second option is nearly always the correct one.
-  it("quiz", () => quizHeuristically("SQL").forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));
+  // Not quizSchema: two banks have 6 questions.
+  it.each([...ASSESSMENT_SKILLS, "Anything else"])("%s quiz", (skill) => quizHeuristically(skill).forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));
   it.each(["beginner", "intermediate", "advanced"] as const)("%s ideas", (difficulty) => {
     for (const interest of ["", "fintech"]) expect(() => ideasSchema(difficulty).parse({ ideas: ideasHeuristically(resume, interest, difficulty) })).not.toThrow();
   });

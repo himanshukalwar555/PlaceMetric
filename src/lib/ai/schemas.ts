@@ -142,36 +142,37 @@ export const careerInsightsSchema = z.object({
 export type CareerInsights = z.infer<typeof careerInsightsSchema>;
 
 // ── Assessments ─────────────────────────────────────────
-export const quizQuestionSchema = z.object({
-  question: z.string(),
-  options: z
-    .array(z.string())
-    .length(4)
-    .refine((options) => allDifferent(options.map((o) => o.trim())), "The 4 options must all be different"),
-  answer: z.number().int().min(0).max(3).describe("Index of the correct option"),
-  explanation: z.string(),
-});
-export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
+// The model names the right option instead of giving its position. The server puts the options in order afterwards, in
+// arrangeQuiz(), so a model cannot get an index wrong, and a repair has no order to change.
+
+/** Options that make sense only next to the others, such as "All of the above" or "Both A and B". */
+const POINTS_TO_OPTIONS = [
+  /^(?:all|any|none|both|neither|either)(?: of)?(?: the)? (?:above|below|these|those|options)(?: (?:is|are) \w+)?\.?$/i,
+  /^(?:(?:[Bb]oth|[Ee]ither|[Nn]either|[Oo]nly|[Oo]ptions?) ){0,2}\(?[A-D]\)?(?:, ?\(?[A-D]\)?){0,2},? (?:and|or|nor|&) \(?[A-D]\)?(?: (?:both|only))?\.?$/,
+];
+/** The same in an explanation, such as "Option B is right" or "the second option". */
+const NAMES_A_PLACE = /\b[Oo]ptions? \(?[A-D1-4]\b|\b(?:first|second|third|fourth|last) option\b/;
+
+/** A question as a model or the offline bank gives it. */
+export const quizQuestionSchema = z
+  .object({
+    question: z.string(),
+    correct: z.string().describe("The one correct option"),
+    wrong: z.array(z.string()).length(3).describe("The 3 wrong options"),
+    explanation: z.string().refine((s) => !NAMES_A_PLACE.test(s), "The options are shown in random order, so do not name one by letter, number or place: say what it is"),
+  })
+  .refine((q) => allDifferent([q.correct, ...q.wrong].map((o) => o.trim())), "The correct option and the 3 wrong ones must all be different")
+  .refine(
+    (q) => ![q.correct, ...q.wrong].some((o) => POINTS_TO_OPTIONS.some((p) => p.test(o.trim()))),
+    'The options are shown in random order, so none may refer to the others, such as "All of the above" or "Both A and B". Replace it with an option that stands on its own',
+  );
+export type QuizDraft = z.infer<typeof quizQuestionSchema>;
+
+/** A question as it is stored. `answer` is the index of the correct option: it stays on the server until the test is submitted. */
+export type QuizQuestion = { question: string; options: string[]; answer: number; explanation: string };
 
 export const QUIZ_QUESTIONS = 8;
-/** One more, and always choosing that position would pass the test (PASS_MARK). */
-const MOST_AT_ONE_POSITION = 5;
-function positionsVary(questions: QuizQuestion[]) {
-  const times = [0, 1, 2, 3].map((position) => questions.filter((q) => q.answer === position).length);
-  return times.filter(Boolean).length >= 3 && Math.max(...times) <= MOST_AT_ONE_POSITION;
-}
-// Check the answer keys before changing either text about positions. Asked up front for "two at each index", a model
-// wrote the index it was asked for instead of the one the correct option had, and 1 key in 8 was wrong.
-export const quizSchema = z.object({
-  questions: z
-    .array(quizQuestionSchema)
-    .length(QUIZ_QUESTIONS)
-    .refine(
-      positionsVary,
-      "The correct options are not spread over the positions. Keep every question, option and explanation word for word and change only the order of the options, so that the correct one is at index 0 in two questions, at index 1 in two, at index 2 in two and at index 3 in two, in no regular order. Then set each `answer` to the index where the correct option now is",
-    )
-    .describe(`Across the questions, the correct option is at 3 or more different positions, and at the same one at most ${MOST_AT_ONE_POSITION} times`),
-});
+export const quizSchema = z.object({ questions: z.array(quizQuestionSchema).length(QUIZ_QUESTIONS) });
 
 export const assessmentLevels = ["beginner", "intermediate", "advanced"] as const;
 export const assessmentStartRequest = z.object({

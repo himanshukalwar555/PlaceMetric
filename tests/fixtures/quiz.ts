@@ -1,9 +1,9 @@
-/** A quiz with the right options at these positions, such as "01230123". */
-export const quizWithAnswersAt = (positions: string) => ({
-  questions: [...positions].map((position, i) => ({
+/** A quiz as a model returns it: the right option apart from the wrong ones, and no positions. */
+export const quizDraft = () => ({
+  questions: Array.from({ length: 8 }, (_, i) => ({
     question: `Question ${i + 1}?`,
-    options: ["A", "B", "C", "D"].map((letter) => `${letter}${i + 1}`),
-    answer: Number(position),
-    explanation: "Because it is.",
+    correct: `Right ${i + 1}`,
+    wrong: ["X", "Y", "Z"].map((letter) => `${letter}${i + 1}`),
+    explanation: `Secret reason ${i + 1}.`,
   })),
 });

@@ -128,6 +128,8 @@ const RECORDED: Record<string, string> = {
   "quiz@3": "84542382bbce614c",
   "ideas@3": "c59b9f10ff570012",
   "interview-feedback@3": "52a2cc43c6d0e8ca",
+  // The model names the correct option, and the server puts the options in order.
+  "quiz@4": "a42d87418bb6d392",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 

@@ -10,7 +10,6 @@ import {
   interviewFeedbackSchema,
   interviewModes,
   jobMatchSchema,
-  quizQuestionSchema,
   quizSchema,
   resumeAnalysisSchema,
   skillGapSchema,
@@ -250,22 +249,13 @@ const pick = <T,>(list: readonly T[], run: number) => list[run % list.length]!;
 type Case<T> = {
   prompt: RedactedPrompt;
   schema: z.ZodType<T>;
-  /** Whether a valid output also does what the schema cannot check. `before` is what the model sent first, if this is a repair. */
-  followed?(output: T, before: unknown): boolean;
+  /** Whether a valid output also does what the schema cannot check. */
+  followed?(output: T): boolean;
 };
 export type ProbeTask = { task: string; build(run: number): Case<unknown> };
 
 /** Takes the type of the output from the schema. */
 const asking = <T,>(c: Case<T>): Case<unknown> => c;
-
-/** Moving the right option of a question must not make another one right. */
-function sameAnswers(quiz: z.infer<typeof quizSchema>, before: unknown) {
-  const first = z.object({ questions: z.array(quizQuestionSchema) }).safeParse(before).data?.questions ?? [];
-  return quiz.questions.every((q) => {
-    const old = first.find((f) => f.question === q.question);
-    return !old || old.options[old.answer] === q.options[q.answer];
-  });
-}
 
 export const PROBE_TASKS: ProbeTask[] = [
   {
@@ -323,7 +313,6 @@ export const PROBE_TASKS: ProbeTask[] = [
       asking({
         prompt: redact(PROMPTS.quiz, { skill: pick(SKILLS, run), level: pick(assessmentLevels, run) }, pick(PEOPLE, run)),
         schema: quizSchema,
-        followed: sameAnswers,
       }),
   },
   {

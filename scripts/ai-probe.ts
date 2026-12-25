@@ -64,14 +64,6 @@ const seconds = (ms: number | undefined) => (ms === undefined ? "-" : `${(ms / 1
 const percent = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "-");
 const sum = (values: (number | undefined)[]) => values.reduce<number>((total, n) => total + (n ?? 0), 0);
 
-function parsed(json: string): unknown {
-  try {
-    return JSON.parse(json);
-  } catch {
-    return undefined;
-  }
-}
-
 async function probe(provider: Provider, tasks: ProbeTask[], runs: number, workers: number): Promise<Result[]> {
   // One run of every task before the next run, so a model that does not answer is found out early.
   const queue = Array.from({ length: runs }, (_, run) => tasks.map((t) => ({ ...t, run }))).flat();
@@ -103,7 +95,7 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
         code: answer.status === "ok" ? undefined : answer.code,
         output: answer.status === "ok" ? answer.output : answer.repair,
         repaired,
-        followed: answer.status === "ok" ? (followed?.(answer.output, repaired && parsed(repaired.output)) ?? true) : undefined,
+        followed: answer.status === "ok" ? (followed?.(answer.output) ?? true) : undefined,
         latencyMs,
         late: latencyMs > CHAIN_DEADLINE_MS || requests.some((r) => r.latencyMs > provider.timeoutMs),
         inputTokens: sum(requests.map((r) => r.usage?.inputTokens)),

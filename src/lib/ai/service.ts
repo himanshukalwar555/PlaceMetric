@@ -14,6 +14,7 @@ import {
   skillGapHeuristically,
 } from "../analysis/engine";
 import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "../analysis/market";
+import { arrangeQuiz } from "../analysis/quiz";
 import type { ChatMessage, Profile } from "../db/schema";
 import type { AIProviderName } from "../env-schema";
 import { callLog, withoutGoneModels } from "./calls";
@@ -138,6 +139,7 @@ export function careerInsights(resumeText: string, profile: Profile | null, cand
   );
 }
 
+/** The questions to store, with the options in a new random order each time. Only `question` and `options` may be sent to the browser. */
 export async function generateQuiz(skill: string, level: string, candidate: Candidate) {
   const r = await structured(
     "quiz",
@@ -147,7 +149,7 @@ export async function generateQuiz(skill: string, level: string, candidate: Cand
     candidate,
     () => ({ questions: quizHeuristically(skill) }),
   );
-  return { questions: r.result.questions, provider: r.provider };
+  return { questions: arrangeQuiz(r.result.questions), provider: r.provider };
 }
 
 export async function generateIdeas(resumeText: string, interest: string, difficulty: ProjectIdea["difficulty"], candidate: Candidate) {

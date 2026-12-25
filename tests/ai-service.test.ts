@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { analyzeResumeHeuristically, interviewFeedbackHeuristically } from "@/lib/analysis/engine";
 import { careerInsightsHeuristically } from "@/lib/analysis/market";
 import { getDb, schema, type Database } from "@/lib/db";
-import { quizWithAnswersAt } from "./fixtures/quiz";
+import { quizDraft } from "./fixtures/quiz";
 
 // Runs the app's real service with fake keys: redaction, prompts, chain, the Groq and NIM packages, the offline engine
 // and llm_calls on an in-memory database. Only the HTTPS requests to the two providers are intercepted.
@@ -167,12 +167,26 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(Object.fromEntries((await rows()).map((r) => [r.provider, r.latencyMs]))).toEqual({ groq: 20_000, nim: 25_000, offline: 0 });
   });
 
-  it("sends a quiz back once when its right answers are mostly at one position", async () => {
+  it("puts the options of a quiz in order only after the repair, which sees them as the model sent them", async () => {
     const { generateQuiz } = await load();
-    answer({ groq: [completion(quizWithAnswersAt("11111111")), completion(quizWithAnswersAt("01230123"))] });
-    expect(await generateQuiz("SQL", "beginner", me())).toEqual({ ...quizWithAnswersAt("01230123"), provider: "groq" });
-    expect(sent[1]!.body.messages.at(-1)!.content).toContain("- questions: The correct options are not spread over the positions.");
+    const good = quizDraft();
+    const bad = quizDraft();
+    bad.questions[2]!.wrong[1] = "All of the above";
+    answer({ groq: [completion(bad), completion(good)] });
+    const { questions, provider } = await generateQuiz("SQL", "beginner", me());
+
+    expect(sent[1]!.body.messages.at(-2)).toMatchObject({ role: "assistant", content: JSON.stringify(bad) });
+    const request = sent[1]!.body.messages.at(-1)!.content;
+    expect(request).toContain("- questions.2: The options are shown in random order, so none may refer to the others");
+    expect(request).toContain("everything else unchanged");
     expect(await summary()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 ok"]);
+
+    expect(provider).toBe("groq");
+    questions.forEach((q, i) => {
+      const { correct, wrong, question, explanation } = good.questions[i]!;
+      expect(q).toEqual({ question, explanation, answer: q.options.indexOf(correct), options: expect.any(Array) });
+      expect(q.options.toSorted()).toEqual([correct, ...wrong].toSorted());
+    });
   });
 
   it("puts career paths in order itself instead of asking again", async () => {
