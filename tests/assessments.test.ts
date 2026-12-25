@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { PASS_MARK } from "@/lib/analysis/grading";
+import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
 import { ASSESSMENT_SKILLS, quizHeuristically } from "@/lib/analysis/market";
 import { arrangeQuiz } from "@/lib/analysis/quiz";
 import { getDb, schema, type Database } from "@/lib/db";
@@ -102,6 +102,21 @@ describe("assessments", { timeout: 30_000 }, () => {
     const { assessmentHistory } = await import("@/lib/data");
     const history = await assessmentHistory(session.user.id);
     expect(history.map((h) => Object.keys(h).sort())).toEqual([["createdAt", "id", "level", "score", "skill", "status"]]);
+  });
+});
+
+describe("the length of the options", () => {
+  const byLength = { longest: 0, "second longest": 1, "third longest": 2, shortest: 3 };
+
+  describe.each([...ASSESSMENT_SKILLS, "Anything else"])("%s", (skill) => {
+    it.each(Object.entries(byLength))("always choosing the %s fails, even when every tie goes the right way", (_, rank) => {
+      const questions = arrangeQuiz(quizHeuristically(skill));
+      const answers = questions.map(({ options, answer }) => {
+        const length = options.map((o) => o.length).sort((a, b) => b - a)[rank]!;
+        return options[answer]!.length === length ? answer : options.findIndex((o) => o.length === length);
+      });
+      expect(gradeAssessment(questions, answers).score).toBeLessThan(PASS_MARK);
+    });
   });
 });
 
