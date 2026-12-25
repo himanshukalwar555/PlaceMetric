@@ -120,7 +120,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
-| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs and p50/p95 latency. Takes model ids and `--runs N`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 7 minutes |
+| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs, server errors and timeouts, and p50/p95 latency. Takes model ids and `--runs N`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 7 minutes |
 
 ## Project structure
 

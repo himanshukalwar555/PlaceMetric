@@ -5,9 +5,9 @@
  *
  * Asks each model for every structured output of the app, 10 times each (--runs changes that), with invented resumes.
  * The prompts, redaction, schemas and settings are the app's own. It changes no setting: put the chosen id in
- * NIM_MODEL yourself. The rule: at least 95% valid outputs on every schema, then the highest valid rate, then the
- * lowest p95 latency. One failure in 10 runs is already 90%, so repeat a close result with --runs 20. The outputs are
- * saved in .data/ai-probe for reading.
+ * NIM_MODEL yourself. The rule: when a model answers, at least 95% of its outputs are valid, on every schema; then the
+ * highest valid rate, then the lowest p95 latency. Server errors and timeouts are shown next to it but do not count
+ * against the outputs. The outputs are saved in .data/ai-probe for reading.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -84,29 +84,38 @@ async function probe(provider: Provider, runs: number): Promise<Result[]> {
   return results;
 }
 
-function summarise(rows: Result[], runs: number, timeoutMs: number) {
-  const answered = rows.filter((r) => r.status === "ok" || r.status === "invalid_output");
-  const valid = rows.filter((r) => r.status === "ok");
-  const problems = new Map<string, number>();
-  for (const r of rows) if (r.status !== "ok") problems.set(r.code ?? r.status, (problems.get(r.code ?? r.status) ?? 0) + 1);
+const answers = (rows: Result[]) => rows.filter((r) => r.status === "ok" || r.status === "invalid_output");
+const valid = (rows: Result[]) => rows.filter((r) => r.status === "ok");
+/** A model that never answered has not shown any valid output, so it does not pass. */
+const passes = (rows: Result[]) => valid(rows).length > 0 && valid(rows).length / answers(rows).length >= PASS;
+
+/** Such as "1/10 (10%): 1 http_500", with the reasons of the runs in `rows` that have one. */
+function share(rows: Result[], of: Result[], reasons: Result[]) {
+  const counts = new Map<string, number>();
+  for (const { code = "" } of reasons) counts.set(code, (counts.get(code) ?? 0) + 1);
+  const why = [...counts].map(([code, n]) => `${n} ${code}`).join(", ");
+  return `${rows.length}/${of.length} (${percent(rows.length, of.length)})${why && `: ${why}`}`;
+}
+
+function summarise(rows: Result[], timeoutMs: number) {
+  const answered = answers(rows);
+  const failed = rows.filter((r) => !answered.includes(r));
   const latency = answered.map((r) => r.latencyMs);
-  const inTime = valid.filter((r) => r.latencyMs <= timeoutMs).length;
   return {
-    valid: `${valid.length}/${runs} (${percent(valid.length, runs)})`,
-    rate: valid.length / runs,
-    "in time": `${inTime}/${runs} (${percent(inTime, runs)})`,
+    "valid / answered": share(valid(rows), answered, answered.filter((r) => r.status !== "ok")),
+    "errors and timeouts / runs": share(failed, rows, failed),
     p50: seconds(percentile(latency, 0.5)),
     p95: seconds(percentile(latency, 0.95)),
-    "instructions followed": `${valid.filter((r) => r.followed).length}/${valid.length}`,
-    problems: [...problems].map(([code, n]) => `${n} ${code}`).join(", "),
+    "too late": `${latency.filter((ms) => ms > timeoutMs).length}/${answered.length}`,
+    "instructions followed": `${valid(rows).filter((r) => r.followed).length}/${valid(rows).length}`,
   };
 }
 
-function table(rows: Record<string, string | number>[]) {
-  const columns = Object.keys(rows[0]!).filter((c) => c !== "rate");
-  const width = columns.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c]).length)));
+function table(rows: Record<string, string>[]) {
+  const columns = Object.keys(rows[0]!);
+  const width = columns.map((c) => Math.max(c.length, ...rows.map((r) => r[c]!.length)));
   const line = (cells: string[]) => `| ${cells.map((cell, i) => cell.padEnd(width[i]!)).join(" | ")} |`;
-  console.log([line(columns), line(width.map((w) => "-".repeat(w))), ...rows.map((r) => line(columns.map((c) => String(r[c]))))].join("\n"));
+  console.log([line(columns), line(width.map((w) => "-".repeat(w))), ...rows.map((r) => line(columns.map((c) => r[c]!)))].join("\n"));
 }
 
 async function main() {
@@ -138,12 +147,12 @@ async function main() {
 
   const overview = all.map((results, i) => {
     const provider = providers[i]!;
-    const perSchema = PROBE_TASKS.map(({ task }) => ({ schema: task, ...summarise(results.filter((r) => r.task === task), runs, provider.timeoutMs) }));
-    const total = summarise(results, runs * PROBE_TASKS.length, provider.timeoutMs);
+    const perSchema = PROBE_TASKS.map(({ task }) => ({ task, rows: results.filter((r) => r.task === task) }));
+    const total = summarise(results, provider.timeoutMs);
     console.log(`\n${provider.modelId}`);
-    table([...perSchema, { schema: "all", ...total }]);
-    console.log(`In time: valid within the ${provider.timeoutMs / 1000} s that the app waits before it moves on.`);
-    return { model: provider.modelId, "95% on every schema": perSchema.every((s) => s.rate >= PASS) ? "yes" : "no", ...total };
+    table([...perSchema.map(({ task, rows }) => ({ schema: task, ...summarise(rows, provider.timeoutMs) })), { schema: "all", ...total }]);
+    console.log(`A timeout here is no answer in ${TIMEOUT_MS / 1000} s. Too late: answered, but after the ${provider.timeoutMs / 1000} s that the app waits before it moves on.`);
+    return { model: provider.modelId, "95% valid on every schema": perSchema.every(({ rows }) => passes(rows)) ? "yes" : "no", ...total };
   });
   console.log("\nAll models");
   table(overview);
