@@ -3,6 +3,8 @@
  * ATS keyword checks, and to ground LLM outputs in a consistent vocabulary.
  */
 
+import { mentionsC } from "./language-c";
+
 export type SkillCategory =
   | "Languages"
   | "Frontend"
@@ -26,6 +28,7 @@ export const SKILLS: Skill[] = [
   { name: "Java", category: "Languages" },
   { name: "Go", category: "Languages", aliases: ["golang"] },
   { name: "Rust", category: "Languages" },
+  { name: "C", category: "Languages", aliases: ["c language", "c programming"] },
   { name: "C++", category: "Languages", aliases: ["cpp"] },
   { name: "C#", category: "Languages", aliases: ["csharp", ".net", "dotnet"] },
   { name: "Kotlin", category: "Languages" },
@@ -291,7 +294,7 @@ const COMPILED = SKILLS.map((s) => ({
 }));
 
 export function extractSkills(text: string): Skill[] {
-  return COMPILED.filter(({ patterns }) => patterns.some((p) => p.test(text))).map(({ skill }) => skill);
+  return COMPILED.filter(({ skill, patterns }) => (skill.name === "C" ? mentionsC(text) : patterns.some((p) => p.test(text)))).map(({ skill }) => skill);
 }
 
 export function findRole(query: string): RoleProfile | undefined {

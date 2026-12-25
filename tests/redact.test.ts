@@ -159,6 +159,9 @@ describe("names", () => {
     ["PRIYA SHARMA", ["PRIYA", "SHARMA"]],
     ["Sharma, Priya", ["Priya", "Sharma"]],
     ["Priya K. Sharma", ["Priya", "Sharma"]],
+    // "C" is also a skill, which must not keep an initial from being part of a name.
+    ["Priya C. Sharma", ["Priya", "Sharma"]],
+    ["C. Priya Sharma", ["Priya", "Sharma"]],
     ["priya_sharma", ["priya", "sharma"]],
     ["https://priyasharma.dev", ["priya"]],
     ["PRIYA\nSHARMA\nBackend Developer", ["PRIYA", "SHARMA"]],
