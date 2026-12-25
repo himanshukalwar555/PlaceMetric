@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
 
@@ -267,13 +267,14 @@ export const certificates = pgTable(
     title: varchar("title", { length: 200 }).notNull(),
     issuer: varchar("issuer", { length: 200 }).notNull(),
     source: certificateSource("source").notNull(),
+    /** The attempt that earned it. Unique, so an attempt can never earn a second one; certificates from elsewhere have none. */
     assessmentId: uuid("assessment_id").references(() => assessments.id, { onDelete: "set null" }),
     credentialUrl: text("credential_url"),
     score: integer("score"),
     issuedAt: timestamp("issued_at", { withTimezone: true }).defaultNow().notNull(),
     ...timestamps,
   },
-  (t) => [index("certificates_user_idx").on(t.userId, t.issuedAt)],
+  (t) => [index("certificates_user_idx").on(t.userId, t.issuedAt), unique("certificates_assessment_unique").on(t.assessmentId)],
 );
 
 export const ideas = pgTable(

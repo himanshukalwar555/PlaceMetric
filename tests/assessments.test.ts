@@ -72,7 +72,8 @@ describe("assessments", { timeout: 30_000 }, () => {
       expect(result, `always ${position}`).toMatchObject({ passed: false, certificate: null });
       expect(result.score).toBeLessThan(PASS_MARK);
       expect(result.review.map((r: { correct: number }) => r.correct)).toEqual(row.questions.map((q) => q.answer));
-      expect((await submit(payload.id, row.questions.map((q) => q.answer))).status).toBe(409);
+      // The key is known now, so a second try must not count.
+      expect(await (await submit(payload.id, row.questions.map((q) => q.answer))).json()).toEqual(result);
     }
   });
 
@@ -83,6 +84,49 @@ describe("assessments", { timeout: 30_000 }, () => {
     const right = new Map(quizHeuristically("SQL").map((q) => [q.question, q.correct]));
     const result = await (await submit(id, questions.map((q) => q.options.indexOf(right.get(q.question)!)))).json();
     expect(result).toMatchObject({ score: 100, passed: true });
+  });
+
+  it("gives one grade and one certificate for two submissions at once", async () => {
+    await signIn();
+    const { start, submit } = await load();
+    const { id, questions } = (await (await start("SQL")).json()) as Started;
+    const right = (await stored(id)).questions.map((q) => q.answer);
+    const one = right.with(0, (right[0]! + 1) % 4);
+
+    const responses = await Promise.all([submit(id, right), submit(id, one)]);
+    expect(responses.map((r) => r.status)).toEqual([200, 200]);
+    const [first, second] = await Promise.all(responses.map((r) => r.json()));
+    expect(second).toEqual(first);
+    expect(first.passed).toBe(true);
+
+    const row = await stored(id);
+    expect(row).toMatchObject({ status: "submitted", score: first.score, answers: first.review.map((r: { chosen: number }) => r.chosen) });
+    expect(row.answers).toHaveLength(questions.length);
+    const certificates = await db.select().from(schema.certificates).where(eq(schema.certificates.userId, session.user.id));
+    expect(certificates).toEqual([expect.objectContaining({ id: first.certificate.id, assessmentId: id, score: first.score })]);
+
+    // Also once the first response has been lost.
+    expect(await (await submit(id, right)).json()).toEqual(first);
+  });
+
+  it("saves no grade when the certificate cannot be saved, and the database refuses a second one for an attempt", async () => {
+    await signIn();
+    const { start, submit } = await load();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { id } = (await (await start("SQL")).json()) as Started;
+    const certificate = { userId: session.user.id, title: "SQL", issuer: "PlaceMetric Assessments", source: "assessment" as const, assessmentId: id };
+    await db.insert(schema.certificates).values(certificate);
+    await expect(db.insert(schema.certificates).values(certificate)).rejects.toMatchObject({ cause: { code: "23505", constraint: "certificates_assessment_unique" } });
+
+    expect((await submit(id, (await stored(id)).questions.map((q) => q.answer))).status).toBe(500);
+    expect(await stored(id)).toMatchObject({ status: "in_progress", score: null, answers: null });
+  });
+
+  it("allows any number of certificates from elsewhere", async () => {
+    await signIn();
+    const external = { userId: session.user.id, title: "AWS", issuer: "Amazon", source: "external" as const };
+    await db.insert(schema.certificates).values([external, external]);
+    expect(await db.select().from(schema.certificates).where(eq(schema.certificates.userId, session.user.id))).toHaveLength(2);
   });
 
   it("sends no key for a quiz from a model either", async () => {

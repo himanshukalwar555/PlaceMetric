@@ -1,0 +1,1 @@
+ALTER TABLE "certificates" ADD CONSTRAINT "certificates_assessment_unique" UNIQUE("assessment_id");
