@@ -43,8 +43,8 @@ export function Topbar({ name, email, aiMode }: { name: string; email: string; a
       </Dialog.Root>
 
       <div className="flex-1" />
-      {aiMode === "mock" && (
-        <span className="hidden rounded-full border border-line px-2.5 py-1 text-xs text-muted sm:inline" title="Set ANTHROPIC_API_KEY or OPENAI_API_KEY to enable LLM analysis">
+      {aiMode === "offline" && (
+        <span className="hidden rounded-full border border-line px-2.5 py-1 text-xs text-muted sm:inline" title="AI providers are off; results come from the built-in analysis engine">
           Offline analysis mode
         </span>
       )}

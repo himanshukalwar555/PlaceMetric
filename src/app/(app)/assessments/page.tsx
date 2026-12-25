@@ -12,7 +12,7 @@ export const metadata = { title: "Assessments" };
 export default async function AssessmentsPage() {
   const user = await requireUser();
   const history = await assessmentHistory(user.id);
-  const skills = activeProvider === "mock" ? ASSESSMENT_SKILLS : SKILLS.map((s) => s.name);
+  const skills = activeProvider === "offline" ? ASSESSMENT_SKILLS : SKILLS.map((s) => s.name);
   return (
     <>
       <PageHeader title="Assessments" description="Test yourself on the skills recruiters screen for. Passing scores earn a certificate." />

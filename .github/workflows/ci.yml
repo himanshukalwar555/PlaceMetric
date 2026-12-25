@@ -97,5 +97,5 @@ jobs:
           echo "$body"
           echo "$body" | grep -q '"db":"up"'
           # The privacy page promises personal details are redacted before any AI call.
-          # Redaction arrives in Phase 2; until then production must run the offline engine.
-          echo "$body" | grep -q '"ai":"mock"' || { echo "An AI provider key is set in production before redaction exists. Remove it from Vercel."; exit 1; }
+          # Redaction arrives in Phase 2 Step 2; until the chain is enabled production runs the offline engine.
+          echo "$body" | grep -q '"ai":"offline"' || { echo "An AI provider key is set in production before redaction exists. Remove it from Vercel."; exit 1; }

@@ -1,9 +1,6 @@
 import "server-only";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAI } from "@ai-sdk/openai";
 import { generateText, Output, streamText, type LanguageModel } from "ai";
 import type { z } from "zod";
-import { env } from "../env";
 import { logger } from "../logger";
 import {
   analyzeResumeHeuristically,
@@ -32,18 +29,14 @@ import {
   type ProjectIdea,
 } from "./schemas";
 
-export type ProviderName = "anthropic" | "openai" | "mock";
+export type ProviderName = "groq" | "nim" | "offline";
 
+/**
+ * Until the provider chain lands (redaction first), every task runs on the offline
+ * engine: no user data leaves the server. The model-backed paths below stay unused.
+ */
 function resolveProvider(): { name: ProviderName; model?: LanguageModel } {
-  const wanted = env.AI_PROVIDER;
-  if ((wanted === "anthropic" || wanted === "auto") && env.ANTHROPIC_API_KEY) {
-    return { name: "anthropic", model: createAnthropic({ apiKey: env.ANTHROPIC_API_KEY })(env.AI_MODEL || "claude-sonnet-5-5") };
-  }
-  if ((wanted === "openai" || wanted === "auto") && env.OPENAI_API_KEY) {
-    return { name: "openai", model: createOpenAI({ apiKey: env.OPENAI_API_KEY })(env.AI_MODEL || "gpt-5-mini") };
-  }
-  if (wanted !== "auto" && wanted !== "mock") logger.warn("ai_provider_missing_key", { wanted });
-  return { name: "mock" };
+  return { name: "offline" };
 }
 
 const provider = resolveProvider();
@@ -60,7 +53,7 @@ export type AIResult<T> = { result: T; provider: ProviderName };
  * so a provider outage degrades quality instead of breaking the product.
  */
 async function structured<S extends z.ZodType>(task: string, schema: S, prompt: string, fallback: () => z.infer<S>): Promise<AIResult<z.infer<S>>> {
-  if (!provider.model) return { result: fallback(), provider: "mock" };
+  if (!provider.model) return { result: fallback(), provider: "offline" };
   const started = Date.now();
   try {
     const { output } = await generateText({
@@ -75,7 +68,7 @@ async function structured<S extends z.ZodType>(task: string, schema: S, prompt: 
     return { result: schema.parse(output), provider: provider.name };
   } catch (err) {
     logger.error("ai_call_failed_using_fallback", { task, provider: provider.name, error: err instanceof Error ? err.message : String(err) });
-    return { result: fallback(), provider: "mock" };
+    return { result: fallback(), provider: "offline" };
   }
 }
 

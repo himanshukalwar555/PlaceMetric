@@ -86,4 +86,49 @@ describe("environment validation", () => {
     expect(senderAddress("PlaceMetric <onboarding@resend.dev>")).toBe("onboarding@resend.dev");
     expect(senderAddress("auth@placemetric.dev")).toBe("auth@placemetric.dev");
   });
+
+  describe("AI providers", () => {
+    it("defaults to the chain with Groq's model, NIM skipped and the per-user limits", () => {
+      const r = parseEnv(valid);
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.env.AI_PROVIDER).toBe("auto");
+      expect(r.env.GROQ_MODEL).toBe("openai/gpt-oss-120b");
+      expect(r.env.NIM_MODEL).toBeUndefined();
+      expect(r.env.NIM_BASE_URL).toBe("https://integrate.api.nvidia.com/v1");
+      expect(r.env.AI_DISABLED_PROVIDERS).toEqual([]);
+      expect(r.env.AI_RATE_LIMIT_PER_MINUTE).toBe(10);
+      expect(r.env.AI_DAILY_LIMIT).toBe(50);
+    });
+
+    it("accepts auto and offline only, so a leftover old provider name is caught", () => {
+      expect(issuesFor({ AI_PROVIDER: "offline" })).toEqual([]);
+      for (const old of ["anthropic", "openai", "mock"]) expect(issuesFor({ AI_PROVIDER: old }).some((i) => i.startsWith("AI_PROVIDER "))).toBe(true);
+    });
+
+    it("normalises AI_DISABLED_PROVIDERS and rejects unknown names", () => {
+      const r = parseEnv({ ...valid, AI_DISABLED_PROVIDERS: " Groq , nim " });
+      expect(r.ok && r.env.AI_DISABLED_PROVIDERS).toEqual(["groq", "nim"]);
+      expect(issuesFor({ AI_DISABLED_PROVIDERS: "groq,openai" }).some((i) => i.startsWith("AI_DISABLED_PROVIDERS ") && i.includes("openai"))).toBe(true);
+    });
+
+    it("flags keys pasted into the wrong variable", () => {
+      const issues = issuesFor({ GROQ_API_KEY: "nvapi-abc", NVIDIA_API_KEY: "gsk_abc" });
+      expect(issues.some((i) => i.startsWith("GROQ_API_KEY "))).toBe(true);
+      expect(issues.some((i) => i.startsWith("NVIDIA_API_KEY "))).toBe(true);
+      expect(issuesFor({ GROQ_API_KEY: "gsk_abc", NVIDIA_API_KEY: "nvapi-abc" })).toEqual([]);
+    });
+
+    it("needs the NVIDIA key once NIM_MODEL is chosen, and an https base URL", () => {
+      expect(issuesFor({ NIM_MODEL: "some/model" }).some((i) => i.startsWith("NVIDIA_API_KEY "))).toBe(true);
+      expect(issuesFor({ NIM_BASE_URL: "http://integrate.api.nvidia.com/v1" }).some((i) => i.startsWith("NIM_BASE_URL "))).toBe(true);
+      expect(issuesFor({ NIM_BASE_URL: "not a url" }).some((i) => i.startsWith("NIM_BASE_URL "))).toBe(true);
+    });
+
+    it("lets [SENSITIVE] AI keys through next build", () => {
+      const r = parseEnv({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build", GROQ_API_KEY: "[SENSITIVE]", NVIDIA_API_KEY: "[SENSITIVE]", AI_DAILY_LIMIT: "[SENSITIVE]" });
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.env.AI_DAILY_LIMIT).toBe(50);
+    });
+  });
 });

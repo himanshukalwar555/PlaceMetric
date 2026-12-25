@@ -56,7 +56,7 @@ Browser ──▶ middleware.ts (JWT check, redirects)
 ## Getting started
 
 ```bash
-cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY or OPENAI_API_KEY
+cp .env.example .env.local   # optional: add GROQ_API_KEY and NVIDIA_API_KEY
 npm install
 npm run dev                  # http://localhost:3000
 ```
@@ -85,12 +85,14 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `RESEND_API_KEY` | prod | Sends verification and password-reset emails. |
 | `EMAIL_FROM` | prod | Sender, e.g. `PlaceMetric <onboarding@resend.dev>`; that sender only delivers to your own Resend address until you verify a domain. |
 | `ADMIN_EMAILS` | no | Comma-separated emails given the admin role. |
-| `AI_PROVIDER` | no | `auto` (default), `anthropic`, `openai` or `mock`. |
-| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | no | Enables LLM analysis. |
-| `AI_MODEL` | no | Model override (defaults: `claude-sonnet-5-5`, `gpt-5-mini`). |
-| `AI_RATE_LIMIT_PER_MINUTE` | no | Per-user AI request limit (default 10). |
+| `AI_PROVIDER` | no | `auto` (default) runs the provider chain (Groq, then NVIDIA NIM, then the offline engine); `offline` forces the engine. |
+| `AI_DISABLED_PROVIDERS` | no | Comma-separated providers to skip without removing keys: `groq`, `nim`. |
+| `GROQ_API_KEY` / `GROQ_MODEL` | no | Groq key and model (default `openai/gpt-oss-120b`). |
+| `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | NVIDIA NIM key, model (NIM is skipped while unset) and base URL (default `https://integrate.api.nvidia.com/v1`). |
+| `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). |
+| `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
-Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend), printing pass or fail with the likely fix.
+Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM; JSearch with `--jsearch`), printing pass or fail with the likely fix.
 
 ## Scripts
 

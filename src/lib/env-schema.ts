@@ -28,12 +28,25 @@ const raw = z.object({
   EMAIL_FROM: text,
   ADMIN_EMAILS: text,
 
-  AI_PROVIDER: z.enum(["auto", "anthropic", "openai", "mock"]).default("auto"),
-  ANTHROPIC_API_KEY: text,
-  OPENAI_API_KEY: text,
-  AI_MODEL: text,
+  // "offline" forces the built-in engine; "auto" runs the provider chain (Groq, then NIM, then offline).
+  AI_PROVIDER: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.enum(["auto", "offline"]).default("auto")),
+  // Comma-separated providers to skip without removing their keys, such as "groq" or "groq,nim".
+  AI_DISABLED_PROVIDERS: text,
+  GROQ_API_KEY: text,
+  GROQ_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("openai/gpt-oss-120b")),
+  NVIDIA_API_KEY: text,
+  // No default: NIM is skipped until a model is chosen with npm run ai:probe.
+  NIM_MODEL: text,
+  NIM_BASE_URL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("https://integrate.api.nvidia.com/v1")),
   AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50),
+
+  // Job sync only (GitHub Actions and local scripts); never set in Vercel.
+  JSEARCH_API_KEY: text,
 });
+
+export const AI_PROVIDERS = ["groq", "nim"] as const;
+export type AIProviderName = (typeof AI_PROVIDERS)[number];
 
 /** Variables the deployed app cannot run without. */
 export const REQUIRED_IN_PRODUCTION = [
@@ -64,9 +77,12 @@ export function senderAddress(from: string) {
   return address && EMAIL.test(address) ? address : null;
 }
 
+const list = (v: string | undefined) => v?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) ?? [];
+
 const normalise = <T extends z.infer<typeof raw>>(e: T) => ({
   ...e,
-  ADMIN_EMAILS: e.ADMIN_EMAILS?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) ?? [],
+  ADMIN_EMAILS: list(e.ADMIN_EMAILS),
+  AI_DISABLED_PROVIDERS: list(e.AI_DISABLED_PROVIDERS).filter((p): p is AIProviderName => (AI_PROVIDERS as readonly string[]).includes(p)),
 });
 
 const schema = raw
@@ -111,6 +127,18 @@ const schema = raw
 
     for (const a of e.ADMIN_EMAILS?.split(",").map((s) => s.trim()).filter(Boolean) ?? []) {
       if (!EMAIL.test(a)) issue("ADMIN_EMAILS", `"${a}" is not an email address; use a comma-separated list`);
+    }
+
+    for (const p of list(e.AI_DISABLED_PROVIDERS)) {
+      if (!(AI_PROVIDERS as readonly string[]).includes(p)) issue("AI_DISABLED_PROVIDERS", `"${p}" is not a provider; use a comma-separated list of ${AI_PROVIDERS.join(", ")}`);
+    }
+    if (e.GROQ_API_KEY && !e.GROQ_API_KEY.startsWith("gsk_")) issue("GROQ_API_KEY", "should start with gsk_; copy it from console.groq.com/keys");
+    if (e.NVIDIA_API_KEY && !e.NVIDIA_API_KEY.startsWith("nvapi-")) issue("NVIDIA_API_KEY", "should start with nvapi-; copy it from build.nvidia.com");
+    if (e.NIM_MODEL && !e.NVIDIA_API_KEY) issue("NVIDIA_API_KEY", "is missing; NIM_MODEL is set but NIM needs a key");
+    try {
+      if (new URL(e.NIM_BASE_URL).protocol !== "https:") issue("NIM_BASE_URL", "must use https://");
+    } catch {
+      issue("NIM_BASE_URL", "must be a full URL, such as https://integrate.api.nvidia.com/v1");
     }
 
     if (e.NODE_ENV === "production") {

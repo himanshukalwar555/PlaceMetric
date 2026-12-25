@@ -5,9 +5,14 @@
  *   npm run doctor                         check everything
  *   npm run doctor -- --send-email         also send a test email to the first ADMIN_EMAILS address
  *   npm run doctor -- --send-email a@b.c   ...or to the address given
+ *   npm run doctor -- --jsearch            also check JSearch (uses 1 request of the monthly quota)
+ *
+ * The AI checks send no user data: Groq and NIM list models, and NIM answers one
+ * fixed one-token prompt to prove the key.
  */
 import { loadEnvConfig } from "@next/env";
 import pg from "pg";
+import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
 import { formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
@@ -194,6 +199,126 @@ async function checkResend(sendTo: string | null) {
   }
 }
 
+// ── AI providers ─────────────────────────────────────────────────────────────
+type ModelList = { ids: string[] } | { status: number; message: string };
+
+async function listModels(url: string, key: string): Promise<ModelList> {
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(TIMEOUT) });
+  const body = (await res.json().catch(() => ({}))) as { data?: { id: string }[]; error?: { message?: string } | string; detail?: string };
+  if (res.ok && Array.isArray(body.data)) return { ids: body.data.map((m) => m.id) };
+  const message = typeof body.error === "string" ? body.error : (body.error?.message ?? body.detail ?? "no message");
+  return { status: res.status, message };
+}
+
+function disabled(provider: string) {
+  return e.AI_DISABLED_PROVIDERS?.split(",").map((s) => s.trim().toLowerCase()).includes(provider);
+}
+
+async function checkGroq() {
+  const key = e.GROQ_API_KEY?.trim();
+  const model = e.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+  if (!key) {
+    report("WARN", "Groq", "GROQ_API_KEY is not set, so the chain skips Groq", "create a key at console.groq.com/keys");
+    return;
+  }
+  try {
+    const r = await listModels("https://api.groq.com/openai/v1/models", key);
+    if ("ids" in r) {
+      if (r.ids.includes(model)) report("PASS", "Groq", `key valid; model ${model} available${disabled("groq") ? " (disabled by AI_DISABLED_PROVIDERS)" : ""}`);
+      else report("FAIL", "Groq", `key valid, but model ${model} is not in the model list`, `set GROQ_MODEL to one of the listed models (console.groq.com/docs/models)`);
+    } else {
+      report("FAIL", "Groq", `rejected (${r.status}): ${r.message}`, r.status === 401 ? "create a new key at console.groq.com/keys and paste it without spaces" : undefined);
+    }
+  } catch (err) {
+    report("FAIL", "Groq", `could not reach Groq: ${errMsg(err)}`, "check your network connection");
+  }
+}
+
+async function checkNim() {
+  const key = e.NVIDIA_API_KEY?.trim();
+  const model = e.NIM_MODEL?.trim();
+  const base = (e.NIM_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1").replace(/\/$/, "");
+  if (!key) {
+    report("WARN", "NVIDIA NIM", "NVIDIA_API_KEY is not set, so the chain skips NIM", "create a key at build.nvidia.com");
+    return;
+  }
+  let ids: string[];
+  try {
+    const r = await listModels(`${base}/models`, key);
+    if (!("ids" in r)) {
+      report("FAIL", "NVIDIA NIM", `model list failed (${r.status}): ${r.message}`, "check NIM_BASE_URL and the key");
+      return;
+    }
+    ids = r.ids;
+  } catch (err) {
+    report("FAIL", "NVIDIA NIM", `could not reach ${base}: ${errMsg(err)}`, "check your network connection and NIM_BASE_URL");
+    return;
+  }
+
+  const listed = NIM_CANDIDATES.filter((id) => ids.includes(id));
+  const missing = NIM_CANDIDATES.filter((id) => !ids.includes(id));
+  if (missing.length) report("WARN", "NIM probe models", `not listed: ${missing.join(", ")}`, "update src/lib/ai/nim-candidates.ts from NIM's model list");
+  else report("PASS", "NIM probe models", `all ${listed.length} listed`);
+  if (model && !ids.includes(model)) {
+    report("FAIL", "NIM_MODEL", `${model} is not in NIM's model list`, "set NIM_MODEL to a listed id (npm run ai:probe picks one)");
+    return;
+  }
+
+  // An unknown model returns 404 whatever the key, so the key is proven by calling a real one.
+  const testModel = model ?? listed[0];
+  if (!testModel) {
+    report("WARN", "NVIDIA NIM key", "not checked: no model to call");
+    return;
+  }
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: testModel, messages: [{ role: "user", content: "Reply with OK." }], max_tokens: 1, temperature: 0 }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (res.ok) report("PASS", "NVIDIA NIM key", `valid; ${testModel} answered${disabled("nim") ? " (NIM disabled by AI_DISABLED_PROVIDERS)" : ""}`);
+    else {
+      const text = (await res.text().catch(() => "")).slice(0, 200);
+      const keyProblem = res.status === 401 || res.status === 403;
+      report(keyProblem ? "FAIL" : "WARN", "NVIDIA NIM key", `${testModel} returned ${res.status}: ${text}`, keyProblem ? "create a new key at build.nvidia.com and paste it without spaces" : undefined);
+    }
+  } catch (err) {
+    report("WARN", "NVIDIA NIM key", `${testModel} did not answer: ${errMsg(err)}`);
+  }
+  if (!model) report("WARN", "NIM_MODEL", "not set, so the chain skips NIM", "run npm run ai:probe (Phase 2 Step 3) and set NIM_MODEL to the winner");
+}
+
+// ── JSearch (RapidAPI) ───────────────────────────────────────────────────────
+async function checkJsearch(enabled: boolean) {
+  const key = e.JSEARCH_API_KEY?.trim();
+  if (!enabled) {
+    report("SKIP", "JSearch", key ? "not checked; run with --jsearch (uses 1 request of the monthly quota)" : "JSEARCH_API_KEY not set (needed only by the job sync)");
+    return;
+  }
+  if (!key) {
+    report("FAIL", "JSearch", "JSEARCH_API_KEY is not set", "subscribe to JSearch's Basic (free) plan on RapidAPI and copy the key");
+    return;
+  }
+  // JSearch retired /search in 2026; /search-v2 returns { data: { jobs, cursor } }.
+  const url = new URL("https://jsearch.p.rapidapi.com/search-v2");
+  url.search = new URLSearchParams({ query: "software engineer jobs in Bengaluru", page: "1", num_pages: "1", country: "in", date_posted: "week" }).toString();
+  try {
+    const res = await fetch(url, { headers: { "x-rapidapi-key": key, "x-rapidapi-host": "jsearch.p.rapidapi.com" }, signal: AbortSignal.timeout(30_000) });
+    const limit = res.headers.get("x-ratelimit-requests-limit");
+    const remaining = res.headers.get("x-ratelimit-requests-remaining");
+    const quota = limit ? `quota ${limit} requests a month, ${remaining ?? "?"} left` : "quota headers missing";
+    const body = (await res.json().catch(() => ({}))) as { status?: string; data?: unknown[] | { jobs?: unknown[] }; message?: string };
+    const jobs = Array.isArray(body.data) ? body.data : body.data?.jobs;
+    if (res.ok && Array.isArray(jobs)) report("PASS", "JSearch", `key valid; ${jobs.length} listings for a Bengaluru test query; ${quota}`);
+    else if (res.status === 403) report("FAIL", "JSearch", `refused (403): ${body.message ?? "no message"}`, "subscribe this RapidAPI app to JSearch's Basic (free) plan");
+    else if (res.status === 429) report("FAIL", "JSearch", `quota or rate limit reached (429); ${quota}`, "wait for the quota to reset; never upgrade to a paid plan");
+    else report("FAIL", "JSearch", `unexpected reply (${res.status}): ${body.message ?? "no message"}; ${quota}`);
+  } catch (err) {
+    report("FAIL", "JSearch", `could not reach RapidAPI: ${errMsg(err)}`, "check your network connection");
+  }
+}
+
 // ── Run ──────────────────────────────────────────────────────────────────────
 async function main() {
   const args = process.argv.slice(2);
@@ -210,6 +335,9 @@ async function main() {
   await checkDatabase("DATABASE_URL_DIRECT");
   await checkGoogle();
   await checkResend(sendTo);
+  await checkGroq();
+  await checkNim();
+  await checkJsearch(args.includes("--jsearch"));
 
   const failed = results.filter((s) => s === "FAIL").length;
   const warned = results.filter((s) => s === "WARN").length;
