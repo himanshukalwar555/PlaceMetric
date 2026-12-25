@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
+import { certificateTitle } from "./analysis/market";
 import { extractSkills } from "./analysis/taxonomy";
 
 const s = schema;
@@ -59,9 +60,16 @@ export async function interviewList(userId: string, limit = 6) {
     .limit(limit);
 }
 
-export async function certificatesFor(userId: string) {
+/** The titles of our own certificates come from the test: one saved before 2026-12-26 can name a level that a bank test does not have. */
+export async function certificatesFor(userId: string, id?: string) {
   const db = await getDb();
-  return db.select().from(s.certificates).where(eq(s.certificates.userId, userId)).orderBy(desc(s.certificates.issuedAt));
+  const rows = await db
+    .select({ certificate: s.certificates, test: { skill: s.assessments.skill, level: s.assessments.level, provider: s.assessments.provider } })
+    .from(s.certificates)
+    .leftJoin(s.assessments, eq(s.assessments.id, s.certificates.assessmentId))
+    .where(and(eq(s.certificates.userId, userId), id ? eq(s.certificates.id, id) : undefined))
+    .orderBy(desc(s.certificates.issuedAt));
+  return rows.map(({ certificate, test }) => (test ? { ...certificate, title: certificateTitle(test) } : certificate));
 }
 
 export async function assessmentHistory(userId: string) {

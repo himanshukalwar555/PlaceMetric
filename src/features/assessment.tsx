@@ -11,7 +11,7 @@ import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
 type Quiz = { id: string; skill: string; level: string; questions: { question: string; options: string[] }[] };
-export type Result = { subject: string; source: "bank" | "ai" | "general"; score: number; passed: boolean; passMark: number; review: { question: string; options: string[]; chosen: number; correct: number; isCorrect: boolean; explanation: string }[]; certificate: { id: string } | null };
+export type Result = { subject: string; level: string | null; source: "bank" | "ai" | "general"; score: number; passed: boolean; passMark: number; review: { question: string; options: string[]; chosen: number; correct: number; isCorrect: boolean; explanation: string }[]; certificate: { id: string } | null };
 
 const SECONDS_PER_QUESTION = 75;
 const UNAVAILABLE = "Available when AI generation is on";
@@ -19,11 +19,12 @@ const SOURCES = { bank: "Questions from the PlaceMetric question bank", ai: "Que
 
 export function Assessment({ subjects }: { subjects: Subject[] }) {
   const router = useRouter();
-  const first = subjects.find((s) => s.available)?.name ?? "";
+  const first = subjects.find((s) => s.test)?.name ?? "";
   const [skill, setSkill] = useState(first);
   /** What is in the subject field. It is not a subject until it names one that is available, which `skill` then is. */
   const [text, setText] = useState(first);
   const [subjectError, setSubjectError] = useState<string>();
+  const test = subjects.find((s) => s.name === skill)?.test;
   const [level, setLevel] = useState("intermediate");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -48,7 +49,7 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
     }
     setLoading(true);
     try {
-      const q = await api<Quiz>("/api/assessments", { method: "POST", json: { skill, level } });
+      const q = await api<Quiz>("/api/assessments", { method: "POST", json: { skill, level: test?.mixedLevel ? undefined : level } });
       setQuiz(q);
       setAnswers(q.questions.map(() => -1));
       setCurrent(0);
@@ -90,7 +91,7 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
     return (
       <Panel>
         <div className="flex items-center justify-between border-b border-line px-5 py-3 text-sm">
-          <span className="font-medium">{quiz.skill} · <span className="capitalize">{quiz.level}</span></span>
+          <span className="font-medium">{quiz.skill} · <span className="capitalize">{quiz.level}</span>{quiz.level === "mixed" && " level"}</span>
           <span className={cn("tabular font-semibold", remaining < 60 && "text-bad")} aria-label="Time remaining">{mm}:{ss}</span>
         </div>
         <div className="flex gap-1 px-5 pt-4" aria-hidden>
@@ -125,22 +126,23 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
 
   // While the field still shows the chosen subject, the list offers all of them.
   const matches = searchSubjects(text === skill ? "" : text, subjects);
-  const available = subjects.filter((s) => s.available).length;
+  const available = subjects.filter((s) => s.test).length;
+  const mixedLevel = test ? test.mixedLevel : subjects.every((s) => !s.test || s.test.mixedLevel);
   return (
     <Panel>
-      <PanelHeader title="Start an assessment" description={`8 questions, ${Math.round((8 * SECONDS_PER_QUESTION) / 60)} minutes. Score 70% or more to earn a certificate.`} />
+      <PanelHeader title="Start an assessment" description={`${test ? `${test.questions} questions, ${(test.questions * SECONDS_PER_QUESTION) / 60} minutes. ` : ""}Score 70% or more to earn a certificate.`} />
       <form onSubmit={start} className="grid gap-4 p-5 sm:grid-cols-[1fr_200px_auto] sm:items-start">
         <Field label="Subject" htmlFor="skill" error={subjectError} hint={available < subjects.length ? `${available} of ${subjects.length} subjects have a test now. The others are available when AI generation is on.` : undefined}>
           <Combobox
             id="skill"
             text={text}
-            options={matches.map((s) => ({ value: s.name, group: s.category, disabled: !s.available, note: s.available ? undefined : UNAVAILABLE }))}
-            preferred={(findSubject(text, matches) ?? matches.find((s) => s.available) ?? matches[0])?.name}
+            options={matches.map((s) => ({ value: s.name, group: s.category, disabled: !s.test, note: s.test ? `${s.test.questions} questions${s.test.mixedLevel ? " · Mixed level" : ""}` : UNAVAILABLE }))}
+            preferred={(findSubject(text, matches) ?? matches.find((s) => s.test) ?? matches[0])?.name}
             emptyText="No subject matches. Try another name."
             onText={(t) => {
               const subject = findSubject(t, subjects);
               setText(t);
-              setSkill(subject?.available ? subject.name : "");
+              setSkill(subject?.test ? subject.name : "");
               setSubjectError(undefined);
             }}
             onChoose={(name) => {
@@ -151,11 +153,18 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
             onLeave={() => skill && setText(skill)}
           />
         </Field>
-        <Field label="Level" htmlFor="level">
-          <Select id="level" value={level} onChange={(e) => setLevel(e.target.value)}>
-            <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
-          </Select>
-        </Field>
+        {mixedLevel ? (
+          <div className="space-y-1.5">
+            <div className="text-sm font-medium">Level</div>
+            <p className="flex h-10 items-center text-sm text-muted">Mixed level</p>
+          </div>
+        ) : (
+          <Field label="Level" htmlFor="level">
+            <Select id="level" value={level} onChange={(e) => setLevel(e.target.value)}>
+              <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+            </Select>
+          </Field>
+        )}
         <Button type="submit" loading={loading} className="sm:mt-[26px]">Begin</Button>
       </form>
     </Panel>
@@ -171,7 +180,7 @@ export function AssessmentResult({ result, onAgain }: { result: Result; onAgain(
         <div>
           <h2 className="text-xl font-semibold">{result.passed ? `You passed ${result.source === "general" ? "the general questions" : result.subject}` : `Not quite — you need ${result.passMark}% to pass`}</h2>
           <p className="mt-1 text-muted">{result.review.filter((r) => r.isCorrect).length} of {result.review.length} correct.{result.certificate && ` Your ${result.subject} certificate is ready.`}</p>
-          <p className="mt-1 text-sm text-muted">{SOURCES[result.source]}</p>
+          <p className="mt-1 text-sm text-muted">{SOURCES[result.source]}{result.level && ` · ${result.level} level`}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {result.certificate && <Button asChild><Link href={`/certificates/${result.certificate.id}`}>View certificate</Link></Button>}
             <Button variant="secondary" onClick={onAgain}>Take another</Button>

@@ -6,7 +6,7 @@ import { requireApiUser } from "@/lib/auth/session";
 import { idParam, type IdCtx } from "@/lib/guards";
 import { assessmentSubmitRequest } from "@/lib/ai/schemas";
 import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
-import { questionSource } from "@/lib/analysis/market";
+import { certificateTitle, questionSource, testLevel } from "@/lib/analysis/market";
 
 /**
  * Grades an attempt once. Submitting it again, at the same moment or after a lost response, returns the first result and
@@ -26,21 +26,22 @@ export const POST = route<IdCtx>(async (req, ctx) => {
     if (!row) throw new ApiError(404, "not_found", "That assessment doesn't exist.");
 
     const source = questionSource(row);
+    const about = { subject: row.skill, level: testLevel(row), source };
     if (row.status === "submitted") {
       const [certificate] = await tx.select().from(c).where(and(eq(c.assessmentId, id), eq(c.userId, user.id))).limit(1);
-      return { ...gradeAssessment(row.questions, row.answers ?? []), subject: row.skill, source, certificate: certificate ?? null };
+      return { ...gradeAssessment(row.questions, row.answers ?? []), ...about, certificate: certificate ?? null };
     }
     if (answers.length !== row.questions.length) throw new ApiError(400, "incomplete", "Answer every question before submitting (skip with “Not sure”).");
 
     const { score, review } = gradeAssessment(row.questions, answers);
     await tx.update(a).set({ answers, score, status: "submitted", submittedAt: new Date() }).where(eq(a.id, id));
     // A certificate names a subject, so the questions must have been about it.
-    if (score < PASS_MARK || source === "general") return { score, review, subject: row.skill, source, certificate: null };
+    if (score < PASS_MARK || source === "general") return { score, review, ...about, certificate: null };
     const [certificate] = await tx
       .insert(c)
-      .values({ userId: user.id, title: `${row.skill} — ${row.level[0]!.toUpperCase()}${row.level.slice(1)}`, issuer: "PlaceMetric Assessments", source: "assessment", assessmentId: id, score })
+      .values({ userId: user.id, title: certificateTitle(row), issuer: "PlaceMetric Assessments", source: "assessment", assessmentId: id, score })
       .returning();
-    return { score, review, subject: row.skill, source, certificate: certificate ?? null };
+    return { score, review, ...about, certificate: certificate ?? null };
   });
   return NextResponse.json({ ...result, passed: result.score >= PASS_MARK, passMark: PASS_MARK });
 });

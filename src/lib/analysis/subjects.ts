@@ -1,5 +1,8 @@
-/** Subjects of the assessments, as the browser sees them. Must not import the question bank: it would end up in the bundle. */
-export type Subject = { name: string; category: string; aliases: string[]; available: boolean };
+/** The test of a subject: how many questions, and whether the person chooses a level. An offline bank has one mixed set. */
+export type SubjectTest = { questions: number; mixedLevel: boolean };
+
+/** Subjects of the assessments, as the browser sees them. `test` is null while there is none. Must not import the question bank: it would end up in the bundle. */
+export type Subject = { name: string; category: string; aliases: string[]; test: SubjectTest | null };
 
 type Named = { name: string; aliases?: string[] };
 

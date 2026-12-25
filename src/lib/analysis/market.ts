@@ -2,6 +2,7 @@
  * Indicative market data (India, CTC in LPA). Used to ground AI output and in offline mode.
  * Values are deliberately broad ranges; refresh from your own placement data in production.
  */
+import { QUIZ_QUESTIONS } from "../ai/schemas";
 import { shuffle } from "./quiz";
 import type { CareerInsights, ProjectIdea, QuizDraft } from "../ai/schemas";
 import { clamp } from "../utils";
@@ -152,7 +153,7 @@ export const ASSESSMENT_SKILLS = Object.keys(BANK);
 const bankOf = (subject: string) => ASSESSMENT_SKILLS.find((k) => k.toLowerCase() === subject.toLowerCase());
 
 /** Questions about this subject, or null when there is no bank for it: never questions about something else. */
-export function quizHeuristically(subject: string, count = 8): QuizDraft[] | null {
+export function quizHeuristically(subject: string, count = QUIZ_QUESTIONS): QuizDraft[] | null {
   const bank = bankOf(subject);
   if (!bank) return null;
   return shuffle(BANK[bank]!)
@@ -160,9 +161,15 @@ export function quizHeuristically(subject: string, count = 8): QuizDraft[] | nul
     .map(([question, options, answer, explanation]) => ({ question, correct: options[answer]!, wrong: options.filter((_, i) => i !== answer), explanation }));
 }
 
-/** Every subject of the taxonomy. One without a bank is available only while a model can write its questions. */
+/** Every subject of the taxonomy. One without a bank has a test only while a model can write its questions. */
 export function assessmentSubjects(aiLive: boolean): Subject[] {
-  return SKILLS.map(({ name, category, aliases = [] }) => ({ name, category, aliases, available: aiLive || Boolean(bankOf(name)) }));
+  return SKILLS.map(({ name, category, aliases = [] }) => {
+    const bank = bankOf(name);
+    const test = aiLive
+      ? { questions: QUIZ_QUESTIONS, mixedLevel: false }
+      : bank ? { questions: Math.min(BANK[bank]!.length, QUIZ_QUESTIONS), mixedLevel: true } : null;
+    return { name, category, aliases, test };
+  });
 }
 
 export type QuestionSource = "bank" | "ai" | "general";
@@ -174,6 +181,21 @@ export type QuestionSource = "bank" | "ai" | "general";
 export function questionSource({ skill, provider }: { skill: string; provider: string }): QuestionSource {
   if (provider !== "offline") return "ai";
   return bankOf(skill) ? "bank" : "general";
+}
+
+/** Saved as the level of a test from a bank, which is one set for everyone. */
+export const MIXED_LEVEL = "mixed";
+
+type StoredTest = { skill: string; provider: string; level: string };
+
+/** The level the questions were written for, or null: only a model writes for one. Older bank tests were saved with a level all the same. */
+export const testLevel = (test: StoredTest) =>
+  questionSource(test) === "ai" && test.level !== MIXED_LEVEL ? test.level.charAt(0).toUpperCase() + test.level.slice(1) : null;
+
+/** What a certificate says was tested. */
+export function certificateTitle(test: StoredTest) {
+  const level = testLevel(test);
+  return level ? `${test.skill} — ${level}` : test.skill;
 }
 
 // ── Ideas (offline mode) ────────────────────────────────

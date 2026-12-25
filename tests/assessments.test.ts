@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
-import { ASSESSMENT_SKILLS, assessmentSubjects, quizHeuristically } from "@/lib/analysis/market";
+import { ASSESSMENT_SKILLS, assessmentSubjects, certificateTitle, quizHeuristically, testLevel } from "@/lib/analysis/market";
 import { arrangeQuiz } from "@/lib/analysis/quiz";
 import { findSubject, searchSubjects } from "@/lib/analysis/subjects";
 import { SKILLS } from "@/lib/analysis/taxonomy";
@@ -12,6 +12,7 @@ import { quizDraft } from "./fixtures/quiz";
 
 const session = vi.hoisted(() => ({ user: { id: "", name: "Priya Sharma" } }));
 vi.mock("@/lib/auth/session", () => ({ requireApiUser: async () => session.user }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
 
 type Started = { id: string; questions: { question: string; options: string[] }[] };
 
@@ -38,7 +39,7 @@ async function load(vars: Record<string, string> = { AI_PROVIDER: "offline" }) {
   const [start, submit] = await Promise.all([import("@/app/api/assessments/route"), import("@/app/api/assessments/[id]/submit/route")]);
   const post = (body: unknown) => new Request("http://localhost/api/assessments", { method: "POST", body: JSON.stringify(body) });
   return {
-    start: (skill: string) => start.POST(post({ skill, level: "beginner" }), undefined),
+    start: (skill: string, level: string | null = "beginner") => start.POST(post({ skill, level: level ?? undefined }), undefined),
     submit: (id: string, answers: number[]) => submit.POST(post({ answers }), { params: Promise.resolve({ id }) }),
   };
 }
@@ -157,7 +158,7 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
   const groq = (reply: () => Response) => vi.spyOn(globalThis, "fetch").mockImplementation(async () => reply());
   const completion = (content: string) => Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] });
 
-  it.each(["Cooking", "C", "Reactive", "SQL injection for Priya", "React, SQL", "..."])("%j is not a subject, so there is no test, with or without AI", async (typed) => {
+  it.each(["Cooking", "C+", "Reactive", "SQL injection for Priya", "React, SQL", "..."])("%j is not a subject, so there is no test, with or without AI", async (typed) => {
     for (const vars of [undefined, { GROQ_API_KEY: "gsk_test" }]) {
       await signIn();
       const asked = groq(() => completion(JSON.stringify(quizDraft())));
@@ -218,7 +219,9 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
     expect(bankTexts(subject)).toEqual(expect.arrayContaining(row.questions.map((q) => q.question)));
 
     const result = await (await submit(row.id, row.questions.map((q) => q.answer))).json();
-    expect(result).toMatchObject({ passed: true, subject, source: "bank", certificate: { title: `${subject} — Beginner`, assessmentId: row.id } });
+    expect(result).toMatchObject({ passed: true, subject, source: "bank", level: null, certificate: { title: subject, assessmentId: row.id } });
+    // The level that was sent along is not one these questions have.
+    expect([started.level, row.level]).toEqual(["mixed", "mixed"]);
     const { assessmentHistory } = await import("@/lib/data");
     expect(await assessmentHistory(session.user.id)).toMatchObject([{ skill: subject, provider: "offline", certificateId: result.certificate.id }]);
   });
@@ -232,7 +235,53 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
     expect(String(asked.mock.calls[0]![1]!.body)).toContain("knowledge of Kubernetes,");
     const row = await stored(id);
     expect(row).toMatchObject({ skill: "Kubernetes", provider: "groq" });
-    expect(await (await submit(id, row.questions.map((q) => q.answer))).json()).toMatchObject({ subject: "Kubernetes", source: "ai", certificate: { title: "Kubernetes — Beginner" } });
+    expect(await (await submit(id, row.questions.map((q) => q.answer))).json()).toMatchObject({ subject: "Kubernetes", level: "Beginner", source: "ai", certificate: { title: "Kubernetes — Beginner" } });
+  });
+
+  it.each(["beginner", "intermediate", "advanced"])("a model writes for the %s level", async (level) => {
+    await signIn();
+    const { start } = await load({ GROQ_API_KEY: "gsk_test" });
+    const asked = groq(() => completion(JSON.stringify(quizDraft())));
+    const { id } = await (await start("SQL", level)).json();
+    expect(String(asked.mock.calls[0]![1]!.body)).toContain(`assessing ${level}-level knowledge of SQL,`);
+    expect(await stored(id)).toMatchObject({ level, provider: "groq" });
+  });
+
+  it("needs a level for a model, and none for a bank", async () => {
+    await signIn();
+    const asked = groq(() => completion(JSON.stringify(quizDraft())));
+    const res = await (await load({ GROQ_API_KEY: "gsk_test" })).start("SQL", null);
+    expect([res.status, (await res.json()).error.code]).toEqual([400, "level_required"]);
+    expect(asked).not.toHaveBeenCalled();
+    expect((await (await load()).start("SQL", null)).status).toBe(201);
+  });
+
+  it("a bank that stands in for a failed model gives no level", async () => {
+    await signIn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { start, submit } = await load({ GROQ_API_KEY: "gsk_test" });
+    groq(() => Response.json({}, { status: 503 }));
+    const started = await (await start("Git", "advanced")).json();
+    expect(started.level).toBe("mixed");
+    const row = await stored(started.id);
+    expect(await (await submit(row.id, row.questions.map((q) => q.answer))).json()).toMatchObject({ level: null, certificate: { title: "Git" } });
+  });
+
+  it("an older bank test or certificate shows no level, whatever was saved", async () => {
+    await signIn();
+    const test = { skill: "SQL", level: "advanced", provider: "offline" };
+    expect([testLevel(test), certificateTitle(test)]).toEqual([null, "SQL"]);
+    expect([testLevel({ ...test, provider: "nim" }), certificateTitle({ ...test, provider: "nim" })]).toEqual(["Advanced", "SQL — Advanced"]);
+
+    const { id: userId } = session.user;
+    const [row] = await db.insert(schema.assessments).values({ ...test, userId, questions: arrangeQuiz(quizDraft().questions) }).returning();
+    const [old] = await db.insert(schema.certificates).values({ userId, title: "SQL — Advanced", issuer: "PlaceMetric Assessments", source: "assessment", assessmentId: row!.id }).returning();
+    await db.insert(schema.certificates).values({ userId, title: "AWS — Advanced", issuer: "Amazon", source: "external" });
+    const { certificatesFor } = await import("@/lib/data");
+    expect((await certificatesFor(userId)).map((c) => c.title).sort()).toEqual(["AWS — Advanced", "SQL"]);
+    expect((await certificatesFor(userId, old!.id)).map((c) => c.title)).toEqual(["SQL"]);
+    await signIn();
+    expect(await certificatesFor(session.user.id, old!.id)).toEqual([]);
   });
 
   it("an attempt from before, with general questions under a typed name, earns no certificate", async () => {
@@ -248,12 +297,22 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
 });
 
 describe("the list of subjects", () => {
-  it("has every skill of the taxonomy, and only those with a bank while the chain is offline", () => {
-    expect(assessmentSubjects(true).map((s) => [s.name, s.category, s.available])).toEqual(SKILLS.map((s) => [s.name, s.category, true]));
-    expect(assessmentSubjects(false).filter((s) => s.available).map((s) => s.name).sort()).toEqual(ASSESSMENT_SKILLS.toSorted());
+  it("has every skill of the taxonomy, with 8 questions at a chosen level while a model writes them", () => {
+    expect(assessmentSubjects(true).map((s) => [s.name, s.category, s.test])).toEqual(SKILLS.map((s) => [s.name, s.category, { questions: 8, mixedLevel: false }]));
   });
 
-  it.each([["JS", "JavaScript"], ["js ", "JavaScript"], ["ReactJS", "React"], ["React.js", "React"], ["react native", "React Native"], ["node js", "Node.js"], ["c#", "C#"], ["C++", "C++"], ["K8S", "Kubernetes"], ["golang", "Go"], ["scikit learn", "scikit-learn"]])("%j is %s", (typed, name) => {
+  it("has the real number of questions of each bank, and no other test, while the chain is offline", () => {
+    const tests = Object.fromEntries(assessmentSubjects(false).flatMap((s) => (s.test ? [[s.name, s.test]] : [])));
+    expect(tests).toEqual(Object.fromEntries(ASSESSMENT_SKILLS.map((s) => [s, { questions: quizHeuristically(s)!.length, mixedLevel: true }])));
+    expect([tests.Git!.questions, tests["Machine Learning"]!.questions, tests.SQL!.questions]).toEqual([6, 6, 8]);
+  });
+
+  it("offers C only while a model can write its questions", () => {
+    const c = (live: boolean) => findSubject("C language", assessmentSubjects(live));
+    expect([c(false)?.name, c(false)?.test, c(true)?.test]).toEqual(["C", null, { questions: 8, mixedLevel: false }]);
+  });
+
+  it.each([["JS", "JavaScript"], ["js ", "JavaScript"], ["ReactJS", "React"], ["React.js", "React"], ["react native", "React Native"], ["node js", "Node.js"], ["c", "C"], ["c programming", "C"], ["c#", "C#"], ["C++", "C++"], ["K8S", "Kubernetes"], ["golang", "Go"], ["scikit learn", "scikit-learn"]])("%j is %s", (typed, name) => {
     expect(findSubject(typed, SKILLS)?.name).toBe(name);
   });
 
@@ -269,11 +328,31 @@ describe("the list of subjects", () => {
   });
 });
 
+describe("the start form", async () => {
+  const { Assessment } = await import("@/features/assessment");
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const form = (live: boolean, name: string) => renderToStaticMarkup(createElement(Assessment, { subjects: assessmentSubjects(live).filter((s) => s.name === name) }));
+
+  it("shows the real number of questions and no level choice for a bank", () => {
+    expect(form(false, "Git")).toContain("6 questions, 7.5 minutes.");
+    expect(form(false, "SQL")).toContain("8 questions, 10 minutes.");
+    expect(form(false, "SQL")).toContain("Mixed level");
+    expect(form(false, "SQL")).not.toContain("<select");
+  });
+
+  it("lets you choose the level when a model writes the questions", () => {
+    expect(form(true, "Git")).toContain("8 questions, 10 minutes.");
+    expect(form(true, "Git")).toContain("<select");
+    expect(form(true, "Git")).not.toContain("Mixed level");
+  });
+});
+
 describe("the result page", async () => {
   const { AssessmentResult } = await import("@/features/assessment");
   const { createElement } = await import("react");
   const { renderToStaticMarkup } = await import("react-dom/server");
-  const page = (change: object) => renderToStaticMarkup(createElement(AssessmentResult, { onAgain() {}, result: { subject: "SQL", source: "bank", score: 100, passed: true, passMark: PASS_MARK, review: [], certificate: { id: "abc" }, ...change } }));
+  const page = (change: object) => renderToStaticMarkup(createElement(AssessmentResult, { onAgain() {}, result: { subject: "SQL", level: null, source: "bank", score: 100, passed: true, passMark: PASS_MARK, review: [], certificate: { id: "abc" }, ...change } }));
 
   it("links to the certificate when there is one", () => {
     expect(page({})).toMatch(/<a [^>]*href="\/certificates\/abc"[^>]*>View certificate<\/a>/);
@@ -282,7 +361,8 @@ describe("the result page", async () => {
 
   it("says where the questions came from", () => {
     expect(page({})).toContain("Questions from the PlaceMetric question bank");
-    expect(page({ source: "ai" })).toContain("Questions written by an AI model");
+    expect(page({})).not.toContain("level");
+    expect(page({ source: "ai", level: "Advanced" })).toContain("Questions written by an AI model · Advanced level");
     expect(page({ source: "general", certificate: null })).toContain("You passed the general questions");
   });
 });

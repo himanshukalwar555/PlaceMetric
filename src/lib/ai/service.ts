@@ -75,9 +75,10 @@ async function structured<I extends object, T, F extends T | null = T>(
   candidate: Candidate,
   /** May return null when the engine has no answer either. */
   fallback: () => F,
+  useModels = true,
 ): Promise<AIResult<T | F>> {
   const log = callLog(task, prompt, candidate.id);
-  const ready = prepare(task, prompt, input, candidate);
+  const ready = useModels ? prepare(task, prompt, input, candidate) : null;
   if (ready) {
     const answer = await generate({ providers, prompt: ready, schema, onAttempt: (a) => log.add(a, ready.redactions) });
     if (answer) {
@@ -142,13 +143,15 @@ export function careerInsights(resumeText: string, profile: Profile | null, cand
 
 /**
  * The questions to store, with the options in a new random order each time. Only `question` and `options` may be sent to
- * the browser. They are null when no model answered and the subject has no offline bank.
+ * the browser. They are null when no model answered and the subject has no offline bank. Without a level only the bank is
+ * used.
  */
-export async function generateQuiz(skill: string, level: string, candidate: Candidate) {
-  const r = await structured("quiz", PROMPTS.quiz, { skill, level }, quizSchema, candidate, () => {
+export async function generateQuiz(skill: string, level: string | null, candidate: Candidate) {
+  const fromBank = () => {
     const questions = quizHeuristically(skill);
     return questions && { questions };
-  });
+  };
+  const r = await structured("quiz", PROMPTS.quiz, { skill, level: level ?? "" }, quizSchema, candidate, fromBank, level !== null);
   return { questions: r.result && arrangeQuiz(r.result.questions), provider: r.provider };
 }
 

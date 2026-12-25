@@ -1,9 +1,8 @@
-import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/app/logo";
 import { PrintButton } from "@/features/print-button";
 import { requireUser } from "@/lib/auth/session";
-import { getDb, schema } from "@/lib/db";
+import { certificatesFor } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Certificate" };
@@ -12,8 +11,7 @@ export default async function CertificateView({ params }: { params: Promise<{ id
   const user = await requireUser();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const db = await getDb();
-  const [c] = await db.select().from(schema.certificates).where(and(eq(schema.certificates.id, id), eq(schema.certificates.userId, user.id))).limit(1);
+  const [c] = await certificatesFor(user.id, id);
   if (!c || c.source !== "assessment") notFound();
   return (
     <div>
