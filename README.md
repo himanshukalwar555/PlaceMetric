@@ -20,43 +20,52 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 
 ## Tech stack
 
-- **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`)
+- **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Node.js 22+
 - **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts, Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
-- **Data:** Neon Postgres (serverless driver) with pgvector, via Drizzle ORM with SQL migrations; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development
-- **AI:** Vercel AI SDK v7 with Anthropic or OpenAI; typed structured outputs validated by Zod; streaming for interviews
-- **Auth:** Email + password (bcrypt, 12 rounds), HS256 JWT in an httpOnly, SameSite=Lax cookie (jose), edge middleware route guard
-- **Quality:** Vitest unit tests, ESLint (next/core-web-vitals), GitHub Actions CI, multi-stage Docker image with health check
+- **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector enabled for planned semantic search; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
+- **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
+- **Email:** Resend, with React Email templates
+- **AI:** Vercel AI SDK v7 with a fallback chain of Groq (`openai/gpt-oss-120b`), NVIDIA NIM and a built-in offline engine, which handles every request until the two providers are connected (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs validated with Zod
+- **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations and deploys to Vercel, multi-stage Docker image with a health check
 
 ## Architecture
 
 ```
-Browser ──▶ middleware.ts (JWT check, redirects)
-   │
-   ├─ Server Components (app/(app)/**/page.tsx) ──▶ lib/data.ts ──▶ Drizzle ──▶ Postgres / PGlite
-   │
-   └─ Client components (features/*) ──fetch──▶ Route Handlers (app/api/**)
-                                                  │  route(): error mapping, request IDs, JSON logs
-                                                  │  requireApiUser() · rateLimit() · Zod input
-                                                  ▼
-                                           lib/ai/service.ts
-                                     ┌────────────┴────────────┐
-                              LLM (Anthropic/OpenAI)   lib/analysis/* (deterministic engine)
-                              grounded with measured   used when no key is set, and as the
-                              signals + taxonomy       automatic fallback if the LLM call fails
+Browser
+  │
+  ├─ signed-in pages ─▶ middleware.ts             no session cookie → /login
+  │                       └▶ Server Components    requireUser(), onboarding check
+  │                            └▶ lib/data.ts, lib/profile ──▶ Drizzle
+  │
+  ├─ /api/auth/** ────▶ Better Auth (lib/auth) ──▶ Drizzle, Resend (lib/email)
+  │
+  └─ /api/** ─────────▶ Route Handlers            route(): error mapping, request IDs, JSON logs
+     (from features/*)    │                       requireApiUser(), Zod input, AI rate limit
+                          ├▶ Drizzle
+                          └▶ lib/ai/service.ts, which tries in order:
+                               1. Groq         ┐  redact() → versioned prompt → model
+                               2. NVIDIA NIM   ┘  → Zod check → name put back
+                               3. lib/analysis    offline engine, same Zod schemas
+
+Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 ```
+
+The numbers are the fallback order: each step is used only if the one before it is unavailable or its output does not fit the schema. Groq and NIM are set up and checked by `npm run doctor`, but the app does not call them yet. Until it does, every AI feature runs on the offline engine and no user text is sent to an AI provider.
 
 **Key design decisions**
 
-- **The product works without an API key.** `lib/analysis` is a deterministic engine (skills taxonomy of ~100 skills, 10 role profiles, ATS heuristics, question banks). It produces output in the exact Zod schemas the LLM must return — a unit test enforces this parity. With no key the app runs in "offline analysis mode"; with a key the engine's measured signals are passed into prompts so LLM scores stay consistent between runs.
-- **Graceful degradation.** Every structured LLM call has a 60 s timeout, 2 retries, schema validation, and falls back to the engine on failure — an AI outage lowers quality instead of breaking pages.
+- **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Its output fits the same Zod schemas a model's has to, and unit tests check this for every structured task. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
+- **Graceful degradation.** A structured model call has a 60-second timeout, up to two retries and schema validation. Any failure falls back, so an AI outage lowers quality instead of breaking pages.
+- **Redaction enforced by types.** Everything a prompt is built from goes through `redact()` first. Model calls are built only from a `RedactedPrompt`, which nothing else in the code can create. [Security notes](#security-notes) lists what is removed.
+- **Versioned prompts.** Each prompt is `{ id, version, build }` in its own file. Tests fail if its wording changes without a new version, or if personal details from the account, profile or resume get through.
 - **Assessment integrity.** Correct answers never leave the server before submission; grading happens server-side and a submission can't be repeated.
-- **Ownership checks everywhere.** Every query on user data filters by `userId`; IDs are validated before use.
+- **Ownership checks everywhere.** User data is reached only through the session user's id: queries filter by it, or check the owner of the parent row first. IDs are validated before use.
 - **Consistent API errors.** `{ error: { code, message, requestId, fields? } }` with user-facing messages, field-level validation errors, and the request ID logged for support.
 
 ## Getting started
 
 ```bash
-cp .env.example .env.local   # optional: add GROQ_API_KEY and NVIDIA_API_KEY
+cp .env.example .env.local   # optional: every key can stay empty locally
 npm install
 npm run dev                  # http://localhost:3000
 ```
@@ -92,6 +101,8 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
+The app does not call Groq or NIM yet, so for now their variables, `AI_PROVIDER` and `AI_DAILY_LIMIT` are validated but change nothing.
+
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM; JSearch with `--jsearch`), printing pass or fail with the likely fix.
 
 ## Scripts
@@ -112,24 +123,36 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 ```
 src/
   app/
-    (auth)/            login, register
-    (app)/             authenticated pages (one folder per module) + shared layout, loading, error
-    api/               route handlers (auth, resume, skills, learning, insights, jobs,
-                       interview, assessments, certificates, ideas, account, support, health)
+    (auth)/            sign-in, sign-up, email verification, password reset
+    (onboarding)/      profile setup, required before the signed-in pages
+    (app)/             signed-in pages (one folder per module) + shared layout, loading, error
+    (legal)/           privacy policy and terms
+    api/               route handlers (auth, account, resume, skills, learning, insights, jobs,
+                       interview, assessments, certificates, ideas, support, health)
   components/
     ui/                design-system primitives (Button, Panel, Field, Badge, ScoreDial…)
-    app/               shell: sidebar, topbar, nav config, providers, auth form
-  features/            client components for each module
+    app/               shell: sidebar, topbar, nav config, providers, auth form, footer
+  features/            components for each module, mostly client-side
   lib/
-    ai/                schemas.ts (Zod contracts), prompts/ (versioned), redact/ (personal details),
-                       service.ts (providers, fallback)
-    analysis/          taxonomy, scoring engine, market data, grading
-    auth/              password hashing, JWT, session helpers
+    ai/                service.ts (tasks, fallback), schemas.ts (Zod contracts)
+      prompts/         versioned prompts, one file each
+      redact/          removes personal details before a prompt is built
+    analysis/          offline engine: taxonomy, scoring, question banks, market data, grading
+    auth/              Better Auth setup, session helpers, roles, client IP, browser client
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
+    email/             sending through Resend, React Email templates
+    profile/           onboarding and profile: rules, form values, data access
+    resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages
+    env-schema.ts      environment rules, shared by the app, the scripts and the tests
     http.ts            route wrapper, ApiError, JSON body parsing
-drizzle/               generated SQL migrations
-tests/                 Vitest suites
+    rate-limit.ts      AI and support limits, in memory for now
+  instrumentation.ts   validates the environment when the server starts
+  middleware.ts        sends visitors without a session cookie to /login
+drizzle/               SQL migrations
+scripts/               doctor, migrate, build-ci
+tests/                 Vitest suites; the resumes in fixtures/ are invented
+.github/workflows/     checks, migrations and deploy
 ```
 
 ## Deploy
@@ -153,11 +176,11 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Rate limits (auth):** stored in Postgres (`rate_limit`), keyed by client IP from `x-forwarded-for`, which Vercel overwrites. Sign-in 5 a minute, sign-up 3 a minute, reset and verification emails 3 per 5 minutes.
 - **Rate limits (AI and support):** still held in process memory, so each serverless instance counts separately. Phase 2 moves them to Postgres.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
-- **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. Emails, phone numbers, postal addresses, LinkedIn and GitHub links and the candidate's name become placeholders such as `[EMAIL]` and `[CANDIDATE]`; only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based, so an unusually written detail can still get through.
+- **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. The candidate's name, emails, phone numbers, postal addresses, dates of birth, relatives' names, ID numbers (Aadhaar, PAN, passport and others) and links to profiles and personal sites become placeholders such as `[CANDIDATE]` and `[EMAIL]`. Sections such as "Personal Details" and "Declaration" are left out of the resume, and a city on its own is kept. Only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based and reads English labels, so an unusually written detail can still get through.
 - **AI providers:** production runs on the offline engine until the provider chain ships (Phase 2), and the deploy's smoke test fails if `/api/health` reports any other provider. Provider keys are only ever used on the server.
 - **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.
-- **Data ownership:** every query on user data filters by the session user's id. Deleting an account cascades to all of that user's data.
+- **Data ownership:** every query on user data filters by the session user's id, or follows a check that the parent row is theirs. Deleting an account cascades to all of that user's data.
 
 ## Production checklist
 
