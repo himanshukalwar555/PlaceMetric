@@ -27,7 +27,7 @@ export const POST = route(async (req) => {
     throw new ApiError(400, "resume_missing", "Upload a PDF or paste your resume text.");
   }
 
-  const { result, provider } = await analyzeResume(content);
+  const { result, provider } = await analyzeResume(content, user);
   const db = await getDb();
   const analysis = await db.transaction(async (tx) => {
     const [resume] = await tx.insert(schema.resumes).values({ userId: user.id, fileName, content }).returning({ id: schema.resumes.id });

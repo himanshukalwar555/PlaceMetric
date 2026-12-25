@@ -121,7 +121,8 @@ src/
     app/               shell: sidebar, topbar, nav config, providers, auth form
   features/            client components for each module
   lib/
-    ai/                schemas.ts (Zod contracts), service.ts (providers, prompts, fallback)
+    ai/                schemas.ts (Zod contracts), prompts/ (versioned), redact/ (personal details),
+                       service.ts (providers, fallback)
     analysis/          taxonomy, scoring engine, market data, grading
     auth/              password hashing, JWT, session helpers
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
@@ -152,7 +153,8 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Rate limits (auth):** stored in Postgres (`rate_limit`), keyed by client IP from `x-forwarded-for`, which Vercel overwrites. Sign-in 5 a minute, sign-up 3 a minute, reset and verification emails 3 per 5 minutes.
 - **Rate limits (AI and support):** still held in process memory, so each serverless instance counts separately. Phase 2 moves them to Postgres.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
-- **AI providers:** no AI provider key is set in production until personal details (emails, phones, addresses) are redacted before every AI call (Phase 2). Until then production uses the offline engine, and the deploy's smoke test fails if `/api/health` reports any other provider. Provider keys are only ever used on the server.
+- **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. Emails, phone numbers, postal addresses, LinkedIn and GitHub links and the candidate's name become placeholders such as `[EMAIL]` and `[CANDIDATE]`; only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based, so an unusually written detail can still get through.
+- **AI providers:** production runs on the offline engine until the provider chain ships (Phase 2), and the deploy's smoke test fails if `/api/health` reports any other provider. Provider keys are only ever used on the server.
 - **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.
 - **Data ownership:** every query on user data filters by the session user's id. Deleting an account cascades to all of that user's data.

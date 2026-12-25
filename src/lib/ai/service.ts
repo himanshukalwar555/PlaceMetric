@@ -9,14 +9,14 @@ import {
   measureResume,
   mockInterviewReply,
   nextMockQuestion,
+  resolveRole,
   scoreSignals,
   skillGapHeuristically,
 } from "../analysis/engine";
 import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "../analysis/market";
-import { careerInsightsPrompt, toInsightsProfile } from "./prompts/career-insights";
-import { clip } from "./text";
-import { resolveRole } from "../analysis/engine";
-import type { ChatMessage } from "../db/schema";
+import type { ChatMessage, Profile } from "../db/schema";
+import { PROMPTS } from "./prompts";
+import { redact, type RedactedPrompt } from "./redact";
 import {
   careerInsightsSchema,
   ideasSchema,
@@ -32,8 +32,8 @@ import {
 export type ProviderName = "groq" | "nim" | "offline";
 
 /**
- * Until the provider chain lands (redaction first), every task runs on the offline
- * engine: no user data leaves the server. The model-backed paths below stay unused.
+ * Until the provider chain lands, every task runs on the offline engine: no user data
+ * leaves the server. The model-backed paths below stay unused.
  */
 function resolveProvider(): { name: ProviderName; model?: LanguageModel } {
   return { name: "offline" };
@@ -42,153 +42,116 @@ function resolveProvider(): { name: ProviderName; model?: LanguageModel } {
 const provider = resolveProvider();
 export const activeProvider: ProviderName = provider.name;
 
-const SYSTEM = `You are PlaceMetric, a senior career coach and technical recruiter who has screened thousands of resumes for Indian and global tech employers.
-Be specific, evidence-based and kind but direct. Never invent experience the candidate does not have.
-Use Indian context where relevant (campus placements, CTC in LPA). Write in plain, concise English.`;
-
 export type AIResult<T> = { result: T; provider: ProviderName };
+
+/** The signed-in user. Only the name is used, to take it out of the prompt and put it back in the result. */
+type Candidate = { name: string };
 
 /**
  * Runs a structured LLM call, falling back to the deterministic engine on any failure,
- * so a provider outage degrades quality instead of breaking the product.
+ * so a provider outage degrades quality instead of breaking the product. The prompt is
+ * built inside the try: if redaction itself fails, nothing is sent.
  */
-async function structured<S extends z.ZodType>(task: string, schema: S, prompt: string, fallback: () => z.infer<S>): Promise<AIResult<z.infer<S>>> {
+async function structured<S extends z.ZodType>(task: string, schema: S, prompt: () => RedactedPrompt, fallback: () => z.infer<S>): Promise<AIResult<z.infer<S>>> {
   if (!provider.model) return { result: fallback(), provider: "offline" };
   const started = Date.now();
   try {
+    const { id, version, system, messages, redactions, restore } = prompt();
     const { output } = await generateText({
       model: provider.model,
-      system: SYSTEM,
-      prompt,
+      system,
+      messages: [...messages],
       output: Output.object({ schema }),
       maxRetries: 2,
       abortSignal: AbortSignal.timeout(60_000),
     });
-    logger.info("ai_call", { task, provider: provider.name, ms: Date.now() - started });
-    return { result: schema.parse(output), provider: provider.name };
+    logger.info("ai_call", { task, prompt: `${id}@${version}`, provider: provider.name, ms: Date.now() - started, redactions });
+    return { result: restore(schema.parse(output)), provider: provider.name };
   } catch (err) {
     logger.error("ai_call_failed_using_fallback", { task, provider: provider.name, error: err instanceof Error ? err.message : String(err) });
     return { result: fallback(), provider: "offline" };
   }
 }
 
-export function analyzeResume(text: string) {
-  const signals = measureResume(text);
-  const measured = scoreSignals(signals);
+export function analyzeResume(resumeText: string, candidate: Candidate) {
+  const signals = measureResume(resumeText);
   return structured(
     "resume_analysis",
     resumeAnalysisSchema,
-    `Analyse this resume.
-
-Measured signals (treat as ground truth; keep your scores within ±10 of these unless the text clearly justifies otherwise):
-${JSON.stringify({ ...measured, wordCount: signals.wordCount, quantifiedBulletRatio: signals.quantifiedRatio.toFixed(2), weakPhrases: signals.weakPhrases, sectionsFound: signals.sections, detectedSkills: signals.skills.map((s) => s.name) })}
-
-Score sections named exactly: Impact, Clarity, Structure, Keywords, Contact & links.
-For bulletRewrites, quote the original bullet verbatim and use [X%]/[N] placeholders where a metric is unknown — never fabricate numbers.
-
-<resume>
-${clip(text, 14_000)}
-</resume>`,
-    () => analyzeResumeHeuristically(text),
+    () => redact(PROMPTS.resumeAnalysis, { resumeText, signals, scores: scoreSignals(signals) }, candidate),
+    () => analyzeResumeHeuristically(resumeText),
   );
 }
 
-export function skillGap(resumeText: string, targetRole: string) {
+export function skillGap(resumeText: string, targetRole: string, candidate: Candidate) {
   const baseline = skillGapHeuristically(resumeText, targetRole);
-  const profile = resolveRole(targetRole);
   return structured(
     "skill_gap",
     skillGapSchema,
-    `Build a skill-gap report and learning roadmap for a candidate targeting: "${targetRole}".
-
-Reference profile for this role: ${JSON.stringify({ critical: profile.critical, important: profile.important, niceToHave: profile.niceToHave, areas: profile.areas.map((a) => a.area) })}
-Baseline readiness from keyword analysis: ${baseline.readiness}. Use the same radar areas.
-Roadmap: 3-4 phases, realistic for someone studying ~10 hours/week, each with a portfolio project. Prefer free, well-known resources (official docs, freeCodeCamp, NPTEL, Coursera audit).
-
-<resume>
-${clip(resumeText, 12_000)}
-</resume>`,
+    () => redact(PROMPTS.skillGap, { resumeText, targetRole, role: resolveRole(targetRole), readiness: baseline.readiness }, candidate),
     () => baseline,
   );
 }
 
-export function jobMatch(resumeText: string, jobDescription: string) {
+export function jobMatch(resumeText: string, jobDescription: string, candidate: Candidate) {
   return structured(
     "job_match",
     jobMatchSchema,
-    `Compare the resume against the job description. Score fit 0-100 the way a recruiter would at the screening stage.
-matchedKeywords/missingKeywords: concrete skills or requirements from the JD. The cover letter opener must reference the specific company/role and one real achievement from the resume.
-
-<job_description>
-${clip(jobDescription, 10_000)}
-</job_description>
-
-<resume>
-${clip(resumeText, 10_000)}
-</resume>`,
+    () => redact(PROMPTS.jobMatch, { resumeText, jobDescription }, candidate),
     () => jobMatchHeuristically(resumeText, jobDescription),
   );
 }
 
-export function careerInsights(resumeText: string, source: Parameters<typeof toInsightsProfile>[0]) {
-  const profile = toInsightsProfile(source);
-  return structured("career_insights", careerInsightsSchema, careerInsightsPrompt(resumeText, profile), () =>
-    careerInsightsHeuristically(resumeText, profile.targetRoles[0] ?? null),
+export function careerInsights(resumeText: string, profile: Profile | null, candidate: Candidate) {
+  return structured(
+    "career_insights",
+    careerInsightsSchema,
+    () => redact(PROMPTS.careerInsights, { resumeText, profile }, candidate),
+    () => careerInsightsHeuristically(resumeText, profile?.targetRoles[0] ?? null),
   );
 }
 
-export async function generateQuiz(skill: string, level: string) {
+export async function generateQuiz(skill: string, level: string, candidate: Candidate) {
   const r = await structured(
     "quiz",
     quizSchema,
-    `Write 8 multiple-choice questions assessing ${level}-level knowledge of ${skill}, as asked in Indian campus placement tests and technical screens.
-Each has exactly 4 options and one unambiguous correct answer. Vary the position of the correct answer. Explanations: one sentence.`,
+    () => redact(PROMPTS.quiz, { skill, level }, candidate),
     () => ({ questions: quizHeuristically(skill) }),
   );
   return { questions: r.result.questions, provider: r.provider };
 }
 
-export async function generateIdeas(resumeText: string, interest: string, difficulty: ProjectIdea["difficulty"]) {
+export async function generateIdeas(resumeText: string, interest: string, difficulty: ProjectIdea["difficulty"], candidate: Candidate) {
   const r = await structured(
     "ideas",
     ideasSchema,
-    `Suggest 3 original portfolio project ideas at ${difficulty} level that would make this candidate stand out to recruiters.
-${interest ? `They're interested in: ${interest}.` : ""} Ideas should solve a real problem (ideally relevant to Indian students or local businesses), avoid clichés like to-do apps or weather apps, and use skills they have plus one stretch skill.
-The resumeBullet should use [X%]/[N] placeholders for metrics.
-
-<resume>
-${clip(resumeText, 6_000)}
-</resume>`,
+    () => redact(PROMPTS.ideas, { resumeText, interest, difficulty }, candidate),
     () => ({ ideas: ideasHeuristically(resumeText, interest, difficulty) }),
   );
   return { ideas: r.result.ideas, provider: r.provider };
 }
 
 // ── Interview ───────────────────────────────────────────
-const MODE_BRIEF: Record<InterviewMode, string> = {
-  behavioral: "a behavioural interview using STAR-style follow-ups",
-  technical: "a technical interview on fundamentals, debugging and trade-offs for this role",
-  system_design: "a system design interview, probing requirements, APIs, data models, scaling and trade-offs",
-};
-
-function interviewerSystem(role: string, mode: InterviewMode) {
-  return `${SYSTEM}
-You are conducting ${MODE_BRIEF[mode]} for a ${role} candidate.
-Rules: ask exactly one question at a time. After each answer, give 1-2 sentences of candid coaching, then ask the next question on its own line starting with "Next question:". Keep turns under 120 words. Never answer the question for the candidate.`;
-}
-
 export function openingQuestion(role: string, mode: InterviewMode) {
   const label = { behavioral: "behavioural", technical: "technical", system_design: "system design" }[mode];
   return `Welcome — this is a ${label} practice interview for a ${role} role. Answer as you would in the real thing; I'll coach you after each answer.\n\nNext question: ${nextMockQuestion(mode, 0)}`;
 }
 
 /** Streams the interviewer's next turn as plain text. Calls `onDone` with the full reply for persistence. */
-export function interviewTurn(role: string, mode: InterviewMode, history: ChatMessage[], onDone: (text: string) => Promise<void>): ReadableStream<Uint8Array> {
+export function interviewTurn(
+  role: string,
+  mode: InterviewMode,
+  history: ChatMessage[],
+  candidate: Candidate,
+  onDone: (text: string) => Promise<void>,
+): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const asked = history.filter((m) => m.role === "assistant").length;
+  const offlineReply = () => mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
+  const model = provider.model;
 
-  if (!provider.model) {
-    const reply = mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
+  if (!model) {
+    const reply = offlineReply();
     return new ReadableStream({
       async start(controller) {
         for (const chunk of reply.match(/\S+\s*/g) ?? []) {
@@ -201,28 +164,23 @@ export function interviewTurn(role: string, mode: InterviewMode, history: ChatMe
     });
   }
 
-  const result = streamText({
-    model: provider.model,
-    system: interviewerSystem(role, mode),
-    messages: history.map((m) => ({ role: m.role, content: m.content })),
-    maxRetries: 1,
-    abortSignal: AbortSignal.timeout(60_000),
-  });
-
   return new ReadableStream({
     async start(controller) {
       let full = "";
+      const send = (text: string) => {
+        if (!text) return;
+        full += text;
+        controller.enqueue(encoder.encode(text));
+      };
       try {
-        for await (const delta of result.textStream) {
-          full += delta;
-          controller.enqueue(encoder.encode(delta));
-        }
+        const { system, messages, restoreStream } = redact(PROMPTS.interviewTurn, { role, mode, history }, candidate);
+        const result = streamText({ model, system, messages: [...messages], maxRetries: 1, abortSignal: AbortSignal.timeout(60_000) });
+        const restored = restoreStream();
+        for await (const delta of result.textStream) send(restored.push(delta));
+        send(restored.flush());
       } catch (err) {
         logger.error("interview_stream_failed", { error: err instanceof Error ? err.message : String(err) });
-        if (!full) {
-          full = mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
-          controller.enqueue(encoder.encode(full));
-        }
+        if (!full) send(offlineReply());
       }
       await onDone(full);
       controller.close();
@@ -230,15 +188,11 @@ export function interviewTurn(role: string, mode: InterviewMode, history: ChatMe
   });
 }
 
-export function interviewFeedback(role: string, mode: InterviewMode, messages: ChatMessage[]) {
+export function interviewFeedback(role: string, mode: InterviewMode, history: ChatMessage[], candidate: Candidate) {
   return structured(
     "interview_feedback",
     interviewFeedbackSchema,
-    `Review this ${mode} practice interview for a ${role} role. Rate each answered question 1-5 and score the overall performance 0-100.
-
-<transcript>
-${clip(messages.map((m) => `${m.role === "assistant" ? "Interviewer" : "Candidate"}: ${m.content}`).join("\n\n"), 16_000)}
-</transcript>`,
-    () => interviewFeedbackHeuristically(messages),
+    () => redact(PROMPTS.interviewFeedback, { role, mode, history }, candidate),
+    () => interviewFeedbackHeuristically(history),
   );
 }

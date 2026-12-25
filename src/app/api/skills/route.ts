@@ -13,7 +13,7 @@ export const POST = route(async (req) => {
   const { targetRole } = await readJson(req, skillGapRequest);
   aiQuota(user.id);
   const resume = await requireResume(user.id);
-  const { result, provider } = await skillGap(resume.content, targetRole);
+  const { result, provider } = await skillGap(resume.content, targetRole, user);
   const db = await getDb();
   const [report] = await db
     .insert(schema.skillGapReports)

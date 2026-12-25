@@ -14,7 +14,7 @@ export const POST = route(async (req) => {
   const { interest, difficulty } = await readJson(req, ideasRequest);
   aiQuota(user.id);
   const resume = await latestResume(user.id);
-  const { ideas } = await generateIdeas(resume?.content ?? "", interest, difficulty);
+  const { ideas } = await generateIdeas(resume?.content ?? "", interest, difficulty, user);
   const db = await getDb();
   const rows = await db.insert(schema.ideas).values(ideas.map((idea) => ({ userId: user.id, idea }))).returning();
   return NextResponse.json({ ideas: rows }, { status: 201 });

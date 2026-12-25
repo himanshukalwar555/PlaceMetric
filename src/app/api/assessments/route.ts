@@ -12,7 +12,7 @@ export const POST = route(async (req) => {
   const user = await requireApiUser();
   const { skill, level } = await readJson(req, assessmentStartRequest);
   aiQuota(user.id);
-  const { questions, provider } = await generateQuiz(skill, level);
+  const { questions, provider } = await generateQuiz(skill, level, user);
   const db = await getDb();
   const [row] = await db.insert(schema.assessments).values({ userId: user.id, skill, level, questions, provider }).returning({ id: schema.assessments.id });
   // Correct answers stay on the server until submission.

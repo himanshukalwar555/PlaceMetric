@@ -13,7 +13,7 @@ export const POST = route(async (req) => {
   const { jobDescription } = await readJson(req, jobMatchRequest);
   aiQuota(user.id);
   const resume = await requireResume(user.id);
-  const { result, provider } = await jobMatch(resume.content, jobDescription);
+  const { result, provider } = await jobMatch(resume.content, jobDescription, user);
   const db = await getDb();
   const [row] = await db
     .insert(schema.jobMatches)

@@ -23,7 +23,7 @@ export const POST = route<IdCtx>(async (req, ctx) => {
 
   const history: ChatMessage[] = [...session.messages, { role: "user", content: answer }];
   const db = await getDb();
-  const stream = interviewTurn(session.role, session.mode, history, async (reply) => {
+  const stream = interviewTurn(session.role, session.mode, history, user, async (reply) => {
     await db
       .update(schema.interviewSessions)
       .set({ messages: [...history, { role: "assistant", content: reply }], updatedAt: new Date() })

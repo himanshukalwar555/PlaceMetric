@@ -1,0 +1,24 @@
+CONTACT
+☎ [PHONE]
+✉
+[EMAIL]
+⌂ [ADDRESS]
+[LINKEDIN_URL]
+LinkedIn: [LINKEDIN_URL]
+GitHub: [GITHUB_URL]
+SKILLS
+Python, SQL, Auto Layout, CSS
+Grid Layout, Block Storage,
+Power BI
+[CANDIDATE]
+Data Analyst
+PROFILE
+Data analyst with 2 years of experience in the public sector
+and banking sector. Handled 250000 rows.
+EXPERIENCE
+Analyst, Acme Analytics Pvt Ltd, [ADDRESS]
+06/2023 - 08/2025
+Automated 12 reports, saving 15 hours a week
+[CANDIDATE_1]'s dashboard was adopted by 4 regional teams
+EDUCATION
+B.Sc. Statistics, Fergusson College, 2020 - 2023, 85%

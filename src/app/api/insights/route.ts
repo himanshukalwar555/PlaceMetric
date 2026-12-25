@@ -12,7 +12,7 @@ export const POST = route(async () => {
   const user = await requireApiUser();
   aiQuota(user.id);
   const resume = await requireResume(user.id);
-  const { result, provider } = await careerInsights(resume.content, await getProfile(user.id));
+  const { result, provider } = await careerInsights(resume.content, await getProfile(user.id), user);
   const db = await getDb();
   const [row] = await db.insert(schema.careerInsights).values({ userId: user.id, result, provider }).returning();
   return NextResponse.json({ insights: row }, { status: 201 });

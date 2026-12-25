@@ -1,0 +1,20 @@
+CURRICULUM VITAE
+Mohammed Irfan Khan
+S/O Abdul Khan, H.No. 4-5-123/A, Gandhi Nagar,
+Near Old Bus Stand, Hyderabad, Telangana - 500 080
+Mobile No: 91-9876543210, 040-23456789
+Email Id: irfan_khan.dev@example.co.in
+CAREER OBJECTIVE
+To work in a challenging environment where I can use my Java and Spring Boot skills.
+ACADEMIC PROFILE
+Course Institute Year Percentage
+B.Tech (CSE) JNTU Hyderabad 2021 75.6
+Intermediate Narayana Junior College 2017 92
+PERSONAL DETAILS
+Name : Mohammed Irfan Khan
+Permanent Address : 4-5-123/A, Gandhi Nagar, Hyderabad - 500080
+Languages Known : English, Hindi, Telugu, Urdu
+DECLARATION
+I hereby declare that the above information is true.
+Place: Hyderabad
+Date: 12/11/2026 (Mohammed Irfan Khan)

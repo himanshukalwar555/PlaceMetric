@@ -1,0 +1,19 @@
+CURRICULUM VITAE
+[CANDIDATE]
+[ADDRESS]
+Mobile No: [PHONE], [PHONE]
+Email Id: [EMAIL]
+CAREER OBJECTIVE
+To work in a challenging environment where I can use my Java and Spring Boot skills.
+ACADEMIC PROFILE
+Course Institute Year Percentage
+B.Tech (CSE) JNTU Hyderabad 2021 75.6
+Intermediate Narayana Junior College 2017 92
+PERSONAL DETAILS
+Name : [CANDIDATE]
+Permanent Address : [ADDRESS]
+Languages Known : English, Hindi, Telugu, Urdu
+DECLARATION
+I hereby declare that the above information is true.
+Place: Hyderabad
+Date: 12/11/2026 ([CANDIDATE])

@@ -1,0 +1,16 @@
+[CANDIDATE]
+[ADDRESS]
+[PHONE] | [EMAIL] | [LINKEDIN_URL] |
+[GITHUB_URL]
+Summary
+[CANDIDATE_1] is a final-year Computer Science student who enjoys backend work. Processed 1,200,000 events a day
+and cut latency by 40%.
+Experience
+Backend Intern, Finlytics, Bengaluru May 2025 - Jul 2025
+Built REST APIs in Node.js and PostgreSQL serving 3 internal teams and 500000 users
+Reduced report generation time from 12000 ms to 900 ms
+Worked with Dr. Reddy's Laboratories on Phase 2 of the claims pipeline
+Projects
+Road Lane Detection - Python, OpenCV. Trained on 100000 images. [GITHUB_URL]
+Education
+B.E. Computer Science, RV College of Engineering, [ADDRESS], 2022 - 2026, CGPA 9.1
