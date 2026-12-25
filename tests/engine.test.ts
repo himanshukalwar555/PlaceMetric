@@ -85,3 +85,52 @@ describe("interview coaching", () => {
     expect(mockInterviewReply("technical", "answer", 1)).toContain("Next question:");
   });
 });
+
+describe("contact links", () => {
+  const portfolio = (text: string) => measureResume(text).hasPortfolio;
+  it.each(["https://portfolio.dev | https://linkedin.com/in/x", "https://in.linkedin.com/in/x | https://portfolio.dev", "github.com/x", "behance.net/x"])("finds a portfolio in %s", (text) => expect(portfolio(text)).toBe(true));
+  it.each(["https://linkedin.com/in/x", "https://www.linkedin.com/in/x", "HTTPS://in.LinkedIn.com/in/x", "portfolio on request"])("finds none in %s", (text) => expect(portfolio(text)).toBe(false));
+});
+
+describe("experience asked for", () => {
+  const years = (jd: string) => /asks for (\d+)\+ years/.exec(jobMatchHeuristically(resume, jd).summary)?.[1];
+  it.each([
+    ["We need 2+ years with Java", "2"],
+    ["3-5 yrs of experience", "5"],
+    ["12 Years of experience", "12"],
+    ["Founded 100 years ago. Needs 4 years.", "4"],
+    ["Freshers welcome", undefined],
+  ])("%s", (jd, expected) => expect(years(jd)).toBe(expected));
+});
+
+// These run when every provider has failed, on a server that other people's requests share.
+describe("40,000 characters of anything", () => {
+  const units = ["a", "1", " ", "\n", "\r", "\u2028", ".", "-", "@", "a@", "a.", "a-", "@a-", "1 ", "1(", "1.", "http://", "http://linkedin", "https://a ", "role ", "role:", "company", "Company\n", "at A", "1 years", "\u2022 ", "- a ", "ing", "worked on", "Next question:", "a b c d e f\n"];
+  const fill = (unit: string) => unit.repeat(Math.ceil(40_000 / unit.length)).slice(0, 40_000);
+
+  const time = (run: () => unknown) => {
+    const started = performance.now();
+    run();
+    return performance.now() - started;
+  };
+
+  it("never holds up the server", () => {
+    for (const unit of units) {
+      for (const text of [fill(unit), `1${fill(unit)}x`, `Company${fill(unit)}linkedin@a.b`]) {
+        for (const run of [
+          () => analyzeResumeHeuristically(text),
+          () => skillGapHeuristically(text, "Backend Engineer"),
+          () => jobMatchHeuristically(text, text),
+          () => careerInsightsHeuristically(text, "Backend Engineer"),
+          () => ideasHeuristically(text, "farming", "beginner"),
+          () => interviewFeedbackHeuristically([{ role: "assistant", content: text }, { role: "user", content: text }]),
+        ]) {
+          // Normally under 60 ms. The patterns this guards against took 400 to 1,600.
+          let ms = time(run);
+          for (let again = 0; ms > 300 && again < 2; again++) ms = Math.min(ms, time(run)); // The machine may have been busy.
+          if (ms > 300) expect.fail(`${Math.round(ms)} ms for ${JSON.stringify(text.slice(0, 20))}: ${run}`);
+        }
+      }
+    }
+  }, 60_000);
+});

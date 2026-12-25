@@ -49,6 +49,10 @@ export function splitBullets(text: string): string[] {
     .filter((l) => l.length >= 25 && l.split(/\s+/).length >= 5 && !/@|https?:\/\//.test(l));
 }
 
+/**
+ * People paste up to 40,000 characters of anything here. Patterns that rescan the rest of the text from every
+ * character take seconds on some of it, so each one below matches as little as it can (tests/engine.test.ts).
+ */
 export function measureResume(text: string): ResumeSignals {
   const bullets = splitBullets(text);
   const lower = text.toLowerCase();
@@ -61,10 +65,10 @@ export function measureResume(text: string): ResumeSignals {
     actionVerbRatio: bullets.length ? actioned.length / bullets.length : 0,
     weakPhrases: WEAK_PHRASES.filter((p) => lower.includes(p)),
     sections: Object.fromEntries(Object.entries(SECTION_PATTERNS).map(([k, re]) => [k, re.test(text)])),
-    hasEmail: /[\w.+-]+@[\w-]+\.[\w.]+/.test(text),
+    hasEmail: /[\w.+-]@[\w-]+\.[\w.]/.test(text),
     hasPhone: /(\+?\d[\d\s().-]{8,}\d)/.test(text),
     hasLinkedIn: /linkedin\.com\//i.test(text),
-    hasPortfolio: /(github\.com\/|behance\.net|dribbble\.com|https?:\/\/(?!.*linkedin))/i.test(text),
+    hasPortfolio: /(github\.com\/|behance\.net|dribbble\.com|https?:\/\/(?!(?:\w{1,9}\.)?linkedin\.))/i.test(text),
     firstPersonCount: (text.match(/\b(I|me|my)\b/g) ?? []).length,
     skills: extractSkills(text),
   };
@@ -286,7 +290,7 @@ export function jobMatchHeuristically(resumeText: string, jd: string): JobMatch 
   const rWords = words(resumeText);
   const overlap = [...jdWords].filter((w) => rWords.has(w)).length / Math.max(1, jdWords.size);
 
-  const yearsReq = Number(jd.match(/(\d+)\+?\s*(?:years|yrs)/i)?.[1] ?? 0);
+  const yearsReq = Number(jd.match(/(?<!\d)(\d{1,2})\+?\s*(?:years|yrs)/i)?.[1] ?? 0);
   const skillRatio = jdSkills.length ? matched.length / jdSkills.length : overlap;
   const matchScore = clamp(skillRatio * 75 + overlap * 40);
   const verdict = matchScore >= 80 ? "strong_match" : matchScore >= 60 ? "good_match" : matchScore >= 40 ? "stretch" : "poor_match";
@@ -294,7 +298,7 @@ export function jobMatchHeuristically(resumeText: string, jd: string): JobMatch 
   const firstLine = jd.split(/\n/).map((l) => l.trim()).find((l) => l.length > 3 && l.length < 90) ?? "This role";
   const titleMatch = jd.match(/(?:job title|position|role)\s*[:\-]\s*(.+)/i)?.[1]?.trim();
   const companyMatch =
-    jd.match(/(?:^|\n)\s*(?:[Cc]ompany|[Ee]mployer|[Oo]rgani[sz]ation)\s*[:\-][ \t]*([A-Z][\w&.]+(?:[ \t][A-Z][\w&.]+)?)/)?.[1] ??
+    jd.match(/^[ \t\u00a0]*(?:[Cc]ompany|[Ee]mployer|[Oo]rgani[sz]ation)\s*[:\-][ \t]*([A-Z][\w&.]+(?:[ \t][A-Z][\w&.]+)?)/m)?.[1] ??
     jd.match(/\b(?:[Aa]bout|[Aa]t|[Jj]oin)[ \t]+([A-Z][\w&.]+(?:[ \t][A-Z][\w&.]+)?)/)?.[1] ??
     null;
   const jobTitle = (titleMatch ?? firstLine).slice(0, 120);
