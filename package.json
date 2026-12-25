@@ -13,6 +13,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "doctor": "tsx scripts/doctor.ts",
+    "ai:probe": "tsx scripts/ai-probe.ts",
     "dev:neon": "cross-env DB_TARGET=remote next dev"
   },
   "dependencies": {

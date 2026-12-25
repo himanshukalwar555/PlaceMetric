@@ -286,7 +286,7 @@ async function checkNim() {
   } catch (err) {
     report("WARN", "NVIDIA NIM key", `${testModel} did not answer: ${errMsg(err)}`);
   }
-  if (!model) report("WARN", "NIM_MODEL", "not set, so the chain skips NIM", "run npm run ai:probe (Phase 2 Step 3) and set NIM_MODEL to the winner");
+  if (!model) report("WARN", "NIM_MODEL", "not set, so the chain skips NIM", "compare models with npm run ai:probe, then set NIM_MODEL");
 }
 
 // ── JSearch (RapidAPI) ───────────────────────────────────────────────────────
