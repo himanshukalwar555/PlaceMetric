@@ -101,5 +101,5 @@ jobs:
           body=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/api/health")
           echo "$body"
           echo "$body" | grep -q '"db":"up"'
-          # No AI provider is connected yet, so production must report the offline engine.
+          # Production has no AI provider keys yet, so it must report the offline engine.
           echo "$body" | grep -q '"ai":"offline"' || { echo "Production reports an AI provider other than the offline engine."; exit 1; }

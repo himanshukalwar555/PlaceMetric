@@ -25,7 +25,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 - **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector enabled for planned semantic search; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
-- **AI:** Vercel AI SDK v7 with a fallback chain of Groq (`openai/gpt-oss-120b`), NVIDIA NIM and a built-in offline engine, which handles every request until the two providers are connected (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs validated with Zod
+- **AI:** Vercel AI SDK v7 with a fallback chain of Groq (`openai/gpt-oss-120b`), NVIDIA NIM and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
 - **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations and deploys to Vercel, multi-stage Docker image with a health check
 
 ## Architecture
@@ -46,16 +46,19 @@ Browser
                                1. Groq         ┐  redact() → versioned prompt → model
                                2. NVIDIA NIM   ┘  → Zod check → name put back
                                3. lib/analysis    offline engine, same Zod schemas
+                             and records each attempt in llm_calls, without its content
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 ```
 
-The numbers are the fallback order: each step is used only if the one before it is unavailable or its output does not fit the schema. Groq and NIM are set up and checked by `npm run doctor`, but the app does not call them yet. Until it does, every AI feature runs on the offline engine and no user text is sent to an AI provider.
+The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. Groq needs `GROQ_API_KEY`; NIM needs `NVIDIA_API_KEY` and `NIM_MODEL`. With neither, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the providers in use, such as `"ai":"groq,nim"`, or `"offline"`.
 
 **Key design decisions**
 
 - **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Its output fits the same Zod schemas a model's has to, and unit tests check this for every structured task. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
-- **Graceful degradation.** A structured model call has a 60-second timeout, up to two retries and schema validation. Any failure falls back, so an AI outage lowers quality instead of breaking pages.
+- **Graceful degradation.** Each provider gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. After any other failure the next provider is asked at once. All attempts share 50 seconds, and then the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes provider only while none of it has been shown.
+- **Retired models.** Providers drop models without much notice. A 404 or 410 is logged as `ai_model_gone` and never retried, `/api/health` leaves that provider out, and `npm run doctor` fails if a configured model is no longer listed. `npm run ai:probe` compares replacements on the app's own prompts and schemas.
+- **AI calls recorded without their content.** `llm_calls` has a row for every attempt: task, prompt version, provider, model, status, latency, tokens and how many details were redacted. It has no column for any part of a prompt or an answer.
 - **Redaction enforced by types.** Everything a prompt is built from goes through `redact()` first. Model calls are built only from a `RedactedPrompt`, which nothing else in the code can create. [Security notes](#security-notes) lists what is removed.
 - **Versioned prompts.** Each prompt is `{ id, version, build }` in its own file. Tests fail if its wording changes without a new version, or if personal details from the account, profile or resume get through.
 - **Assessment integrity.** Correct answers never leave the server before submission; grading happens server-side and a submission can't be repeated.
@@ -101,7 +104,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
-The app does not call Groq or NIM yet, so for now their variables, `AI_PROVIDER` and `AI_DAILY_LIMIT` are validated but change nothing.
+`AI_DAILY_LIMIT` is validated but not enforced yet.
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM; JSearch with `--jsearch`), printing pass or fail with the likely fix.
 
@@ -117,6 +120,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
+| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs and p50/p95 latency. Takes model ids and `--runs N`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 7 minutes |
 
 ## Project structure
 
@@ -134,7 +138,8 @@ src/
     app/               shell: sidebar, topbar, nav config, providers, auth form, footer
   features/            components for each module, mostly client-side
   lib/
-    ai/                service.ts (tasks, fallback), schemas.ts (Zod contracts)
+    ai/                service.ts (tasks), chain.ts (order, repair, time limits), providers.ts (Groq, NIM),
+                       calls.ts (llm_calls), schemas.ts (Zod contracts)
       prompts/         versioned prompts, one file each
       redact/          removes personal details before a prompt is built
     analysis/          offline engine: taxonomy, scoring, question banks, market data, grading
@@ -150,7 +155,7 @@ src/
   instrumentation.ts   validates the environment when the server starts
   middleware.ts        sends visitors without a session cookie to /login
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci
+scripts/               doctor, migrate, build-ci, ai-probe
 tests/                 Vitest suites; the resumes in fixtures/ are invented
 .github/workflows/     checks, migrations and deploy
 ```
@@ -177,7 +182,8 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Rate limits (AI and support):** still held in process memory, so each serverless instance counts separately. Phase 2 moves them to Postgres.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
 - **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. The candidate's name, emails, phone numbers, postal addresses, dates of birth, relatives' names, ID numbers (Aadhaar, PAN, passport and others) and links to profiles and personal sites become placeholders such as `[CANDIDATE]` and `[EMAIL]`. Sections such as "Personal Details" and "Declaration" are left out of the resume, and a city on its own is kept. Only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based and reads English labels, so an unusually written detail can still get through.
-- **AI providers:** production runs on the offline engine until the provider chain ships (Phase 2), and the deploy's smoke test fails if `/api/health` reports any other provider. Provider keys are only ever used on the server.
+- **AI providers:** provider keys are only ever used on the server. Production has none yet, so it runs on the offline engine, and the deploy's smoke test fails if `/api/health` reports anything else.
+- **Logs:** AI failures are logged as a status and a short code, and failed queries without their values, because the full messages can quote a resume.
 - **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.
 - **Data ownership:** every query on user data filters by the session user's id, or follows a check that the parent row is theirs. Deleting an account cascades to all of that user's data.
@@ -186,7 +192,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 
 - [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
 - [ ] Move the AI and support rate limits (`lib/rate-limit.ts`) to Postgres (Phase 2)
-- [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback`
+- [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
 - [ ] Replace demo jobs with a real source (licensed job APIs)
 - [x] Email verification and password reset (Resend)
 - [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data
