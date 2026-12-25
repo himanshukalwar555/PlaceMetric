@@ -93,9 +93,13 @@ jobs:
       - run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
       - name: Smoke test
         run: |
+          # For a few seconds after a deploy the domain can still answer from the previous one. Each build
+          # has its own id, so wait until the domain serves this build, or the old version gets checked.
+          build_id=$(cat .next/BUILD_ID)
+          curl -fsS -o /dev/null --retry 24 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/_next/static/$build_id/_buildManifest.js" ||
+            { echo "$PRODUCTION_URL did not switch to this build within 2 minutes."; exit 1; }
           body=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/api/health")
           echo "$body"
           echo "$body" | grep -q '"db":"up"'
-          # The privacy page promises personal details are redacted before any AI call.
-          # Redaction arrives in Phase 2 Step 2; until the chain is enabled production runs the offline engine.
-          echo "$body" | grep -q '"ai":"offline"' || { echo "An AI provider key is set in production before redaction exists. Remove it from Vercel."; exit 1; }
+          # No AI provider is connected yet, so production must report the offline engine.
+          echo "$body" | grep -q '"ai":"offline"' || { echo "Production reports an AI provider other than the offline engine."; exit 1; }

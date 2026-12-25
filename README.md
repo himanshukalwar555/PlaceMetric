@@ -162,7 +162,7 @@ Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore
 1. `verify` (typecheck, lint, tests, build, migrations in sync) and `docker` pass.
 2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
-4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, then checks `/api/health`. With nothing pending, it goes out without approval.
+4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks `/api/health`. With nothing pending, it goes out without approval.
 
 GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`. Environment `production` with a required reviewer.
 
