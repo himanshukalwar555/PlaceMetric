@@ -51,7 +51,7 @@ describe("structured outputs match the LLM schemas (offline mode parity)", () =>
   it("job match", () => expect(() => jobMatchSchema.parse(jobMatchHeuristically(resume, JD))).not.toThrow());
   it("career insights", () => expect(() => careerInsightsSchema.parse(careerInsightsHeuristically(resume, "Backend Engineer"))).not.toThrow());
   // Not quizSchema: two banks have 6 questions.
-  it.each([...ASSESSMENT_SKILLS, "Anything else"])("%s quiz", (skill) => quizHeuristically(skill).forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));
+  it.each(ASSESSMENT_SKILLS)("%s quiz", (skill) => quizHeuristically(skill)!.forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));
   it.each(["beginner", "intermediate", "advanced"] as const)("%s ideas", (difficulty) => {
     for (const interest of ["", "fintech"]) expect(() => ideasSchema(difficulty).parse({ ideas: ideasHeuristically(resume, interest, difficulty) })).not.toThrow();
   });

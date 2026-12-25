@@ -182,7 +182,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(await summary()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 ok"]);
 
     expect(provider).toBe("groq");
-    questions.forEach((q, i) => {
+    questions!.forEach((q, i) => {
       const { correct, wrong, question, explanation } = good.questions[i]!;
       expect(q).toEqual({ question, explanation, answer: q.options.indexOf(correct), options: expect.any(Array) });
       expect(q.options.toSorted()).toEqual([correct, ...wrong].toSorted());

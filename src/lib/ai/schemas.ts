@@ -176,7 +176,7 @@ export const quizSchema = z.object({ questions: z.array(quizQuestionSchema).leng
 
 export const assessmentLevels = ["beginner", "intermediate", "advanced"] as const;
 export const assessmentStartRequest = z.object({
-  skill: z.string().trim().min(1, "Pick a skill to be assessed on").max(120),
+  skill: z.string().trim().min(1, "Choose a subject from the list").max(120),
   level: z.enum(assessmentLevels),
 });
 export const assessmentSubmitRequest = z.object({

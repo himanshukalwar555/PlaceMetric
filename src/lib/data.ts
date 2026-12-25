@@ -67,8 +67,9 @@ export async function certificatesFor(userId: string) {
 export async function assessmentHistory(userId: string) {
   const db = await getDb();
   return db
-    .select({ id: s.assessments.id, skill: s.assessments.skill, level: s.assessments.level, score: s.assessments.score, status: s.assessments.status, createdAt: s.assessments.createdAt })
+    .select({ id: s.assessments.id, skill: s.assessments.skill, level: s.assessments.level, score: s.assessments.score, status: s.assessments.status, provider: s.assessments.provider, createdAt: s.assessments.createdAt, certificateId: s.certificates.id })
     .from(s.assessments)
+    .leftJoin(s.certificates, eq(s.certificates.assessmentId, s.assessments.id))
     .where(eq(s.assessments.userId, userId))
     .orderBy(desc(s.assessments.createdAt))
     .limit(20);

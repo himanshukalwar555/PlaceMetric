@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
-import { ASSESSMENT_SKILLS, quizHeuristically } from "@/lib/analysis/market";
+import { ASSESSMENT_SKILLS, assessmentSubjects, quizHeuristically } from "@/lib/analysis/market";
 import { arrangeQuiz } from "@/lib/analysis/quiz";
+import { findSubject, searchSubjects } from "@/lib/analysis/subjects";
+import { SKILLS } from "@/lib/analysis/taxonomy";
 import { getDb, schema, type Database } from "@/lib/db";
 import { quizDraft } from "./fixtures/quiz";
 
@@ -55,7 +57,7 @@ async function expectNoKey(text: string) {
 describe("assessments", { timeout: 30_000 }, () => {
   it("covers the 7 tests of the offline bank", () => expect(ASSESSMENT_SKILLS).toHaveLength(7));
 
-  it.each([...ASSESSMENT_SKILLS, "Anything else"])("%s: always choosing the same position fails, and nothing sent before submitting has the key", async (skill) => {
+  it.each(ASSESSMENT_SKILLS)("%s: always choosing the same position fails, and nothing sent before submitting has the key", async (skill) => {
     await signIn();
     const { start, submit } = await load();
     for (const position of [0, 1, 2, 3]) {
@@ -81,7 +83,7 @@ describe("assessments", { timeout: 30_000 }, () => {
     await signIn();
     const { start, submit } = await load();
     const { id, questions } = (await (await start("SQL")).json()) as Started;
-    const right = new Map(quizHeuristically("SQL").map((q) => [q.question, q.correct]));
+    const right = new Map(quizHeuristically("SQL")!.map((q) => [q.question, q.correct]));
     const result = await (await submit(id, questions.map((q) => q.options.indexOf(right.get(q.question)!)))).json();
     expect(result).toMatchObject({ score: 100, passed: true });
   });
@@ -145,16 +147,152 @@ describe("assessments", { timeout: 30_000 }, () => {
     await start("SQL");
     const { assessmentHistory } = await import("@/lib/data");
     const history = await assessmentHistory(session.user.id);
-    expect(history.map((h) => Object.keys(h).sort())).toEqual([["createdAt", "id", "level", "score", "skill", "status"]]);
+    expect(history.map((h) => Object.keys(h).sort())).toEqual([["certificateId", "createdAt", "id", "level", "provider", "score", "skill", "status"]]);
+  });
+});
+
+describe("the subject of an assessment", { timeout: 60_000 }, () => {
+  const mine = () => db.select().from(schema.assessments).where(eq(schema.assessments.userId, session.user.id));
+  const bankTexts = (skill: string) => quizHeuristically(skill)!.map((q) => q.question);
+  const groq = (reply: () => Response) => vi.spyOn(globalThis, "fetch").mockImplementation(async () => reply());
+  const completion = (content: string) => Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] });
+
+  it.each(["Cooking", "C", "Reactive", "SQL injection for Priya", "React, SQL", "..."])("%j is not a subject, so there is no test, with or without AI", async (typed) => {
+    for (const vars of [undefined, { GROQ_API_KEY: "gsk_test" }]) {
+      await signIn();
+      const asked = groq(() => completion(JSON.stringify(quizDraft())));
+      const res = await (await load(vars)).start(typed);
+      expect([res.status, (await res.json()).error.code]).toEqual([400, "unknown_subject"]);
+      expect(asked).not.toHaveBeenCalled();
+      expect(await mine()).toEqual([]);
+    }
+  });
+
+  it("a subject without a bank gets no test while the chain is offline", async () => {
+    const { start } = await load();
+    const without = SKILLS.filter((s) => !ASSESSMENT_SKILLS.includes(s.name));
+    expect(without.length + 7).toBe(SKILLS.length);
+    await signIn();
+    for (const { name } of without) {
+      const res = await start(name);
+      expect([name, res.status, (await res.json()).error.code]).toEqual([name, 409, "subject_unavailable"]);
+      expect(quizHeuristically(name)).toBeNull();
+    }
+    expect(await mine()).toEqual([]);
+  });
+
+  it("nor when every model fails, while one with a bank falls back to its own questions", async () => {
+    await signIn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { start } = await load({ GROQ_API_KEY: "gsk_test" });
+    groq(() => Response.json({}, { status: 503 }));
+    const res = await start("Kubernetes");
+    expect([res.status, (await res.json()).error.code]).toEqual([503, "questions_unavailable"]);
+    expect(await mine()).toEqual([]);
+    // Nothing answered, so no answer of the offline engine is recorded either.
+    const calls = await db.select().from(schema.llmCalls).where(eq(schema.llmCalls.userId, session.user.id));
+    expect(calls.map((c) => c.provider)).toEqual(["groq"]);
+
+    expect((await start("SQL")).status).toBe(201);
+    const [row] = await mine();
+    expect(row).toMatchObject({ skill: "SQL", provider: "offline" });
+    expect(bankTexts("SQL")).toEqual(expect.arrayContaining(row!.questions.map((q) => q.question)));
+  });
+
+  it("nor when the model behind the chain is gone", async () => {
+    await signIn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { start } = await load({ NVIDIA_API_KEY: "nvapi-test", NIM_MODEL: `vendor/${crypto.randomUUID()}` });
+    const asked = groq(() => Response.json({}, { status: 410 }));
+    expect((await start("Kubernetes")).status).toBe(503);
+    expect((await start("Kubernetes")).status).toBe(409);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([...ASSESSMENT_SKILLS.map((s) => [s, s]), ["JS", "JavaScript"], ["react js", "React"], ["ReactJS", "React"], ["  dsa ", "Problem Solving"], ["ML", "Machine Learning"]])("a pass in %j gives a %s certificate for questions about it", async (typed, subject) => {
+    await signIn();
+    const { start, submit } = await load();
+    const started = await (await start(typed)).json();
+    expect(started.skill).toBe(subject);
+    const row = await stored(started.id);
+    expect(bankTexts(subject)).toEqual(expect.arrayContaining(row.questions.map((q) => q.question)));
+
+    const result = await (await submit(row.id, row.questions.map((q) => q.answer))).json();
+    expect(result).toMatchObject({ passed: true, subject, source: "bank", certificate: { title: `${subject} — Beginner`, assessmentId: row.id } });
+    const { assessmentHistory } = await import("@/lib/data");
+    expect(await assessmentHistory(session.user.id)).toMatchObject([{ skill: subject, provider: "offline", certificateId: result.certificate.id }]);
+  });
+
+  it("a model is asked about the subject the certificate then names", async () => {
+    await signIn();
+    const { start, submit } = await load({ GROQ_API_KEY: "gsk_test" });
+    const asked = groq(() => completion(JSON.stringify(quizDraft())));
+    const { id, skill } = await (await start("k8s")).json();
+    expect(skill).toBe("Kubernetes");
+    expect(String(asked.mock.calls[0]![1]!.body)).toContain("knowledge of Kubernetes,");
+    const row = await stored(id);
+    expect(row).toMatchObject({ skill: "Kubernetes", provider: "groq" });
+    expect(await (await submit(id, row.questions.map((q) => q.answer))).json()).toMatchObject({ subject: "Kubernetes", source: "ai", certificate: { title: "Kubernetes — Beginner" } });
+  });
+
+  it("an attempt from before, with general questions under a typed name, earns no certificate", async () => {
+    await signIn();
+    const { submit } = await load();
+    for (const skill of ["C++", "JS"]) {
+      const [row] = await db.insert(schema.assessments).values({ userId: session.user.id, skill, level: "beginner", provider: "offline", questions: arrangeQuiz(quizDraft().questions) }).returning();
+      const right = row!.questions.map((q) => q.answer);
+      for (let i = 0; i < 2; i++) expect(await (await submit(row!.id, right)).json()).toMatchObject({ score: 100, source: "general", certificate: null });
+    }
+    expect(await db.select().from(schema.certificates).where(eq(schema.certificates.userId, session.user.id))).toEqual([]);
+  });
+});
+
+describe("the list of subjects", () => {
+  it("has every skill of the taxonomy, and only those with a bank while the chain is offline", () => {
+    expect(assessmentSubjects(true).map((s) => [s.name, s.category, s.available])).toEqual(SKILLS.map((s) => [s.name, s.category, true]));
+    expect(assessmentSubjects(false).filter((s) => s.available).map((s) => s.name).sort()).toEqual(ASSESSMENT_SKILLS.toSorted());
+  });
+
+  it.each([["JS", "JavaScript"], ["js ", "JavaScript"], ["ReactJS", "React"], ["React.js", "React"], ["react native", "React Native"], ["node js", "Node.js"], ["c#", "C#"], ["C++", "C++"], ["K8S", "Kubernetes"], ["golang", "Go"], ["scikit learn", "scikit-learn"]])("%j is %s", (typed, name) => {
+    expect(findSubject(typed, SKILLS)?.name).toBe(name);
+  });
+
+  it("has no name or alias that could mean two subjects", () => {
+    for (const s of SKILLS) for (const n of [s.name, ...(s.aliases ?? [])]) expect(findSubject(n, SKILLS)?.name, n).toBe(s.name);
+  });
+
+  it("finds subjects by part of a name or an alias", () => {
+    expect(searchSubjects("js", SKILLS).map((s) => s.name)).toEqual(expect.arrayContaining(["JavaScript", "Next.js", "Node.js"]));
+    expect(searchSubjects("kube", SKILLS).map((s) => s.name)).toEqual(["Kubernetes"]);
+    expect(searchSubjects("", SKILLS)).toHaveLength(SKILLS.length);
+    expect(searchSubjects("cooking", SKILLS)).toEqual([]);
+  });
+});
+
+describe("the result page", async () => {
+  const { AssessmentResult } = await import("@/features/assessment");
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const page = (change: object) => renderToStaticMarkup(createElement(AssessmentResult, { onAgain() {}, result: { subject: "SQL", source: "bank", score: 100, passed: true, passMark: PASS_MARK, review: [], certificate: { id: "abc" }, ...change } }));
+
+  it("links to the certificate when there is one", () => {
+    expect(page({})).toMatch(/<a [^>]*href="\/certificates\/abc"[^>]*>View certificate<\/a>/);
+    expect(page({ passed: false, certificate: null })).not.toContain("ertificate");
+  });
+
+  it("says where the questions came from", () => {
+    expect(page({})).toContain("Questions from the PlaceMetric question bank");
+    expect(page({ source: "ai" })).toContain("Questions written by an AI model");
+    expect(page({ source: "general", certificate: null })).toContain("You passed the general questions");
   });
 });
 
 describe("the length of the options", () => {
   const byLength = { longest: 0, "second longest": 1, "third longest": 2, shortest: 3 };
 
-  describe.each([...ASSESSMENT_SKILLS, "Anything else"])("%s", (skill) => {
+  describe.each(ASSESSMENT_SKILLS)("%s", (skill) => {
     it.each(Object.entries(byLength))("always choosing the %s fails, even when every tie goes the right way", (_, rank) => {
-      const questions = arrangeQuiz(quizHeuristically(skill));
+      const questions = arrangeQuiz(quizHeuristically(skill)!);
       const answers = questions.map(({ options, answer }) => {
         const length = options.map((o) => o.length).sort((a, b) => b - a)[rank]!;
         return options[answer]!.length === length ? answer : options.findIndex((o) => o.length === length);

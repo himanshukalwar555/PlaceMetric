@@ -5,7 +5,8 @@
 import { shuffle } from "./quiz";
 import type { CareerInsights, ProjectIdea, QuizDraft } from "../ai/schemas";
 import { clamp } from "../utils";
-import { extractSkills, ROLES } from "./taxonomy";
+import type { Subject } from "./subjects";
+import { extractSkills, ROLES, SKILLS } from "./taxonomy";
 
 export const MARKET: Record<string, { demand: CareerInsights["paths"][number]["demand"]; salary: { entry: number; mid: number; senior: number }; outlook: string }> = {
   "Frontend Engineer": { demand: "high", salary: { entry: 5, mid: 14, senior: 30 }, outlook: "Steady demand; teams favour TypeScript, React and performance skills." },
@@ -145,25 +146,34 @@ const BANK: Record<string, Q[]> = {
   ],
 };
 
-const GENERIC: Q[] = [
-  ["What is the main benefit of writing automated tests?", ["Removing the need for code review altogether", "Catching regressions before release", "Smaller files", "Faster typing"], 1, "Tests catch breakages early and cheaply."],
-  ["What does an API's HTTP 404 status mean?", ["Internal server error", "Resource not found", "Authentication required", "The request succeeded"], 1, "404 means the resource doesn't exist."],
-  ["Which HTTP method is idempotent and used for full updates?", ["POST", "PUT", "PATCH", "CONNECT"], 1, "PUT replaces a resource; repeating it has the same effect."],
-  ["Why use version control?", ["To compress code", "To track changes and collaborate safely", "To run code", "To deploy automatically"], 1, "Version control records history and supports collaboration."],
-  ["What is technical debt?", ["Unpaid licences for third-party software", "Future cost of shortcuts taken now", "Cloud bills", "Hardware costs"], 1, "Shortcuts make later changes harder."],
-  ["What does 'scaling horizontally' mean?", ["Moving to a bigger server", "Adding more servers", "Wider monitors", "Adding memory to one server"], 1, "Horizontal scaling adds instances."],
-  ["In the STAR method, what does 'R' stand for?", ["Role", "Result", "Responsibility", "Review"], 1, "Situation, Task, Action, Result."],
-  ["What is the purpose of code review?", ["Assigning blame", "Improving quality and sharing knowledge", "Slowing releases", "Counting lines"], 1, "Reviews catch issues and spread context."],
-];
-
+/** The subjects with an offline bank. */
 export const ASSESSMENT_SKILLS = Object.keys(BANK);
 
-export function quizHeuristically(skill: string, count = 8): QuizDraft[] {
-  const key = Object.keys(BANK).find((k) => k.toLowerCase() === skill.toLowerCase());
-  const pool = key ? BANK[key]! : GENERIC;
-  return shuffle(pool)
+const bankOf = (subject: string) => ASSESSMENT_SKILLS.find((k) => k.toLowerCase() === subject.toLowerCase());
+
+/** Questions about this subject, or null when there is no bank for it: never questions about something else. */
+export function quizHeuristically(subject: string, count = 8): QuizDraft[] | null {
+  const bank = bankOf(subject);
+  if (!bank) return null;
+  return shuffle(BANK[bank]!)
     .slice(0, count)
     .map(([question, options, answer, explanation]) => ({ question, correct: options[answer]!, wrong: options.filter((_, i) => i !== answer), explanation }));
+}
+
+/** Every subject of the taxonomy. One without a bank is available only while a model can write its questions. */
+export function assessmentSubjects(aiLive: boolean): Subject[] {
+  return SKILLS.map(({ name, category, aliases = [] }) => ({ name, category, aliases, available: aiLive || Boolean(bankOf(name)) }));
+}
+
+export type QuestionSource = "bank" | "ai" | "general";
+
+/**
+ * Where the questions of a stored assessment came from. "general": until 2026-12-25 a subject without a bank got
+ * general questions under its name. Those attempts are still stored, and must never earn a certificate.
+ */
+export function questionSource({ skill, provider }: { skill: string; provider: string }): QuestionSource {
+  if (provider !== "offline") return "ai";
+  return bankOf(skill) ? "bank" : "general";
 }
 
 // ── Ideas (offline mode) ────────────────────────────────

@@ -4,18 +4,26 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge, Field, Input, Panel, PanelHeader, ScoreDial, Select } from "@/components/ui/primitives";
+import { Combobox } from "@/components/ui/combobox";
+import { Badge, Field, Panel, PanelHeader, ScoreDial, Select } from "@/components/ui/primitives";
+import { findSubject, searchSubjects, type Subject } from "@/lib/analysis/subjects";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
 type Quiz = { id: string; skill: string; level: string; questions: { question: string; options: string[] }[] };
-type Result = { score: number; passed: boolean; passMark: number; review: { question: string; options: string[]; chosen: number; correct: number; isCorrect: boolean; explanation: string }[]; certificate: { id: string } | null };
+export type Result = { subject: string; source: "bank" | "ai" | "general"; score: number; passed: boolean; passMark: number; review: { question: string; options: string[]; chosen: number; correct: number; isCorrect: boolean; explanation: string }[]; certificate: { id: string } | null };
 
 const SECONDS_PER_QUESTION = 75;
+const UNAVAILABLE = "Available when AI generation is on";
+const SOURCES = { bank: "Questions from the PlaceMetric question bank", ai: "Questions written by an AI model", general: "General questions, so no certificate" };
 
-export function Assessment({ skills }: { skills: string[] }) {
+export function Assessment({ subjects }: { subjects: Subject[] }) {
   const router = useRouter();
-  const [skill, setSkill] = useState(skills[0] ?? "");
+  const first = subjects.find((s) => s.available)?.name ?? "";
+  const [skill, setSkill] = useState(first);
+  /** What is in the subject field. It is not a subject until it names one that is available, which `skill` then is. */
+  const [text, setText] = useState(first);
+  const [subjectError, setSubjectError] = useState<string>();
   const [level, setLevel] = useState("intermediate");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -32,6 +40,12 @@ export function Assessment({ skills }: { skills: string[] }) {
 
   async function start(e: React.FormEvent) {
     e.preventDefault();
+    if (!skill) {
+      const known = findSubject(text, subjects);
+      setSubjectError(known ? `${known.name}: ${UNAVAILABLE}` : "Choose a subject from the list");
+      document.getElementById("skill")?.focus();
+      return;
+    }
     setLoading(true);
     try {
       const q = await api<Quiz>("/api/assessments", { method: "POST", json: { skill, level } });
@@ -66,40 +80,7 @@ export function Assessment({ skills }: { skills: string[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining]);
 
-  if (result && quiz)
-    return (
-      <div className="space-y-6">
-        <Panel className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
-          <ScoreDial value={result.score} label="Score" />
-          <div>
-            <h2 className="text-xl font-semibold">{result.passed ? `You passed ${quiz.skill}` : `Not quite — you need ${result.passMark}% to pass`}</h2>
-            <p className="mt-1 text-muted">{result.review.filter((r) => r.isCorrect).length} of {result.review.length} correct.</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              {result.certificate && <Button asChild><Link href={`/certificates/${result.certificate.id}`}>View certificate</Link></Button>}
-              <Button variant="secondary" onClick={() => { setQuiz(null); setResult(null); }}>Take another</Button>
-            </div>
-          </div>
-        </Panel>
-        <Panel>
-          <PanelHeader title="Review answers" />
-          <ol className="divide-y divide-line">
-            {result.review.map((r, i) => (
-              <li key={i} className="px-5 py-4">
-                <div className="flex gap-3">
-                  <Badge tone={r.isCorrect ? "good" : "bad"} className="h-fit shrink-0">{r.isCorrect ? "Correct" : "Wrong"}</Badge>
-                  <div>
-                    <div className="font-medium">{r.question}</div>
-                    {!r.isCorrect && <div className="mt-1 text-sm text-muted">Your answer: {r.chosen >= 0 ? r.options[r.chosen] : "skipped"}</div>}
-                    <div className="mt-1 text-sm">Answer: <span className="font-medium">{r.options[r.correct]}</span></div>
-                    <div className="mt-1 text-sm text-muted">{r.explanation}</div>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      </div>
-    );
+  if (result && quiz) return <AssessmentResult result={result} onAgain={() => { setQuiz(null); setResult(null); }} />;
 
   if (quiz) {
     const q = quiz.questions[current]!;
@@ -142,21 +123,79 @@ export function Assessment({ skills }: { skills: string[] }) {
     );
   }
 
+  // While the field still shows the chosen subject, the list offers all of them.
+  const matches = searchSubjects(text === skill ? "" : text, subjects);
+  const available = subjects.filter((s) => s.available).length;
   return (
     <Panel>
       <PanelHeader title="Start an assessment" description={`8 questions, ${Math.round((8 * SECONDS_PER_QUESTION) / 60)} minutes. Score 70% or more to earn a certificate.`} />
-      <form onSubmit={start} className="grid gap-4 p-5 sm:grid-cols-[1fr_200px_auto] sm:items-end">
-        <Field label="Skill" htmlFor="skill">
-          <Input id="skill" list="skill-list" value={skill} onChange={(e) => setSkill(e.target.value)} required />
-          <datalist id="skill-list">{skills.map((s) => <option key={s} value={s} />)}</datalist>
+      <form onSubmit={start} className="grid gap-4 p-5 sm:grid-cols-[1fr_200px_auto] sm:items-start">
+        <Field label="Subject" htmlFor="skill" error={subjectError} hint={available < subjects.length ? `${available} of ${subjects.length} subjects have a test now. The others are available when AI generation is on.` : undefined}>
+          <Combobox
+            id="skill"
+            text={text}
+            options={matches.map((s) => ({ value: s.name, group: s.category, disabled: !s.available, note: s.available ? undefined : UNAVAILABLE }))}
+            preferred={(findSubject(text, matches) ?? matches.find((s) => s.available) ?? matches[0])?.name}
+            emptyText="No subject matches. Try another name."
+            onText={(t) => {
+              const subject = findSubject(t, subjects);
+              setText(t);
+              setSkill(subject?.available ? subject.name : "");
+              setSubjectError(undefined);
+            }}
+            onChoose={(name) => {
+              setText(name);
+              setSkill(name);
+              setSubjectError(undefined);
+            }}
+            onLeave={() => skill && setText(skill)}
+          />
         </Field>
         <Field label="Level" htmlFor="level">
           <Select id="level" value={level} onChange={(e) => setLevel(e.target.value)}>
             <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
           </Select>
         </Field>
-        <Button type="submit" loading={loading}>Begin</Button>
+        <Button type="submit" loading={loading} className="sm:mt-[26px]">Begin</Button>
       </form>
     </Panel>
+  );
+}
+
+/** Shown after submitting: the score, where the questions came from, the certificate if there is one, and the review. */
+export function AssessmentResult({ result, onAgain }: { result: Result; onAgain(): void }) {
+  return (
+    <div className="space-y-6">
+      <Panel className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
+        <ScoreDial value={result.score} label="Score" />
+        <div>
+          <h2 className="text-xl font-semibold">{result.passed ? `You passed ${result.source === "general" ? "the general questions" : result.subject}` : `Not quite — you need ${result.passMark}% to pass`}</h2>
+          <p className="mt-1 text-muted">{result.review.filter((r) => r.isCorrect).length} of {result.review.length} correct.{result.certificate && ` Your ${result.subject} certificate is ready.`}</p>
+          <p className="mt-1 text-sm text-muted">{SOURCES[result.source]}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {result.certificate && <Button asChild><Link href={`/certificates/${result.certificate.id}`}>View certificate</Link></Button>}
+            <Button variant="secondary" onClick={onAgain}>Take another</Button>
+          </div>
+        </div>
+      </Panel>
+      <Panel>
+        <PanelHeader title="Review answers" />
+        <ol className="divide-y divide-line">
+          {result.review.map((r, i) => (
+            <li key={i} className="px-5 py-4">
+              <div className="flex gap-3">
+                <Badge tone={r.isCorrect ? "good" : "bad"} className="h-fit shrink-0">{r.isCorrect ? "Correct" : "Wrong"}</Badge>
+                <div>
+                  <div className="font-medium">{r.question}</div>
+                  {!r.isCorrect && <div className="mt-1 text-sm text-muted">Your answer: {r.chosen >= 0 ? r.options[r.chosen] : "skipped"}</div>}
+                  <div className="mt-1 text-sm">Answer: <span className="font-medium">{r.options[r.correct]}</span></div>
+                  <div className="mt-1 text-sm text-muted">{r.explanation}</div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Panel>
+    </div>
   );
 }

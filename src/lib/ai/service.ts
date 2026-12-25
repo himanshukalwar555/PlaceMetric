@@ -67,14 +67,15 @@ const offlineRow = (started: number) => ({ provider: "offline", model: null, att
  * Runs a task on the provider chain, or on the deterministic engine when no provider gives a usable answer,
  * so an outage degrades quality instead of breaking the product.
  */
-async function structured<I extends object, T>(
+async function structured<I extends object, T, F extends T | null = T>(
   task: string,
   prompt: Prompt<I>,
   input: I,
   schema: z.ZodType<T>,
   candidate: Candidate,
-  fallback: () => T,
-): Promise<AIResult<T>> {
+  /** May return null when the engine has no answer either. */
+  fallback: () => F,
+): Promise<AIResult<T | F>> {
   const log = callLog(task, prompt, candidate.id);
   const ready = prepare(task, prompt, input, candidate);
   if (ready) {
@@ -87,7 +88,7 @@ async function structured<I extends object, T>(
   }
   const started = performance.now();
   const result = fallback();
-  log.add(offlineRow(started));
+  if (result !== null) log.add(offlineRow(started));
   await log.saved();
   return { result, provider: "offline" };
 }
@@ -139,17 +140,16 @@ export function careerInsights(resumeText: string, profile: Profile | null, cand
   );
 }
 
-/** The questions to store, with the options in a new random order each time. Only `question` and `options` may be sent to the browser. */
+/**
+ * The questions to store, with the options in a new random order each time. Only `question` and `options` may be sent to
+ * the browser. They are null when no model answered and the subject has no offline bank.
+ */
 export async function generateQuiz(skill: string, level: string, candidate: Candidate) {
-  const r = await structured(
-    "quiz",
-    PROMPTS.quiz,
-    { skill, level },
-    quizSchema,
-    candidate,
-    () => ({ questions: quizHeuristically(skill) }),
-  );
-  return { questions: arrangeQuiz(r.result.questions), provider: r.provider };
+  const r = await structured("quiz", PROMPTS.quiz, { skill, level }, quizSchema, candidate, () => {
+    const questions = quizHeuristically(skill);
+    return questions && { questions };
+  });
+  return { questions: r.result && arrangeQuiz(r.result.questions), provider: r.provider };
 }
 
 export async function generateIdeas(resumeText: string, interest: string, difficulty: ProjectIdea["difficulty"], candidate: Candidate) {
