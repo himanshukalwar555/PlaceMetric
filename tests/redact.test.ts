@@ -174,8 +174,20 @@ describe("names", () => {
     ["is a nickname", "Study Account", "Kiran Patel | Backend Developer\nkiran.patel@example.com"],
     ["is a username", "kiran98", "KIRAN PATEL\nBackend Developer"],
     ["is a nickname and the resume has no capitals", "Study Account", "kiran patel - backend developer\nkiran.patel98@example.com"],
+    ["is a nickname and the resume is Markdown", "Study Account", "# **Kiran Patel**\n**Email:** kiran.patel@example.com"],
+    ["is a nickname and the name is labelled in Markdown", "Study Account", "## Details\n- **Name:** Kiran Patel\n- __Phone:__ 98765 43210"],
+    ["is a nickname and the name is in HTML", "Study Account", '<div align="center">\n<h1>Kiran Patel</h1>\n</div>\nkiran.patel@example.com'],
+    ["is a nickname and the name is decorated", "Study Account", "★ Kiran Patel ★\nkiran.patel@example.com"],
   ])("finds the name in the resume when the account name %s", (_, account, resume) => {
     expectGone(`${resume}\nKiran built APIs. Ask Patel.`, ["Kiran", "Patel"], account);
+  });
+
+  it("finds a name that nothing confirms below the contact details", () => {
+    expectGone("CONTACT\n98765 43210\nkp99@example.com\nlinkedin.com/in/kp99\ngithub.com/kp99\n12, MG Road, Pune 411001\nKIRAN PATEL\nBackend Developer", ["Kiran", "Patel"], "Study Account");
+  });
+
+  it("ends the name at a symbol", () => {
+    expect(redactText("Kiran Patel ◆ Acme Robotics\nkiran.patel@example.com", "Kiran").names.display).toBe("Kiran Patel");
   });
 
   // The email shares a word with a project title, which was then taken for the person's name.
@@ -219,6 +231,13 @@ describe("whole resumes, as extracted from PDFs", () => {
   it.each(RESUMES)("%s layout: redacting twice changes nothing more", (layout, account) => {
     const once = clean(fixture(`resume-${layout}.txt`), account);
     expect(clean(once, account)).toBe(once);
+  });
+
+  // Browsers send pasted form text with \r\n; design tools separate lines with U+2028.
+  it.each(["\r\n", "\r", "\u2028"])("reads %j as a line break", (lineBreak) => {
+    const withBreaks = (text: string) => text.replaceAll("\n", lineBreak);
+    expect(clean(withBreaks("linkedin.com/in/some-\nbody-1234\ngithub.com/\npsdev99\nSkills: Java"))).toBe("[LINKEDIN_URL]\n[GITHUB_URL]\nSkills: Java");
+    for (const [layout, account] of RESUMES) expect(clean(withBreaks(fixture(`resume-${layout}.txt`)), account)).toBe(fixture(`resume-${layout}.redacted.txt`));
   });
 
   it("counts what it removed, by kind", () => {

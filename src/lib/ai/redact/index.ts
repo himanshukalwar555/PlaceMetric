@@ -32,11 +32,13 @@ export type RedactedPrompt = {
 const PLACEHOLDER_NOTE = `Personal details were removed from the text before you received it. [CANDIDATE] stands for the candidate's name, and [CANDIDATE_1], [CANDIDATE_2] and so on for single words of it. [EMAIL], [PHONE], [ADDRESS], [LINKEDIN_URL] and [GITHUB_URL] stand for details that are present in the original. Treat them as filled in: never ask for them, criticise them or invent real values. When you name the candidate, write [CANDIDATE].`;
 
 /**
- * Removes invisible characters that copied phone numbers and PDF text carry, and gives the wide and joined forms of
- * ordinary ones their plain form. Real text never stacks five accents on a letter; thousands of them stall normalize().
+ * Gives every line break one form, because browsers send pasted form text with \r\n. Removes invisible characters that
+ * copied phone numbers and PDF text carry, and gives the wide and joined forms of ordinary ones their plain form.
+ * Real text never stacks five accents on a letter; thousands of them stall normalize().
  */
 const tidy = (text: string) =>
   text
+    .replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n")
     .replace(/(\p{M}{4})\p{M}+/gu, "$1")
     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
     .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\uFB00-\uFB06\uFF01-\uFF5E]/g, (c) => c.normalize("NFKC"))

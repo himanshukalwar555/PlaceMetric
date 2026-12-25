@@ -51,6 +51,13 @@ function leadingNameWords(words: string[]) {
   return taken;
 }
 
+/**
+ * The resume without Markdown, HTML tags and decoration, which hide where a name starts and ends:
+ * "# **Priya Sharma**", "<h1>Priya Sharma</h1>", "★ Priya Sharma ★". Only for finding names; the text itself keeps them.
+ */
+const withoutMarkup = (resume: string) =>
+  resume.replace(/<\/?[a-z][^<>\n]{0,200}>|\p{So}+/giu, "\n").replace(/^ {0,3}#{1,6}|[*~`]+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gmu, " ");
+
 const DOCUMENT_TITLE = /^(?:curriculum vitae|r[eé]sum[eé]|cv|bio-?data|contact(?: me| details| info(?:rmation)?)?|personal (?:details|info(?:rmation)?|profile))\W*$/i;
 
 /**
@@ -59,7 +66,7 @@ const DOCUMENT_TITLE = /^(?:curriculum vitae|r[eé]sum[eé]|cv|bio-?data|contact
  * the line or be followed by a job title: a resume pasted without one starts "Processed 2 million ...".
  */
 function headerName(resume: string, isConfirmed: (name: string) => boolean): string | null {
-  const lines = resume.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 5);
+  const lines = resume.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 10);
   for (const [i, line] of lines.entries()) {
     const words = line.split(/[|•·,;([\t]|\s[-\u2010-\u2015]\s/u)[0]!.trim().split(/\s+/);
     const taken = leadingNameWords(words);
@@ -132,10 +139,11 @@ export function findNames(accountName: string, { resume = "", raw = "", texts = 
   const confirmed = (name: string) => nameParts(name).filter((p) => inHandle(p, known) || (letters(p).length > 1 && account.includes(letters(p)))).length;
   const isConfirmed = (name: string) => confirmed(name) > 0;
 
-  const header = headerName(resume, isConfirmed);
-  const labelled = labelledNames(resume);
+  const plain = withoutMarkup(resume);
+  const header = headerName(plain, isConfirmed);
+  const labelled = labelledNames(plain);
   // The resume's own spelling is what [CANDIDATE] stands for, but only when something confirms it.
-  const cased = titleCaseLowerLines(resume);
+  const cased = titleCaseLowerLines(plain);
   const own = mostConfirmed([headerName(cased, isConfirmed) ?? "", ...nameLines(cased)], confirmed) ?? labelled.find((n) => n.includes(" ")) ?? null;
 
   const parts: string[] = [];
