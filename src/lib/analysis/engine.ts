@@ -401,6 +401,6 @@ export function interviewFeedbackHeuristically(messages: { role: "user" | "assis
       "Say what *you* did, not just what the team did",
       "Keep answers to about 1–2 minutes when spoken (120–250 words)",
     ],
-    answerReviews: reviews.slice(0, 8),
+    answerReviews: reviews,
   };
 }

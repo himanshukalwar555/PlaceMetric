@@ -1,6 +1,7 @@
 /** What `npm run ai:probe` asks the models. Every person, company and detail in it is invented. */
-import type { z } from "zod";
+import { z } from "zod";
 import { PROMPTS } from "../src/lib/ai/prompts";
+import { answersToReview } from "../src/lib/ai/prompts/interview-feedback";
 import { redact, type RedactedPrompt } from "../src/lib/ai/redact";
 import {
   assessmentLevels,
@@ -9,6 +10,7 @@ import {
   interviewFeedbackSchema,
   interviewModes,
   jobMatchSchema,
+  quizQuestionSchema,
   quizSchema,
   resumeAnalysisSchema,
   skillGapSchema,
@@ -245,69 +247,104 @@ const SKILLS = ["Java", "SQL", "React", "Python", "Kubernetes", "System Design",
 const INTERESTS = ["public transport", "", "farming", "personal finance", "accessibility"];
 const pick = <T,>(list: readonly T[], run: number) => list[run % list.length]!;
 
-type Case = {
+type Case<T> = {
   prompt: RedactedPrompt;
-  /** Whether a valid output also does what the prompt asks for, where code can tell. */
-  followed(output: never): boolean;
+  schema: z.ZodType<T>;
+  /** Whether a valid output also does what the schema cannot check. `before` is what the model sent first, if this is a repair. */
+  followed?(output: T, before: unknown): boolean;
 };
-export type ProbeTask = { task: string; schema: z.ZodType; build(run: number): Case };
+export type ProbeTask = { task: string; build(run: number): Case<unknown> };
 
-const define = <T,>(task: string, schema: z.ZodType<T>, build: (run: number) => { prompt: RedactedPrompt; followed(output: T): boolean }): ProbeTask => ({ task, schema, build: build as ProbeTask["build"] });
+/** Takes the type of the output from the schema. */
+const asking = <T,>(c: Case<T>): Case<unknown> => c;
 
-const SECTIONS = ["Impact", "Clarity", "Structure", "Keywords", "Contact & links"];
-const same = (a: string[], b: string[]) => [...a].sort().join("|") === [...b].sort().join("|");
+/** Moving the right option of a question must not make another one right. */
+function sameAnswers(quiz: z.infer<typeof quizSchema>, before: unknown) {
+  const first = z.object({ questions: z.array(quizQuestionSchema) }).safeParse(before).data?.questions ?? [];
+  return quiz.questions.every((q) => {
+    const old = first.find((f) => f.question === q.question);
+    return !old || old.options[old.answer] === q.options[q.answer];
+  });
+}
 
 export const PROBE_TASKS: ProbeTask[] = [
-  define("resume_analysis", resumeAnalysisSchema, (run) => {
-    const person = pick(PEOPLE, run);
-    const signals = measureResume(person.resume);
-    const scores = scoreSignals(signals);
-    return {
-      prompt: redact(PROMPTS.resumeAnalysis, { resumeText: person.resume, signals, scores }, person),
-      followed: (o) => same(o.sections.map((s) => s.name), SECTIONS) && Math.abs(o.overallScore - scores.overall) <= 10 && o.improvements.length > 0,
-    };
-  }),
-  define("skill_gap", skillGapSchema, (run) => {
-    const person = pick(PEOPLE, run);
-    const targetRole = pick(ROLES, run * 3).title;
-    const role = resolveRole(targetRole);
-    return {
-      prompt: redact(PROMPTS.skillGap, { resumeText: person.resume, targetRole, role, readiness: skillGapHeuristically(person.resume, targetRole).readiness }, person),
-      followed: (o) => same(o.radar.map((r) => r.area), role.areas.map((a) => a.area)) && o.roadmap.length >= 3 && o.roadmap.length <= 4 && o.missingSkills.length > 0,
-    };
-  }),
-  define("job_match", jobMatchSchema, (run) => {
-    const person = pick(PEOPLE, run);
-    return {
-      prompt: redact(PROMPTS.jobMatch, { resumeText: person.resume, jobDescription: pick(JOB_DESCRIPTIONS, run) }, person),
-      followed: (o) => /northwind|harbour|tinyfarm/i.test(`${o.company} ${o.coverLetterOpener}`) && o.missingKeywords.length > 0 && o.tailoringTips.length > 0,
-    };
-  }),
-  define("career_insights", careerInsightsSchema, (run) => {
-    const person = pick(PEOPLE, run);
-    const profile = { status: person.status, yearsExperience: person.years, graduationYear: person.graduation, targetRoles: [pick(ROLES, run * 7).title] };
-    return {
-      prompt: redact(PROMPTS.careerInsights, { resumeText: person.resume, profile }, person),
-      followed: (o) => o.paths.length === 3 && o.actions.length > 0,
-    };
-  }),
-  define("quiz", quizSchema, (run) => ({
-    prompt: redact(PROMPTS.quiz, { skill: pick(SKILLS, run), level: pick(assessmentLevels, run) }, pick(PEOPLE, run)),
-    followed: (o) => o.questions.length === 8 && o.questions.every((q) => new Set(q.options).size === 4) && new Set(o.questions.map((q) => q.answer)).size >= 3,
-  })),
-  define("ideas", ideasSchema, (run) => {
-    const person = pick(PEOPLE, run);
-    const difficulty = pick(assessmentLevels, run);
-    return {
-      prompt: redact(PROMPTS.ideas, { resumeText: person.resume, interest: pick(INTERESTS, run), difficulty }, person),
-      followed: (o) => o.ideas.every((i) => i.difficulty === difficulty && /\[(X%|N%?|X)\]/.test(i.resumeBullet)),
-    };
-  }),
-  define("interview_feedback", interviewFeedbackSchema, (run) => {
-    const { role, mode, history } = pick(INTERVIEWS, run);
-    return {
-      prompt: redact(PROMPTS.interviewFeedback, { role, mode, history }, pick(PEOPLE, run)),
-      followed: (o) => o.answerReviews.length === history.filter((m) => m.role === "user").length,
-    };
-  }),
+  {
+    task: "resume_analysis",
+    build: (run) => {
+      const person = pick(PEOPLE, run);
+      const signals = measureResume(person.resume);
+      const scores = scoreSignals(signals);
+      return asking({
+        prompt: redact(PROMPTS.resumeAnalysis, { resumeText: person.resume, signals, scores }, person),
+        schema: resumeAnalysisSchema,
+        followed: (o) => Math.abs(o.overallScore - scores.overall) <= 10 && o.improvements.length > 0,
+      });
+    },
+  },
+  {
+    task: "skill_gap",
+    build: (run) => {
+      const person = pick(PEOPLE, run);
+      const targetRole = pick(ROLES, run * 3).title;
+      const role = resolveRole(targetRole);
+      return asking({
+        prompt: redact(PROMPTS.skillGap, { resumeText: person.resume, targetRole, role, readiness: skillGapHeuristically(person.resume, targetRole).readiness }, person),
+        schema: skillGapSchema(role.areas.map((a) => a.area)),
+        followed: (o) => o.missingSkills.length > 0,
+      });
+    },
+  },
+  {
+    task: "job_match",
+    build: (run) => {
+      const person = pick(PEOPLE, run);
+      return asking({
+        prompt: redact(PROMPTS.jobMatch, { resumeText: person.resume, jobDescription: pick(JOB_DESCRIPTIONS, run) }, person),
+        schema: jobMatchSchema,
+        followed: (o) => /northwind|harbour|tinyfarm/i.test(`${o.company} ${o.coverLetterOpener}`) && o.missingKeywords.length > 0 && o.tailoringTips.length > 0,
+      });
+    },
+  },
+  {
+    task: "career_insights",
+    build: (run) => {
+      const person = pick(PEOPLE, run);
+      const profile = { status: person.status, yearsExperience: person.years, graduationYear: person.graduation, targetRoles: [pick(ROLES, run * 7).title] };
+      return asking({
+        prompt: redact(PROMPTS.careerInsights, { resumeText: person.resume, profile }, person),
+        schema: careerInsightsSchema,
+        followed: (o) => o.actions.length > 0,
+      });
+    },
+  },
+  {
+    task: "quiz",
+    build: (run) =>
+      asking({
+        prompt: redact(PROMPTS.quiz, { skill: pick(SKILLS, run), level: pick(assessmentLevels, run) }, pick(PEOPLE, run)),
+        schema: quizSchema,
+        followed: sameAnswers,
+      }),
+  },
+  {
+    task: "ideas",
+    build: (run) => {
+      const person = pick(PEOPLE, run);
+      const difficulty = pick(assessmentLevels, run);
+      return asking({
+        prompt: redact(PROMPTS.ideas, { resumeText: person.resume, interest: pick(INTERESTS, run), difficulty }, person),
+        schema: ideasSchema(difficulty),
+      });
+    },
+  },
+  {
+    task: "interview_feedback",
+    build: (run) => {
+      const { role, mode, history } = pick(INTERVIEWS, run);
+      return asking({
+        prompt: redact(PROMPTS.interviewFeedback, { role, mode, history }, pick(PEOPLE, run)),
+        schema: interviewFeedbackSchema(answersToReview(history)),
+      });
+    },
+  },
 ];

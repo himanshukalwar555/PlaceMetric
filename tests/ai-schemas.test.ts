@@ -1,0 +1,153 @@
+import { existsSync } from "node:fs";
+import { asSchema } from "ai";
+import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+import type { PROMPTS } from "@/lib/ai/prompts";
+import { answersToReview } from "@/lib/ai/prompts/interview-feedback";
+import {
+  actionPages, careerInsightsSchema, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizSchema, RESUME_SECTIONS, resumeAnalysisSchema, skillGapSchema,
+} from "@/lib/ai/schemas";
+import { analyzeResumeHeuristically, interviewFeedbackHeuristically, jobMatchHeuristically, resolveRole, skillGapHeuristically } from "@/lib/analysis/engine";
+import { gradeAssessment, PASS_MARK } from "@/lib/analysis/grading";
+import { careerInsightsHeuristically, ideasHeuristically } from "@/lib/analysis/market";
+import { quizWithAnswersAt } from "./fixtures/quiz";
+
+// The rules for what a model returns. When one is broken, the model gets the message tested here and one more try.
+
+const RESUME = "EXPERIENCE\n- Built the Ledgerbird payments service in Java and Spring Boot, cutting p95 latency by 40%";
+const AREAS = resolveRole("Backend Engineer").areas.map((a) => a.area);
+const interview = (answers: string[]) => answers.flatMap((content) => [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content }]);
+
+type Task = Exclude<keyof typeof PROMPTS, "interviewTurn">;
+
+/** For every prompt with a structured output: one without an entry here fails the typecheck. */
+const SCHEMAS: Record<Task, z.ZodType> = {
+  resumeAnalysis: resumeAnalysisSchema,
+  skillGap: skillGapSchema(AREAS),
+  jobMatch: jobMatchSchema,
+  careerInsights: careerInsightsSchema,
+  quiz: quizSchema,
+  ideas: ideasSchema("beginner"),
+  interviewFeedback: interviewFeedbackSchema({ min: 2, max: 2 }),
+};
+
+/** An output for each that follows every rule. */
+const good = {
+  resumeAnalysis: analyzeResumeHeuristically(RESUME),
+  skillGap: skillGapHeuristically(RESUME, "Backend Engineer"),
+  jobMatch: jobMatchHeuristically(RESUME, "Ledgerline needs a backend engineer with Java and Kafka."),
+  careerInsights: careerInsightsHeuristically(RESUME, "Backend Engineer"),
+  quiz: quizWithAnswersAt("01230123"),
+  ideas: { ideas: ideasHeuristically(RESUME, "", "beginner") },
+  interviewFeedback: interviewFeedbackHeuristically(interview(["I built it.", "It scaled."])),
+} satisfies Record<Task, object>;
+
+const problems = (task: Task, output: object) => SCHEMAS[task].safeParse(output).error?.issues.map((i) => `${i.path.join(".")}: ${i.message}`) ?? [];
+
+describe("rules for outputs", () => {
+  it.each(Object.keys(good) as Task[])("%s: an output that follows them all is accepted as it is", (task) => {
+    expect(SCHEMAS[task].parse(good[task])).toEqual(good[task]);
+  });
+
+  const { sections } = good.resumeAnalysis;
+  const { radar, roadmap } = good.skillGap;
+  const { paths } = good.careerInsights;
+  const { ideas } = good.ideas;
+  const { answerReviews } = good.interviewFeedback;
+  const { questions } = good.quiz;
+  const changed = <T,>([first, ...rest]: T[], change: Partial<T>) => [{ ...first!, ...change }, ...rest];
+  const oneOf = (values: readonly string[]) => values.map((v) => `"${v}"`).join("|");
+
+  it.each([
+    ["a resume section left out", "resumeAnalysis", { sections: sections.slice(1) }, "sections: Too small: expected array to have exactly 5 items"],
+    ["a resume section too many", "resumeAnalysis", { sections: [...sections, sections[0]] }, "sections: Too big: expected array to have exactly 5 items"],
+    ["a resume section scored twice", "resumeAnalysis", { sections: [...sections.slice(1), sections[1]] }, "sections: Score each section exactly once"],
+    ["a resume section nobody asked for", "resumeAnalysis", { sections: changed(sections, { name: "Skills" as never }) }, `sections.0.name: Invalid option: expected one of ${oneOf(RESUME_SECTIONS)}`],
+    ["a score over 100", "resumeAnalysis", { atsScore: 101 }, "atsScore: Too big: expected number to be <=100"],
+    ["an area of the role left out", "skillGap", { radar: radar.slice(1) }, `radar: Too small: expected array to have exactly ${AREAS.length} items`],
+    ["an area of the role used twice", "skillGap", { radar: [...radar.slice(1), radar[1]] }, "radar: Use each area exactly once"],
+    ["an area the role does not have", "skillGap", { radar: changed(radar, { area: "Charisma" }) }, `radar.0.area: Invalid option: expected one of ${oneOf(AREAS)}`],
+    ["a roadmap of 2 phases", "skillGap", { roadmap: roadmap.slice(0, 2) }, "roadmap: Too small: expected array to have >=3 items"],
+    ["a roadmap of 5 phases", "skillGap", { roadmap: Array(5).fill(roadmap[0]) }, "roadmap: Too big: expected array to have <=4 items"],
+    ["a blank cover letter opener", "jobMatch", { coverLetterOpener: " \n" }, "coverLetterOpener: Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume"],
+    ["4 career paths", "careerInsights", { paths: [...paths, paths[0]] }, "paths: Too big: expected array to have exactly 3 items"],
+    ["an answer without a review", "interviewFeedback", { answerReviews: answerReviews.slice(1) }, "answerReviews: Too small: expected array to have >=2 items"],
+    ["more reviews than answers", "interviewFeedback", { answerReviews: [...answerReviews, answerReviews[0]] }, "answerReviews: Too big: expected array to have <=2 items"],
+    ["2 ideas", "ideas", { ideas: ideas.slice(1) }, "ideas: Too small: expected array to have exactly 3 items"],
+    ["an idea at another level", "ideas", { ideas: changed(ideas, { difficulty: "advanced" as never }) }, 'ideas.0.difficulty: Invalid input: expected "beginner"'],
+    ["a made-up number for a project nobody has built", "ideas", { ideas: changed(ideas, { resumeBullet: "Built an app used by 500 students." }) }, "ideas.0.resumeBullet: The project is not built yet, so write its metrics as placeholders such as [X%] or [N]"],
+    ["7 questions", "quiz", { questions: questions.slice(1) }, "questions: Too small: expected array to have exactly 8 items"],
+    ["9 questions", "quiz", { questions: [...questions, questions[0]] }, "questions: Too big: expected array to have exactly 8 items"],
+    ["3 options", "quiz", { questions: changed(questions, { options: ["A", "B", "C"] }) }, "questions.0.options: Too small: expected array to have exactly 4 items"],
+    ["the same option twice", "quiz", { questions: changed(questions, { options: ["A", "B", "C", "A "] }) }, "questions.0.options: The 4 options must all be different"],
+  ] as [string, Task, object, string][])("%s is sent back", (_, task, change, problem) => {
+    expect(problems(task, { ...good[task], ...change })).toEqual([problem]);
+  });
+
+  it("reports everything that is wrong at once, because there is only one more try", () => {
+    const quiz = quizWithAnswersAt("11111111");
+    quiz.questions[3]!.options[0] = quiz.questions[3]!.options[1]!;
+    expect(problems("quiz", quiz)).toEqual(["questions.3.options: The 4 options must all be different", expect.stringMatching(/^questions: The correct options are not spread over the positions\./)]);
+  });
+
+  it("puts career paths in order of fit without sending them back", () => {
+    const fit = (output: unknown) => (output as typeof good.careerInsights).paths.map((p) => p.fit);
+    const shuffled = { ...good.careerInsights, paths: [60, 90, 75].map((fit) => ({ ...paths[0]!, fit })) };
+    expect(fit(careerInsightsSchema.parse(shuffled))).toEqual([90, 75, 60]);
+    expect(fit(shuffled)).toEqual([60, 90, 75]);
+  });
+
+  it("asks for a review of every answer, unless the transcript is too long to be sent whole", () => {
+    expect(answersToReview(interview(["Short.", "Also short.", "Short too."]))).toEqual({ min: 3, max: 3 });
+    expect(answersToReview(interview(Array(3).fill("x".repeat(6_000))))).toEqual({ min: 1, max: 3 });
+  });
+});
+
+describe("positions of the right answers in a quiz", () => {
+  /** Every way to spread 8 answers over 4 positions. The order makes no difference. */
+  const spreads: string[] = [];
+  for (let a = 0; a <= 8; a++) for (let b = 0; a + b <= 8; b++) for (let c = 0; a + b + c <= 8; c++) spreads.push("0".repeat(a) + "1".repeat(b) + "2".repeat(c) + "3".repeat(8 - a - b - c));
+  const accepted = spreads.filter((s) => quizSchema.safeParse(quizWithAnswersAt(s)).success);
+
+  it("never let someone pass by always choosing the same one", () => {
+    expect(spreads).toHaveLength(165);
+    for (const spread of accepted) {
+      for (const position of [0, 1, 2, 3]) {
+        const { score } = gradeAssessment(quizWithAnswersAt(spread).questions, Array(8).fill(position));
+        expect(score, `always ${position} in ${spread}`).toBeLessThan(PASS_MARK);
+      }
+    }
+  });
+
+  it.each(["01230123", "00112233", "11111023", "11111022", "00001112"])("%s is spread enough", (spread) => expect(accepted).toContain([...spread].sort().join("")));
+  it.each(["11111111", "11111102", "11112222"])("%s is not", (spread) => expect(accepted).not.toContain([...spread].sort().join("")));
+});
+
+describe("output schemas", () => {
+  type Node = { type?: string | string[]; properties?: Record<string, Node>; required?: string[]; additionalProperties?: unknown; items?: Node; anyOf?: Node[] };
+
+  it.each(Object.entries(SCHEMAS))("%s fits Groq's strict mode: every property required, no extra ones", async (name, schema) => {
+    const problems: string[] = [];
+    const walk = (node: Node, path: string) => {
+      if (node.properties) {
+        const missing = Object.keys(node.properties).filter((p) => !node.required?.includes(p));
+        if (missing.length) problems.push(`${path}: ${missing.join()} not required (make it nullable instead)`);
+        if (node.additionalProperties !== false) problems.push(`${path}: allows extra properties`);
+      } else if (node.type === "object") problems.push(`${path}: an object with no listed properties`);
+      for (const [key, child] of Object.entries(node.properties ?? {})) walk(child, `${path}.${key}`);
+      if (node.items) walk(node.items, `${path}[]`);
+      node.anyOf?.forEach((child) => walk(child, path));
+    };
+    const root = (await asSchema(schema).jsonSchema) as Node;
+    expect(root.type).toBe("object");
+    walk(root, name);
+    expect(problems).toEqual([]);
+  });
+
+  it("let career insights link only to pages the app has", () => {
+    for (const page of actionPages) expect(existsSync(`src/app/(app)${page}/page.tsx`), page).toBe(true);
+    const linkingTo = (href: string) => careerInsightsSchema.safeParse({ ...good.careerInsights, actions: [{ title: "Next", detail: "Step", href }] }).success;
+    expect(linkingTo("/jobs")).toBe(true);
+    for (const href of ["/projects", "https://example.com", "javascript:alert(1)"]) expect(linkingTo(href)).toBe(false);
+  });
+});

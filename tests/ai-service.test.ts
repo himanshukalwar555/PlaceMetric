@@ -1,11 +1,9 @@
-import { existsSync } from "node:fs";
-import { asSchema } from "ai";
 import { eq, getTableColumns } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import * as outputs from "@/lib/ai/schemas";
 import { analyzeResumeHeuristically, interviewFeedbackHeuristically } from "@/lib/analysis/engine";
 import { careerInsightsHeuristically } from "@/lib/analysis/market";
 import { getDb, schema, type Database } from "@/lib/db";
+import { quizWithAnswersAt } from "./fixtures/quiz";
 
 // Runs the app's real service with fake keys: redaction, prompts, chain, the Groq and NIM packages, the offline engine
 // and llm_calls on an in-memory database. Only the HTTPS requests to the two providers are intercepted.
@@ -133,9 +131,28 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(groq!.messages[0]!.content).not.toContain("JSON Schema");
     expect(nim!.messages[0]!.content).toContain(JSON.stringify(nim!.response_format!.json_schema.schema));
 
+    for (const { body } of sent) expect(JSON.stringify(body)).toContain("Ledgerbird");
+  });
+
+  type Service = Awaited<ReturnType<typeof load>>;
+  const typed = "Payments, for Priya Sharma, priya.sharma@example.com, +91 98765 43210";
+  const talk = [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content: typed }];
+  it.each<[string, (s: Service) => Promise<{ provider: string }>]>([
+    ["a resume analysis", (s) => s.analyzeResume(RESUME, me())],
+    ["a skill gap", (s) => s.skillGap(RESUME, typed, me())],
+    ["a job match", (s) => s.jobMatch(RESUME, typed, me())],
+    ["career insights", (s) => s.careerInsights(RESUME, null, me())],
+    ["a quiz", (s) => s.generateQuiz(typed, "beginner", me())],
+    ["ideas", (s) => s.generateIdeas(RESUME, typed, "beginner", me())],
+    ["interview feedback", (s) => s.interviewFeedback(typed, "technical", talk, me())],
+  ])("sends no personal details for %s, neither in the prompt nor in the schema", async (_, ask) => {
+    const service = await load();
+    answer({ groq: status(503), nim: status(503) });
+    expect((await ask(service)).provider).toBe("offline");
+    expect(sent.map((s) => s.to)).toEqual(["groq", "nim"]);
     for (const { body } of sent) {
+      expect(body.response_format!.json_schema.schema).toHaveProperty("properties");
       const text = JSON.stringify(body).toLowerCase();
-      expect(text).toContain("ledgerbird");
       expect(PERSONAL.filter((p) => text.includes(p))).toEqual([]);
     }
   });
@@ -150,6 +167,22 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(Object.fromEntries((await rows()).map((r) => [r.provider, r.latencyMs]))).toEqual({ groq: 20_000, nim: 25_000, offline: 0 });
   });
 
+  it("sends a quiz back once when its right answers are mostly at one position", async () => {
+    const { generateQuiz } = await load();
+    answer({ groq: [completion(quizWithAnswersAt("11111111")), completion(quizWithAnswersAt("01230123"))] });
+    expect(await generateQuiz("SQL", "beginner", me())).toEqual({ ...quizWithAnswersAt("01230123"), provider: "groq" });
+    expect(sent[1]!.body.messages.at(-1)!.content).toContain("- questions: The correct options are not spread over the positions.");
+    expect(await summary()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 ok"]);
+  });
+
+  it("puts career paths in order itself instead of asking again", async () => {
+    const { careerInsights } = await load();
+    const insights = careerInsightsHeuristically(RESUME, "Backend Engineer");
+    answer({ groq: completion({ ...insights, paths: insights.paths.toReversed().map((p, i) => ({ ...p, fit: 60 + 10 * i })) }) });
+    expect((await careerInsights(RESUME, null, me())).result.paths.map((p) => p.fit)).toEqual([80, 70, 60]);
+    expect(await summary()).toEqual(["groq 1 ok"]);
+  });
+
   it("records every attempt at a request, without the prompt or the output", async () => {
     const { analyzeResume } = await load();
     answer({ groq: [completion({ ...ANALYSIS, overallScore: 700 }), status(429)], nim: completion(ANALYSIS) });
@@ -160,7 +193,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(new Set(saved.map((r) => r.requestId)).size).toBe(1);
     expect(saved.find((r) => r.provider === "nim")).toEqual({
       id: expect.any(String), userId, requestId: expect.any(String), createdAt: expect.any(Date), latencyMs: expect.any(Number),
-      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 2, provider: "nim", model: "vendor/nim-model", attempt: 1, status: "ok", errorCode: null,
+      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 3, provider: "nim", model: "vendor/nim-model", attempt: 1, status: "ok", errorCode: null,
       inputTokens: 100, outputTokens: 20,
       redactions: { name: expect.any(Number), email: 1, phone: 1, address: 0, linkedin: 1, github: 0, link: 0, birthDate: 0, relative: 0, idNumber: 0, personal: 0 },
     });
@@ -326,38 +359,5 @@ describe("AI service", { timeout: 30_000 }, () => {
     const history = [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content: "I built it for 40 users." }];
     answer({ groq: completion({ ...interviewFeedbackHeuristically(history), summary: "[CANDIDATE] answered well." }) });
     expect((await interviewFeedback("Backend Engineer", "technical", history, me())).result.summary).toBe("Priya Sharma answered well.");
-  });
-});
-
-describe("output schemas", () => {
-  const all = Object.fromEntries(Object.entries({ ...outputs }).filter(([name]) => /^(resumeAnalysis|skillGap|jobMatch|careerInsights|quiz|ideas|interviewFeedback)Schema$/.test(name)));
-  type Node = { type?: string | string[]; properties?: Record<string, Node>; required?: string[]; additionalProperties?: unknown; items?: Node; anyOf?: Node[] };
-
-  it("are the seven that models have to fill", () => expect(Object.keys(all)).toHaveLength(7));
-
-  it.each(Object.keys(all))("%s fits Groq's strict mode: every property required, no extra ones", async (name) => {
-    const problems: string[] = [];
-    const walk = (node: Node, path: string) => {
-      if (node.properties) {
-        const missing = Object.keys(node.properties).filter((p) => !node.required?.includes(p));
-        if (missing.length) problems.push(`${path}: ${missing.join()} not required (make it nullable instead)`);
-        if (node.additionalProperties !== false) problems.push(`${path}: allows extra properties`);
-      } else if (node.type === "object") problems.push(`${path}: an object with no listed properties`);
-      for (const [key, child] of Object.entries(node.properties ?? {})) walk(child, `${path}.${key}`);
-      if (node.items) walk(node.items, `${path}[]`);
-      node.anyOf?.forEach((child) => walk(child, path));
-    };
-    const root = (await asSchema(all[name] as never).jsonSchema) as Node;
-    expect(root.type).toBe("object");
-    walk(root, name);
-    expect(problems).toEqual([]);
-  });
-
-  it("let career insights link only to pages the app has", () => {
-    for (const page of outputs.actionPages) expect(existsSync(`src/app/(app)${page}/page.tsx`), page).toBe(true);
-    const insights = careerInsightsHeuristically(RESUME, "Backend Engineer");
-    const linkingTo = (href: string) => outputs.careerInsightsSchema.safeParse({ ...insights, actions: [{ title: "Next", detail: "Step", href }] }).success;
-    expect(linkingTo("/jobs")).toBe(true);
-    for (const href of ["/projects", "https://example.com", "javascript:alert(1)"]) expect(linkingTo(href)).toBe(false);
   });
 });

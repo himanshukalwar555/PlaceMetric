@@ -45,7 +45,7 @@ Browser
                           └▶ lib/ai/service.ts, which tries in order:
                                1. Groq         ┐  redact() → versioned prompt → model
                                2. NVIDIA NIM   ┘  → Zod check → name put back
-                               3. lib/analysis    offline engine, same Zod schemas
+                               3. lib/analysis    offline engine, same type of result
                              and records each attempt in llm_calls, without its content
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
@@ -55,8 +55,8 @@ The numbers are the fallback order: each step is used only if the one before it 
 
 **Key design decisions**
 
-- **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Its output fits the same Zod schemas a model's has to, and unit tests check this for every structured task. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
-- **Graceful degradation.** Each provider gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. After any other failure the next provider is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes provider only while none of it has been shown.
+- **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Unit tests hold its output to the Zod schemas a model's has to fit. Quizzes are the exception: each question is checked, but the banks do not follow the rules for a whole quiz (its length and where the right answers are). The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
+- **Graceful degradation.** Each provider gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. The schemas also hold the instructions that code can check, such as one score for each resume section or 8 questions in a quiz, so ignoring one leads to the repair. After any other failure the next provider is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes provider only while none of it has been shown.
 - **Retired models.** Providers drop models without much notice. A 404 or 410 is logged as `ai_model_gone` and never retried, `/api/health` leaves that provider out, and `npm run doctor` fails if a configured model is no longer listed. `npm run ai:probe` compares replacements on the app's own prompts and schemas.
 - **AI calls recorded without their content.** `llm_calls` has a row for every attempt: task, prompt version, provider, model, status, latency, tokens and how many details were redacted. It has no column for any part of a prompt or an answer.
 - **Redaction enforced by types.** Everything a prompt is built from goes through `redact()` first. Model calls are built only from a `RedactedPrompt`, which nothing else in the code can create. [Security notes](#security-notes) lists what is removed.
@@ -120,7 +120,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
-| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs, server errors and timeouts, and p50/p95 latency. Takes model ids and `--runs N`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 7 minutes |
+| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
 
 ## Project structure
 

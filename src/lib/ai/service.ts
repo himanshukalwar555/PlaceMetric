@@ -19,6 +19,7 @@ import type { AIProviderName } from "../env-schema";
 import { callLog, withoutGoneModels } from "./calls";
 import { generate, stream } from "./chain";
 import { PROMPTS } from "./prompts";
+import { answersToReview } from "./prompts/interview-feedback";
 import type { Prompt } from "./prompts/types";
 import { providerChain, type Provider } from "./providers";
 import { redact, type RedactedPrompt } from "./redact";
@@ -104,11 +105,12 @@ export function analyzeResume(resumeText: string, candidate: Candidate) {
 
 export function skillGap(resumeText: string, targetRole: string, candidate: Candidate) {
   const baseline = skillGapHeuristically(resumeText, targetRole);
+  const role = resolveRole(targetRole);
   return structured(
     "skill_gap",
     PROMPTS.skillGap,
-    { resumeText, targetRole, role: resolveRole(targetRole), readiness: baseline.readiness },
-    skillGapSchema,
+    { resumeText, targetRole, role, readiness: baseline.readiness },
+    skillGapSchema(role.areas.map((a) => a.area)),
     candidate,
     () => baseline,
   );
@@ -153,7 +155,7 @@ export async function generateIdeas(resumeText: string, interest: string, diffic
     "ideas",
     PROMPTS.ideas,
     { resumeText, interest, difficulty },
-    ideasSchema,
+    ideasSchema(difficulty),
     candidate,
     () => ({ ideas: ideasHeuristically(resumeText, interest, difficulty) }),
   );
@@ -224,7 +226,7 @@ export function interviewFeedback(role: string, mode: InterviewMode, history: Ch
     "interview_feedback",
     PROMPTS.interviewFeedback,
     { role, mode, history },
-    interviewFeedbackSchema,
+    interviewFeedbackSchema(answersToReview(history)),
     candidate,
     () => interviewFeedbackHeuristically(history),
   );

@@ -3,10 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   analyzeResumeHeuristically, improveBullet, interviewFeedbackHeuristically, jobMatchHeuristically, measureResume,
-  mockInterviewReply, scoreAnswer, skillGapHeuristically, splitBullets,
+  mockInterviewReply, resolveRole, scoreAnswer, skillGapHeuristically, splitBullets,
 } from "@/lib/analysis/engine";
 import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "@/lib/analysis/market";
-import { careerInsightsSchema, interviewFeedbackSchema, jobMatchSchema, projectIdeaSchema, quizQuestionSchema, resumeAnalysisSchema, skillGapSchema } from "@/lib/ai/schemas";
+import { answersToReview } from "@/lib/ai/prompts/interview-feedback";
+import { careerInsightsSchema, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizQuestionSchema, resumeAnalysisSchema, skillGapSchema } from "@/lib/ai/schemas";
 
 const resume = readFileSync(path.join(import.meta.dirname, "fixtures/resume.txt"), "utf8");
 const JD = "Job Title: Backend Engineer\nCompany: Ledgerline\nWe need 2+ years with Java, Spring Boot, PostgreSQL, Kafka, Docker and REST APIs.";
@@ -44,15 +45,23 @@ describe("improveBullet", () => {
 
 describe("structured outputs match the LLM schemas (offline mode parity)", () => {
   it("resume analysis", () => expect(() => resumeAnalysisSchema.parse(analyzeResumeHeuristically(resume))).not.toThrow());
-  it("skill gap", () => expect(() => skillGapSchema.parse(skillGapHeuristically(resume, "Data Scientist"))).not.toThrow());
-  it("skill gap for an unknown role", () => expect(() => skillGapSchema.parse(skillGapHeuristically(resume, "Quantum Gardener"))).not.toThrow());
+  it.each(["Data Scientist", "Quantum Gardener"])("skill gap for a %s", (role) => {
+    expect(() => skillGapSchema(resolveRole(role).areas.map((a) => a.area)).parse(skillGapHeuristically(resume, role))).not.toThrow();
+  });
   it("job match", () => expect(() => jobMatchSchema.parse(jobMatchHeuristically(resume, JD))).not.toThrow());
   it("career insights", () => expect(() => careerInsightsSchema.parse(careerInsightsHeuristically(resume, "Backend Engineer"))).not.toThrow());
+  // Not quizSchema: two banks have 6 questions, and in most the second option is nearly always the correct one.
   it("quiz", () => quizHeuristically("SQL").forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));
-  it("ideas", () => ideasHeuristically(resume, "fintech", "advanced").forEach((i) => expect(() => projectIdeaSchema.parse(i)).not.toThrow()));
-  it("interview feedback", () => {
-    const msgs = [{ role: "assistant" as const, content: "Hi.\n\nNext question: Tell me about a project." }, { role: "user" as const, content: "I built X." }];
-    expect(() => interviewFeedbackSchema.parse(interviewFeedbackHeuristically(msgs))).not.toThrow();
+  it.each(["beginner", "intermediate", "advanced"] as const)("%s ideas", (difficulty) => {
+    for (const interest of ["", "fintech"]) expect(() => ideasSchema(difficulty).parse({ ideas: ideasHeuristically(resume, interest, difficulty) })).not.toThrow();
+  });
+  it.each([1, 12])("interview feedback on %i answers, each with a review", (answers) => {
+    const msgs = Array.from({ length: answers }, (_, i) => [
+      { role: "assistant" as const, content: `Hi.\n\nNext question: Tell me about project ${i + 1}.` },
+      { role: "user" as const, content: "I built X." },
+    ]).flat();
+    expect(answersToReview(msgs)).toEqual({ min: answers, max: answers });
+    expect(() => interviewFeedbackSchema(answersToReview(msgs)).parse(interviewFeedbackHeuristically(msgs))).not.toThrow();
   });
 });
 

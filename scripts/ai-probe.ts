@@ -2,21 +2,23 @@
  * npm run ai:probe                    compare the models in src/lib/ai/nim-candidates.ts
  * npm run ai:probe -- <model id>...   test these NVIDIA NIM models instead
  * npm run ai:probe -- groq --runs 1   test GROQ_MODEL (its free plan allows only 100 requests a day)
+ * npm run ai:probe -- --only quiz     ask only for these outputs (names separated by commas)
  *
  * Asks each model for every structured output of the app, 10 times each (--runs changes that), with invented resumes.
- * The prompts, redaction, schemas and settings are the app's own. It changes no setting: put the chosen id in
- * NIM_MODEL yourself. The rule: when a model answers, at least 95% of its outputs are valid, on every schema; then the
- * highest valid rate, then the lowest p95 latency. Server errors and timeouts are shown next to it but do not count
- * against the outputs. The outputs are saved in .data/ai-probe for reading.
+ * The prompts, redaction, schemas and settings are the app's own, and so is the one repair of an output that does not
+ * fit. It changes no setting: put the chosen id in NIM_MODEL yourself. The rule: when a model answers, at least 95% of
+ * its outputs are valid, on every schema; then the highest valid rate, then the lowest p95 latency. Server errors and
+ * timeouts are shown next to it but do not count against the outputs. The outputs are saved in .data/ai-probe for
+ * reading.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
-import { ask } from "../src/lib/ai/chain";
+import { ask, CHAIN_DEADLINE_MS, type Repair } from "../src/lib/ai/chain";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
 import { groqProvider, nimProvider, type Provider } from "../src/lib/ai/providers";
 import { formatEnvIssues, parseEnv } from "../src/lib/env-schema";
-import { PROBE_TASKS } from "./ai-probe-inputs";
+import { PROBE_TASKS, type ProbeTask } from "./ai-probe-inputs";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -25,9 +27,26 @@ const TIMEOUT_MS = 60_000;
 const PASS = 0.95;
 /** NIM's free plan allows about 40 requests a minute for the whole account. */
 const GAP_MS = 1_700;
-const WORKERS = 3;
+/** Requests at the same time, shared by the models. */
+const WORKERS = 8;
 
-type Result = { model: string; task: string; run: number; status: string; code?: string; followed?: boolean; latencyMs: number; inputTokens?: number; outputTokens?: number; output?: unknown };
+type Result = {
+  model: string;
+  task: string;
+  run: number;
+  /** Status, code and output are those of the repair, if there was one. */
+  status: string;
+  code?: string;
+  output?: unknown;
+  /** What had to be repaired. */
+  repaired?: Repair;
+  followed?: boolean;
+  /** Both requests together, and whether the app would have stopped waiting. */
+  latencyMs: number;
+  late: boolean;
+  inputTokens: number;
+  outputTokens: number;
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let nextStart = 0;
@@ -43,23 +62,38 @@ let done = 0;
 const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.max(0, Math.ceil(values.length * p) - 1)];
 const seconds = (ms: number | undefined) => (ms === undefined ? "-" : `${(ms / 1000).toFixed(1)} s`);
 const percent = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "-");
+const sum = (values: (number | undefined)[]) => values.reduce<number>((total, n) => total + (n ?? 0), 0);
 
-async function probe(provider: Provider, runs: number): Promise<Result[]> {
+function parsed(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+}
+
+async function probe(provider: Provider, tasks: ProbeTask[], runs: number, workers: number): Promise<Result[]> {
   // One run of every task before the next run, so a model that does not answer is found out early.
-  const queue = Array.from({ length: runs }, (_, run) => PROBE_TASKS.map((t) => ({ ...t, run }))).flat();
+  const queue = Array.from({ length: runs }, (_, run) => tasks.map((t) => ({ ...t, run }))).flat();
   const results: Result[] = [];
   let silent = 0;
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
-      const { prompt, followed } = job.build(job.run);
-      let answer;
-      for (let tries = 0; ; tries++) {
-        await pace();
-        answer = await ask(provider, prompt, job.schema, { timeoutMs: TIMEOUT_MS });
-        // Our own pace is not the model's fault.
-        if (answer.status !== "rate_limited" || tries === 5) break;
-        await sleep(20_000);
-      }
+      const { prompt, schema, followed } = job.build(job.run);
+      const send = async (repair?: Repair) => {
+        for (let tries = 0; ; tries++) {
+          await pace();
+          const answer = await ask(provider, prompt, schema, { timeoutMs: TIMEOUT_MS, repair });
+          // Our own pace is not the model's fault.
+          if (answer.status !== "rate_limited" || tries === 5) return answer;
+          await sleep(20_000);
+        }
+      };
+      const first = await send();
+      const repaired = first.status === "ok" ? undefined : first.repair;
+      const answer = repaired ? await send(repaired) : first;
+      const requests = repaired ? [first, answer] : [first];
+      const latencyMs = sum(requests.map((r) => r.latencyMs));
       done++;
       results.push({
         model: provider.modelId,
@@ -67,20 +101,22 @@ async function probe(provider: Provider, runs: number): Promise<Result[]> {
         run: job.run,
         status: answer.status,
         code: answer.status === "ok" ? undefined : answer.code,
-        followed: answer.status === "ok" ? followed(answer.output as never) : undefined,
-        latencyMs: answer.latencyMs,
-        inputTokens: answer.usage?.inputTokens,
-        outputTokens: answer.usage?.outputTokens,
         output: answer.status === "ok" ? answer.output : answer.repair,
+        repaired,
+        followed: answer.status === "ok" ? (followed?.(answer.output, repaired && parsed(repaired.output)) ?? true) : undefined,
+        latencyMs,
+        late: latencyMs > CHAIN_DEADLINE_MS || requests.some((r) => r.latencyMs > provider.timeoutMs),
+        inputTokens: sum(requests.map((r) => r.usage?.inputTokens)),
+        outputTokens: sum(requests.map((r) => r.usage?.outputTokens)),
       });
       silent = answer.status === "ok" || answer.status === "invalid_output" ? 0 : silent + 1;
-      if (queue.length && answer.status !== "ok" && (answer.status === "model_gone" || silent >= 2 * WORKERS)) {
+      if (queue.length && answer.status !== "ok" && (answer.status === "model_gone" || silent >= 2 * workers)) {
         console.log(`${provider.modelId}: stopped early, no answer to the last ${silent} requests (${answer.code})`);
         queue.length = 0;
       }
     }
   };
-  await Promise.all(Array.from({ length: provider.name === "groq" ? 1 : WORKERS }, worker));
+  await Promise.all(Array.from({ length: workers }, worker));
   return results;
 }
 
@@ -97,17 +133,18 @@ function share(rows: Result[], of: Result[], reasons: Result[]) {
   return `${rows.length}/${of.length} (${percent(rows.length, of.length)})${why && `: ${why}`}`;
 }
 
-function summarise(rows: Result[], timeoutMs: number) {
+function summarise(rows: Result[]) {
   const answered = answers(rows);
   const failed = rows.filter((r) => !answered.includes(r));
   const latency = answered.map((r) => r.latencyMs);
   return {
     "valid / answered": share(valid(rows), answered, answered.filter((r) => r.status !== "ok")),
+    "after a repair": `${valid(rows).filter((r) => r.repaired).length}/${valid(rows).length}`,
     "errors and timeouts / runs": share(failed, rows, failed),
     p50: seconds(percentile(latency, 0.5)),
     p95: seconds(percentile(latency, 0.95)),
-    "too late": `${latency.filter((ms) => ms > timeoutMs).length}/${answered.length}`,
-    "instructions followed": `${valid(rows).filter((r) => r.followed).length}/${valid(rows).length}`,
+    "too late": `${answered.filter((r) => r.late).length}/${answered.length}`,
+    "instructions followed": `${valid(rows).filter((r) => r.followed).length}/${answered.length}`,
   };
 }
 
@@ -124,10 +161,16 @@ async function main() {
   const env = parsed.env;
 
   const args = process.argv.slice(2);
-  const flag = args.indexOf("--runs");
-  const runs = flag === -1 ? 10 : Number(args[flag + 1]);
+  const option = (name: string) => {
+    const at = args.indexOf(name);
+    return at === -1 ? undefined : (args.splice(at, 2)[1] ?? "");
+  };
+  const runs = Number(option("--runs") ?? 10);
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs needs a whole number, such as --runs 3");
-  if (flag !== -1) args.splice(flag, 2);
+  const names = PROBE_TASKS.map((t) => t.task);
+  const only = option("--only")?.split(",") ?? names;
+  if (!only.every((name) => names.includes(name))) throw new Error(`--only takes ${names.join(", ")}`);
+  const tasks = PROBE_TASKS.filter((t) => only.includes(t.task));
   const models = args.length ? args : [...NIM_CANDIDATES];
 
   const providers = models.map((model) => {
@@ -140,18 +183,18 @@ async function main() {
   });
 
   const started = new Date();
-  console.log(`${runs} runs of ${PROBE_TASKS.length} schemas on ${models.join(", ")}\n`);
-  const progress = setInterval(() => console.log(`${done} of ${models.length * runs * PROBE_TASKS.length} requests done`), 60_000);
-  const all = await Promise.all(providers.map((p) => probe(p, runs)));
+  console.log(`${runs} runs of ${only.join(", ")} on ${models.join(", ")}\n`);
+  const progress = setInterval(() => console.log(`${done} of ${models.length * runs * tasks.length} runs done`), 60_000);
+  const all = await Promise.all(providers.map((p) => probe(p, tasks, runs, p.name === "groq" ? 1 : Math.ceil(WORKERS / providers.length))));
   clearInterval(progress);
 
   const overview = all.map((results, i) => {
     const provider = providers[i]!;
-    const perSchema = PROBE_TASKS.map(({ task }) => ({ task, rows: results.filter((r) => r.task === task) }));
-    const total = summarise(results, provider.timeoutMs);
+    const perSchema = tasks.map(({ task }) => ({ task, rows: results.filter((r) => r.task === task) }));
+    const total = summarise(results);
     console.log(`\n${provider.modelId}`);
-    table([...perSchema.map(({ task, rows }) => ({ schema: task, ...summarise(rows, provider.timeoutMs) })), { schema: "all", ...total }]);
-    console.log(`A timeout here is no answer in ${TIMEOUT_MS / 1000} s. Too late: answered, but after the ${provider.timeoutMs / 1000} s that the app waits before it moves on.`);
+    table([...perSchema.map(({ task, rows }) => ({ schema: task, ...summarise(rows) })), { schema: "all", ...total }]);
+    console.log(`A timeout here is no answer in ${TIMEOUT_MS / 1000} s. Too late: answered, but the app waits only ${provider.timeoutMs / 1000} s for one request and ${CHAIN_DEADLINE_MS / 1000} s for all of them.`);
     return { model: provider.modelId, "95% valid on every schema": perSchema.every(({ rows }) => passes(rows)) ? "yes" : "no", ...total };
   });
   console.log("\nAll models");
@@ -159,7 +202,7 @@ async function main() {
 
   const folder = path.join(process.cwd(), ".data", "ai-probe");
   mkdirSync(folder, { recursive: true });
-  const file = path.join(folder, `${started.toISOString().slice(0, 19).replace(/[:T]/g, "-")}.json`);
+  const file = path.join(folder, `${started.toISOString().slice(0, 23).replace(/[:T.]/g, "-")}.json`);
   writeFileSync(file, JSON.stringify(all.flat(), null, 1));
   console.log(`\nTook ${Math.round((Date.now() - started.getTime()) / 1000)} s. Outputs: ${file}`);
 }

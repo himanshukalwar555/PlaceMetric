@@ -43,7 +43,7 @@ const STALL_MS = 10_000;
 /** In whole milliseconds, because AbortSignal.timeout() throws on a fraction. */
 const timeLeft = (deadline: number) => Math.floor(deadline - performance.now());
 
-type Repair = { output: string; problems: string };
+export type Repair = { output: string; problems: string };
 type Usage = { inputTokens?: number; outputTokens?: number };
 type Answer<T> = { latencyMs: number; usage?: Usage } & (
   | { status: "ok"; output: T }

@@ -120,6 +120,14 @@ const RECORDED: Record<string, string> = {
   "ideas@2": "c59b9f10ff570012",
   "interview-turn@2": "e261236f6b4d950c",
   "interview-feedback@2": "52a2cc43c6d0e8ca",
+  // Version 3: the schema of the output has more rules, and NIM is shown the schema. The text is that of version 2.
+  "resume-analysis@3": "f7c395c681a1edc2",
+  "skill-gap@3": "8e1c32a8b0905db6",
+  "job-match@3": "63a8c0c9ff092454",
+  "career-insights@3": "845ed2d85fc15dce",
+  "quiz@3": "84542382bbce614c",
+  "ideas@3": "c59b9f10ff570012",
+  "interview-feedback@3": "52a2cc43c6d0e8ca",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
