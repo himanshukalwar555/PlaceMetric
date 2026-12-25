@@ -100,6 +100,8 @@ export const interviewReplyRequest = z.object({
 });
 
 // ── Career Intelligence ─────────────────────────────────
+/** The pages an action may link to. The career page links to whatever the model wrote, so nothing else is valid. */
+export const actionPages = ["/resume", "/skills", "/learning", "/interview", "/jobs", "/assessments", "/ideas"] as const;
 export const careerInsightsSchema = z.object({
   summary: z.string().describe("2-3 sentences on where this person stands in the market"),
   marketPosition: score.describe("How competitive the profile is for its best-fit paths"),
@@ -118,7 +120,7 @@ export const careerInsightsSchema = z.object({
     .min(2)
     .max(4),
   trendingSkills: z.array(z.object({ name: z.string(), momentum: z.enum(["rising", "steady", "cooling"]), haveIt: z.boolean() })).max(8),
-  actions: z.array(z.object({ title: z.string(), detail: z.string(), href: z.string().describe("One of /resume /skills /learning /interview /jobs /assessments /ideas") })).max(4),
+  actions: z.array(z.object({ title: z.string(), detail: z.string(), href: z.enum(actionPages) })).max(4),
 });
 export type CareerInsights = z.infer<typeof careerInsightsSchema>;
 

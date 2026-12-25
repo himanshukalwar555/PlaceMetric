@@ -1,7 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import { env } from "../env";
-import { logger } from "../logger";
+import { errorForLog, logger } from "../logger";
 import {
   analyzeResumeHeuristically,
   interviewFeedbackHeuristically,
@@ -203,7 +203,13 @@ export function interviewTurn(
           await new Promise((r) => setTimeout(r, 18));
         }
       }
-      await Promise.all([onDone(full), log.saved()]);
+      const [saved] = await Promise.allSettled([onDone(full), log.saved()]);
+      if (saved.status === "rejected") {
+        // Next.js prints whatever error ends the stream, and a failed query's message quotes the whole interview.
+        logger.error("interview_reply_not_saved", errorForLog(saved.reason));
+        controller.error(new Error("The interview reply could not be saved"));
+        return;
+      }
       try {
         controller.close();
       } catch {

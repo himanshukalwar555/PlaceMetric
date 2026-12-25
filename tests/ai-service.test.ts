@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import { asSchema } from "ai";
 import { eq, getTableColumns } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as outputs from "@/lib/ai/schemas";
 import { analyzeResumeHeuristically, interviewFeedbackHeuristically } from "@/lib/analysis/engine";
+import { careerInsightsHeuristically } from "@/lib/analysis/market";
 import { getDb, schema, type Database } from "@/lib/db";
 
 // Runs the app's real service with fake keys: redaction, prompts, chain, the Groq and NIM packages, the offline engine
@@ -267,6 +269,14 @@ describe("AI service", { timeout: 30_000 }, () => {
       expect(await summary()).toEqual(["groq 1 error http_500", "nim 1 error http_500", "offline 1 ok"]);
     });
 
+    it("ends with an error when the reply cannot be saved, without quoting the interview", async () => {
+      const service = await load({ AI_PROVIDER: "offline" });
+      const failing = async (text: string) => void (await db.insert(schema.resumes).values({ userId: NOBODY, content: `Ledgerbird ${text}` }));
+      await expect(readAll(service.interviewTurn("Backend Engineer", "technical", history, me(), failing))).rejects.toThrow("The interview reply could not be saved");
+      expect(printed.filter((l) => l.includes("interview_reply_not_saved"))).toEqual([expect.stringContaining('"code":"23503"')]);
+      expect(printed.join()).not.toContain("Ledgerbird");
+    });
+
     it("is finished and saved when the reader leaves", async () => {
       const service = await load();
       answer({ groq: chunks("One ", "two ", "three") });
@@ -309,5 +319,13 @@ describe("output schemas", () => {
     expect(root.type).toBe("object");
     walk(root, name);
     expect(problems).toEqual([]);
+  });
+
+  it("let career insights link only to pages the app has", () => {
+    for (const page of outputs.actionPages) expect(existsSync(`src/app/(app)${page}/page.tsx`), page).toBe(true);
+    const insights = careerInsightsHeuristically(RESUME, "Backend Engineer");
+    const linkingTo = (href: string) => outputs.careerInsightsSchema.safeParse({ ...insights, actions: [{ title: "Next", detail: "Step", href }] }).success;
+    expect(linkingTo("/jobs")).toBe(true);
+    for (const href of ["/projects", "https://example.com", "javascript:alert(1)"]) expect(linkingTo(href)).toBe(false);
   });
 });
