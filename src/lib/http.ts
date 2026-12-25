@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
-import { logger } from "./logger";
+import { errorForLog, logger } from "./logger";
 
 export class ApiError extends Error {
   constructor(
@@ -43,7 +43,7 @@ export function route<C = unknown>(handler: Handler<C>): Handler<C> {
         };
       }
       const log = status >= 500 ? logger.error : logger.warn;
-      log("request_failed", { requestId, path: new URL(req.url).pathname, status, error: err instanceof Error ? err.message : String(err) });
+      log("request_failed", { requestId, path: new URL(req.url).pathname, status, ...errorForLog(err) });
       return NextResponse.json({ error: body } satisfies ApiErrorBody, { status, headers: { "x-request-id": requestId } });
     }
   };

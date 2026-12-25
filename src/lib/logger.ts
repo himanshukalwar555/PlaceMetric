@@ -1,3 +1,5 @@
+import { DrizzleQueryError } from "drizzle-orm/errors";
+
 type Level = "debug" | "info" | "warn" | "error";
 
 function write(level: Level, msg: string, meta?: Record<string, unknown>) {
@@ -13,3 +15,14 @@ export const logger = {
   warn: (msg: string, meta?: Record<string, unknown>) => write("warn", msg, meta),
   error: (msg: string, meta?: Record<string, unknown>) => write("error", msg, meta),
 };
+
+/**
+ * An error as it may appear in a log. The message of a failed query quotes its parameters, which can be a whole
+ * resume or an email address, so only the statement and the database's error code are kept.
+ */
+export function errorForLog(err: unknown): { error: string; code?: string } {
+  if (err instanceof DrizzleQueryError) {
+    return { error: `Failed query: ${err.query.slice(0, 200)}`, code: (err.cause as { code?: string } | undefined)?.code };
+  }
+  return { error: err instanceof Error ? err.message : String(err) };
+}
