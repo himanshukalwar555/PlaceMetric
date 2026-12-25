@@ -17,7 +17,7 @@ export const POST = route(async (req) => {
   const db = await getDb();
   const [report] = await db
     .insert(schema.skillGapReports)
-    .values({ userId: user.id, targetRole: result.targetRole, readiness: result.readiness, result, provider })
+    .values({ userId: user.id, targetRole: result.targetRole.slice(0, 120), readiness: result.readiness, result, provider })
     .returning();
   return NextResponse.json({ report }, { status: 201 });
 });

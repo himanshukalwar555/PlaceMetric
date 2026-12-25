@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
 
 const timestamps = {
@@ -298,6 +299,45 @@ export const supportTickets = pgTable("support_tickets", {
   status: ticketStatus("status").default("open").notNull(),
   ...timestamps,
 });
+
+/** How an attempt ended. `invalid_output` did not fit the schema; `model_gone` means the provider no longer serves the model. */
+export const llmCallStatus = pgEnum("llm_call_status", ["ok", "invalid_output", "rate_limited", "timeout", "model_gone", "error"]);
+
+/**
+ * One row per attempt at an AI request, the offline engine included. Metadata only: never add
+ * a column that holds any part of a prompt or a response. Rows are kept for 90 days.
+ */
+export const llmCalls = pgTable(
+  "llm_calls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** The same for every attempt at one request. */
+    requestId: uuid("request_id").notNull(),
+    task: varchar("task", { length: 40 }).notNull(),
+    promptId: varchar("prompt_id", { length: 40 }).notNull(),
+    promptVersion: integer("prompt_version").notNull(),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    /** Null for the offline engine. */
+    model: varchar("model", { length: 120 }),
+    /** 2 is the repair of an output that did not fit the schema. */
+    attempt: integer("attempt").notNull(),
+    status: llmCallStatus("status").notNull(),
+    /** A short code such as `http_503` or `schema_mismatch`, never an error message: those can quote the output. */
+    errorCode: varchar("error_code", { length: 60 }),
+    latencyMs: integer("latency_ms").notNull(),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    /** How many personal details were removed, by kind. Null for the offline engine: nothing was sent. */
+    redactions: jsonb("redactions").$type<RedactionCounts>(),
+    ...timestamps,
+  },
+  (t) => [
+    index("llm_calls_user_idx").on(t.userId, t.createdAt),
+    index("llm_calls_created_idx").on(t.createdAt),
+    index("llm_calls_model_idx").on(t.model, t.createdAt),
+  ],
+);
 
 export type User = typeof user.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;

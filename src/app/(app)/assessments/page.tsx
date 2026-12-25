@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth/session";
 import { assessmentHistory } from "@/lib/data";
 import { ASSESSMENT_SKILLS } from "@/lib/analysis/market";
 import { formatDate } from "@/lib/utils";
-import { activeProvider } from "@/lib/ai/service";
+import { configuredChain } from "@/lib/ai/service";
 import { SKILLS } from "@/lib/analysis/taxonomy";
 
 export const metadata = { title: "Assessments" };
@@ -12,7 +12,7 @@ export const metadata = { title: "Assessments" };
 export default async function AssessmentsPage() {
   const user = await requireUser();
   const history = await assessmentHistory(user.id);
-  const skills = activeProvider === "offline" ? ASSESSMENT_SKILLS : SKILLS.map((s) => s.name);
+  const skills = configuredChain === "offline" ? ASSESSMENT_SKILLS : SKILLS.map((s) => s.name);
   return (
     <>
       <PageHeader title="Assessments" description="Test yourself on the skills recruiters screen for. Passing scores earn a certificate." />

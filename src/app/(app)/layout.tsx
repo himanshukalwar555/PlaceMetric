@@ -3,7 +3,7 @@ import { Topbar } from "@/components/app/topbar";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getProfile, onboardingRedirect } from "@/lib/profile";
-import { activeProvider } from "@/lib/ai/service";
+import { configuredChain } from "@/lib/ai/service";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <SidebarContent />
       </aside>
       <div className="min-w-0">
-        <Topbar name={user.name} email={user.email} aiMode={activeProvider} />
+        <Topbar name={user.name} email={user.email} aiMode={configuredChain} />
         <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
           {children}
         </main>

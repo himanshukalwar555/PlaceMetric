@@ -1,6 +1,6 @@
 import "server-only";
-import { generateText, Output, streamText, type LanguageModel } from "ai";
 import type { z } from "zod";
+import { env } from "../env";
 import { logger } from "../logger";
 import {
   analyzeResumeHeuristically,
@@ -15,7 +15,12 @@ import {
 } from "../analysis/engine";
 import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } from "../analysis/market";
 import type { ChatMessage, Profile } from "../db/schema";
+import type { AIProviderName } from "../env-schema";
+import { callLog, withoutGoneModels } from "./calls";
+import { generate, stream } from "./chain";
 import { PROMPTS } from "./prompts";
+import type { Prompt } from "./prompts/types";
+import { providerChain, type Provider } from "./providers";
 import { redact, type RedactedPrompt } from "./redact";
 import {
   careerInsightsSchema,
@@ -29,56 +34,70 @@ import {
   type ProjectIdea,
 } from "./schemas";
 
-export type ProviderName = "groq" | "nim" | "offline";
+const providers = providerChain(env);
+const chainName = (chain: readonly Provider[]) => chain.map((p) => p.name).join(",") || "offline";
 
-/**
- * Until the provider chain lands, every task runs on the offline engine: no user data
- * leaves the server. The model-backed paths below stay unused.
- */
-function resolveProvider(): { name: ProviderName; model?: LanguageModel } {
-  return { name: "offline" };
+/** The providers this server is set up to try, such as "groq,nim", or "offline" when there are none. */
+export const configuredChain = chainName(providers);
+
+/** The same without a provider whose model is gone, for the health check. */
+export const activeChain = async () => chainName(await withoutGoneModels(providers));
+
+export type AIResult<T> = { result: T; provider: AIProviderName | "offline" };
+
+/** The signed-in user. The name is taken out of the prompt and put back in the result; the id is only for our own records. */
+type Candidate = { id: string; name: string };
+
+/** Redacts the input and builds the prompt. If that fails, nothing may be sent, so there is no prompt. */
+function prepare<I extends object>(task: string, prompt: Prompt<I>, input: I, candidate: Candidate): RedactedPrompt | null {
+  if (!providers.length) return null;
+  try {
+    return redact(prompt, input, candidate);
+  } catch (err) {
+    logger.error("ai_redaction_failed", { task, error: err instanceof Error ? err.name : "unknown" });
+    return null;
+  }
 }
 
-const provider = resolveProvider();
-export const activeProvider: ProviderName = provider.name;
-
-export type AIResult<T> = { result: T; provider: ProviderName };
-
-/** The signed-in user. Only the name is used, to take it out of the prompt and put it back in the result. */
-type Candidate = { name: string };
+const offlineRow = (started: number) => ({ provider: "offline", model: null, attempt: 1, status: "ok", errorCode: null, latencyMs: Math.round(performance.now() - started), inputTokens: null, outputTokens: null }) as const;
 
 /**
- * Runs a structured LLM call, falling back to the deterministic engine on any failure,
- * so a provider outage degrades quality instead of breaking the product. The prompt is
- * built inside the try: if redaction itself fails, nothing is sent.
+ * Runs a task on the provider chain, or on the deterministic engine when no provider gives a usable answer,
+ * so an outage degrades quality instead of breaking the product.
  */
-async function structured<S extends z.ZodType>(task: string, schema: S, prompt: () => RedactedPrompt, fallback: () => z.infer<S>): Promise<AIResult<z.infer<S>>> {
-  if (!provider.model) return { result: fallback(), provider: "offline" };
-  const started = Date.now();
-  try {
-    const { id, version, system, messages, redactions, restore } = prompt();
-    const { output } = await generateText({
-      model: provider.model,
-      system,
-      messages: [...messages],
-      output: Output.object({ schema }),
-      maxRetries: 2,
-      abortSignal: AbortSignal.timeout(60_000),
-    });
-    logger.info("ai_call", { task, prompt: `${id}@${version}`, provider: provider.name, ms: Date.now() - started, redactions });
-    return { result: restore(schema.parse(output)), provider: provider.name };
-  } catch (err) {
-    logger.error("ai_call_failed_using_fallback", { task, provider: provider.name, error: err instanceof Error ? err.message : String(err) });
-    return { result: fallback(), provider: "offline" };
+async function structured<I extends object, T>(
+  task: string,
+  prompt: Prompt<I>,
+  input: I,
+  schema: z.ZodType<T>,
+  candidate: Candidate,
+  fallback: () => T,
+): Promise<AIResult<T>> {
+  const log = callLog(task, prompt, candidate.id);
+  const ready = prepare(task, prompt, input, candidate);
+  if (ready) {
+    const answer = await generate({ providers, prompt: ready, schema, onAttempt: (a) => log.add(a, ready.redactions) });
+    if (answer) {
+      await log.saved();
+      return { result: ready.restore(answer.output), provider: answer.provider };
+    }
+    logger.error("ai_call_failed_using_fallback", { task });
   }
+  const started = performance.now();
+  const result = fallback();
+  log.add(offlineRow(started));
+  await log.saved();
+  return { result, provider: "offline" };
 }
 
 export function analyzeResume(resumeText: string, candidate: Candidate) {
   const signals = measureResume(resumeText);
   return structured(
     "resume_analysis",
+    PROMPTS.resumeAnalysis,
+    { resumeText, signals, scores: scoreSignals(signals) },
     resumeAnalysisSchema,
-    () => redact(PROMPTS.resumeAnalysis, { resumeText, signals, scores: scoreSignals(signals) }, candidate),
+    candidate,
     () => analyzeResumeHeuristically(resumeText),
   );
 }
@@ -87,8 +106,10 @@ export function skillGap(resumeText: string, targetRole: string, candidate: Cand
   const baseline = skillGapHeuristically(resumeText, targetRole);
   return structured(
     "skill_gap",
+    PROMPTS.skillGap,
+    { resumeText, targetRole, role: resolveRole(targetRole), readiness: baseline.readiness },
     skillGapSchema,
-    () => redact(PROMPTS.skillGap, { resumeText, targetRole, role: resolveRole(targetRole), readiness: baseline.readiness }, candidate),
+    candidate,
     () => baseline,
   );
 }
@@ -96,8 +117,10 @@ export function skillGap(resumeText: string, targetRole: string, candidate: Cand
 export function jobMatch(resumeText: string, jobDescription: string, candidate: Candidate) {
   return structured(
     "job_match",
+    PROMPTS.jobMatch,
+    { resumeText, jobDescription },
     jobMatchSchema,
-    () => redact(PROMPTS.jobMatch, { resumeText, jobDescription }, candidate),
+    candidate,
     () => jobMatchHeuristically(resumeText, jobDescription),
   );
 }
@@ -105,8 +128,10 @@ export function jobMatch(resumeText: string, jobDescription: string, candidate: 
 export function careerInsights(resumeText: string, profile: Profile | null, candidate: Candidate) {
   return structured(
     "career_insights",
+    PROMPTS.careerInsights,
+    { resumeText, profile },
     careerInsightsSchema,
-    () => redact(PROMPTS.careerInsights, { resumeText, profile }, candidate),
+    candidate,
     () => careerInsightsHeuristically(resumeText, profile?.targetRoles[0] ?? null),
   );
 }
@@ -114,8 +139,10 @@ export function careerInsights(resumeText: string, profile: Profile | null, cand
 export async function generateQuiz(skill: string, level: string, candidate: Candidate) {
   const r = await structured(
     "quiz",
+    PROMPTS.quiz,
+    { skill, level },
     quizSchema,
-    () => redact(PROMPTS.quiz, { skill, level }, candidate),
+    candidate,
     () => ({ questions: quizHeuristically(skill) }),
   );
   return { questions: r.result.questions, provider: r.provider };
@@ -124,8 +151,10 @@ export async function generateQuiz(skill: string, level: string, candidate: Cand
 export async function generateIdeas(resumeText: string, interest: string, difficulty: ProjectIdea["difficulty"], candidate: Candidate) {
   const r = await structured(
     "ideas",
+    PROMPTS.ideas,
+    { resumeText, interest, difficulty },
     ideasSchema,
-    () => redact(PROMPTS.ideas, { resumeText, interest, difficulty }, candidate),
+    candidate,
     () => ({ ideas: ideasHeuristically(resumeText, interest, difficulty) }),
   );
   return { ideas: r.result.ideas, provider: r.provider };
@@ -145,45 +174,41 @@ export function interviewTurn(
   candidate: Candidate,
   onDone: (text: string) => Promise<void>,
 ): ReadableStream<Uint8Array> {
+  const task = "interview_turn";
   const encoder = new TextEncoder();
-  const asked = history.filter((m) => m.role === "assistant").length;
-  const offlineReply = () => mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
-  const model = provider.model;
-
-  if (!model) {
-    const reply = offlineReply();
-    return new ReadableStream({
-      async start(controller) {
-        for (const chunk of reply.match(/\S+\s*/g) ?? []) {
-          controller.enqueue(encoder.encode(chunk));
-          await new Promise((r) => setTimeout(r, 18));
-        }
-        await onDone(reply);
-        controller.close();
-      },
-    });
-  }
 
   return new ReadableStream({
     async start(controller) {
+      const log = callLog(task, PROMPTS.interviewTurn, candidate.id);
       let full = "";
       const send = (text: string) => {
-        if (!text) return;
         full += text;
-        controller.enqueue(encoder.encode(text));
+        try {
+          controller.enqueue(encoder.encode(text));
+        } catch {
+          // The reader has left. The reply is still finished and saved, for when they come back.
+        }
       };
-      try {
-        const { system, messages, restoreStream } = redact(PROMPTS.interviewTurn, { role, mode, history }, candidate);
-        const result = streamText({ model, system, messages: [...messages], maxRetries: 1, abortSignal: AbortSignal.timeout(60_000) });
-        const restored = restoreStream();
-        for await (const delta of result.textStream) send(restored.push(delta));
-        send(restored.flush());
-      } catch (err) {
-        logger.error("interview_stream_failed", { error: err instanceof Error ? err.message : String(err) });
-        if (!full) send(offlineReply());
+
+      const ready = prepare(task, PROMPTS.interviewTurn, { role, mode, history }, candidate);
+      const answered = ready && (await stream({ providers, prompt: ready, send, onAttempt: (a) => log.add(a, ready.redactions) }));
+      if (!answered) {
+        if (ready) logger.error("ai_call_failed_using_fallback", { task });
+        const started = performance.now();
+        const asked = history.filter((m) => m.role === "assistant").length;
+        const reply = mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
+        log.add(offlineRow(started));
+        for (const chunk of reply.match(/\S+\s*/g) ?? []) {
+          send(chunk);
+          await new Promise((r) => setTimeout(r, 18));
+        }
       }
-      await onDone(full);
-      controller.close();
+      await Promise.all([onDone(full), log.saved()]);
+      try {
+        controller.close();
+      } catch {
+        // Already closed by the reader.
+      }
     },
   });
 }
@@ -191,8 +216,10 @@ export function interviewTurn(
 export function interviewFeedback(role: string, mode: InterviewMode, history: ChatMessage[], candidate: Candidate) {
   return structured(
     "interview_feedback",
+    PROMPTS.interviewFeedback,
+    { role, mode, history },
     interviewFeedbackSchema,
-    () => redact(PROMPTS.interviewFeedback, { role, mode, history }, candidate),
+    candidate,
     () => interviewFeedbackHeuristically(history),
   );
 }
