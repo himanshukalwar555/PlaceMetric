@@ -10,7 +10,7 @@ const MODE_BRIEF: Record<InterviewMode, string> = {
 
 export const interviewTurnPrompt: Prompt<{ role: string; mode: InterviewMode; history: ChatMessage[] }> = {
   id: "interview-turn",
-  version: 1,
+  version: 2,
   build: ({ role, mode, history }) => ({
     system: `${SYSTEM}
 You are conducting ${MODE_BRIEF[mode]} for a ${role} candidate.

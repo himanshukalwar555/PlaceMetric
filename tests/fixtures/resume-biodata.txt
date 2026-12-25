@@ -1,0 +1,41 @@
+BIO-DATA
+Personal Profile:
+Name
+Father's Name
+Mother's Name
+Date of Birth
+Sex
+Religion
+Category
+Nationality
+Marital Status
+Blood Group
+Mobile No.
+E-mail ID
+: IMRAN AHMED SHAIKH
+: Late Salim Shaikh
+: Shabana Shaikh
+: 07-11-2002
+: Male
+: Islam
+: OBC
+: Indian
+: Single
+: B +ve
+: 9123456780
+: imran.shaikh@example.co.in
+Educational Qualification:
+B.Sc. (IT), Deccan Valley College, Pune, 2024, 72%
+H.S.C., Pune Board, 2021, 68%
+Computer Knowledge:
+MS Office, Tally ERP 9, Advanced Excel
+Work Experience:
+Data Entry Operator at Sunrise Traders from 01-06-2024 to 31-05-2026. Entered 300 invoices a day.
+Hobbies:
+Reading, Cricket
+Declaration:
+I do hereby solemnly declare that the above statements are true and correct.
+Date:
+Place: Pune
+Signature
+IMRAN AHMED SHAIKH

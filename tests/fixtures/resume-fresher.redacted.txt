@@ -1,0 +1,21 @@
+RESUME
+[CANDIDATE]
+Email: [EMAIL]
+Mobile: [PHONE]
+LeetCode: [LINK] | Kaggle: [LINK]
+Portfolio: [LINK]
+CAREER OBJECTIVE
+To work in a challenging environment where I can apply my Java and SQL skills and grow with the organisation.
+EDUCATIONAL QUALIFICATION
+Course Institute Year Marks
+B.Tech (CSE) Orange City Institute of Technology, Nagpur 2026 8.1 CGPA
+HSC Maharashtra State Board 2022 84%
+SSC Maharashtra State Board 2020 91%
+TECHNICAL SKILLS
+Languages: Java, Python, C++
+Database: MySQL, MongoDB
+PROJECTS
+Online Exam Portal: built with Spring Boot and MySQL, used by 400 students
+Crop Price Prediction: trained on 120000 rows with 92% accuracy
+STRENGTHS
+Quick learner, team player

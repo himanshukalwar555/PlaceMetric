@@ -4,7 +4,7 @@ import { ask, type Prompt } from "./types";
 
 export const resumeAnalysisPrompt: Prompt<{ resumeText: string; signals: ResumeSignals; scores: ReturnType<typeof scoreSignals> }> = {
   id: "resume-analysis",
-  version: 1,
+  version: 2,
   build: ({ resumeText, signals, scores }) =>
     ask(`Analyse this resume.
 

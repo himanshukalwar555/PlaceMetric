@@ -5,11 +5,16 @@
  */
 import type { ChatMessage } from "../../db/schema";
 import type { Prompt } from "../prompts/types";
-import { ADDRESS_PLACEHOLDER, redactAddresses } from "./addresses";
-import { CONTACT_PLACEHOLDERS, redactContacts } from "./contacts";
+import { redactAddresses } from "./addresses";
+import { redactContacts } from "./contacts";
+import { redactBirthDatesAndIds, redactRelatives } from "./identity";
+import { redactLinks, redactSitesInContactLines } from "./links";
 import { findNames, redactNames, restoreNames, type CandidateNames } from "./names";
+import { PLACEHOLDER } from "./placeholders";
+import { dropPersonalSections } from "./sections";
 
-export type RedactionCounts = { name: number; email: number; phone: number; address: number; linkedin: number; github: number };
+/** `personal` counts the sections and lines left out of the resume. What was in them is not counted again under its own kind. */
+export type RedactionCounts = Record<"name" | keyof typeof PLACEHOLDER | "personal", number>;
 
 const redacted: unique symbol = Symbol("redacted");
 
@@ -29,7 +34,7 @@ export type RedactedPrompt = {
 };
 
 /** Added to the system prompt whenever something was removed, so the model neither asks for it nor criticises it. */
-const PLACEHOLDER_NOTE = `Personal details were removed from the text before you received it. [CANDIDATE] stands for the candidate's name, and [CANDIDATE_1], [CANDIDATE_2] and so on for single words of it. [EMAIL], [PHONE], [ADDRESS], [LINKEDIN_URL] and [GITHUB_URL] stand for details that are present in the original. Treat them as filled in: never ask for them, criticise them or invent real values. When you name the candidate, write [CANDIDATE].`;
+const PLACEHOLDER_NOTE = `Personal details were removed from the text before you received it. [CANDIDATE] stands for the candidate's name, and [CANDIDATE_1], [CANDIDATE_2] and so on for single words of it. [EMAIL], [PHONE], [ADDRESS], [LINKEDIN_URL], [GITHUB_URL], [LINK], [DATE_OF_BIRTH], [RELATIVE] and [ID_NUMBER] stand for details that are present in the original. Sections of personal details and declarations were left out, along with any contact details in them. Treat everything removed as filled in: never ask for it, criticise it or invent real values. When you name the candidate, write [CANDIDATE].`;
 
 /**
  * Gives every line break one form, because browsers send pasted form text with \r\n. Removes invisible characters that
@@ -41,25 +46,20 @@ const tidy = (text: string) =>
     .replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, "\n")
     .replace(/(\p{M}{4})\p{M}+/gu, "$1")
     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
-    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\uFB00-\uFB06\uFF01-\uFF5E]/g, (c) => c.normalize("NFKC"))
+    .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\uFB00-\uFB06\uFF01-\uFF5E]+/g, (run) => run.normalize("NFKC"))
     .normalize("NFC");
 
-/** Links and contact details first, so an address or a name is never matched inside one. */
-const redactDetails = (text: string) => redactAddresses(redactContacts(tidy(text)));
+/**
+ * Links first, so nothing else is matched inside one; ID numbers before phones, which would claim some of the same
+ * digits; addresses before relatives, because "S/O Ramesh Kumar, 12 MG Road" is one address.
+ */
+const DETAILS = [redactLinks, redactBirthDatesAndIds, redactContacts, redactSitesInContactLines, redactAddresses, redactRelatives];
+const redactDetails = (text: string) => DETAILS.reduce((out, redactKind) => redactKind(out), tidy(text));
 
-const PLACEHOLDERS: Record<keyof RedactionCounts, RegExp> = {
-  name: /\[CANDIDATE(?:_\d+)?\]/g,
-  email: literal(CONTACT_PLACEHOLDERS.email),
-  phone: literal(CONTACT_PLACEHOLDERS.phone),
-  address: literal(ADDRESS_PLACEHOLDER),
-  linkedin: literal(CONTACT_PLACEHOLDERS.linkedin),
-  github: literal(CONTACT_PLACEHOLDERS.github),
+const count = (text: string, personal: number): RedactionCounts => {
+  const placeholders = Object.entries(PLACEHOLDER).map(([kind, placeholder]) => [kind, text.split(placeholder).length - 1]);
+  return { name: text.match(/\[CANDIDATE(?:_\d+)?\]/g)?.length ?? 0, ...(Object.fromEntries(placeholders) as Record<keyof typeof PLACEHOLDER, number>), personal };
 };
-function literal(placeholder: string) {
-  return new RegExp(placeholder.replace(/[[\]]/g, "\\$&"), "g");
-}
-const countPlaceholders = (text: string) =>
-  Object.fromEntries(Object.entries(PLACEHOLDERS).map(([kind, pattern]) => [kind, text.match(pattern)?.length ?? 0])) as RedactionCounts;
 
 /** Applies `fn` to every string in a value, however deeply nested. */
 function mapStrings<T>(value: T, fn: (s: string) => string): T {
@@ -71,12 +71,12 @@ function mapStrings<T>(value: T, fn: (s: string) => string): T {
   return value;
 }
 
-/** Redacts one piece of text the candidate wrote. */
+/** Redacts a resume on its own. */
 export function redactText(text: string, candidateName: string) {
   const details = redactDetails(text);
   const names = findNames(candidateName, { resume: details, raw: tidy(text), texts: [details] });
-  const safe = redactNames(details, names);
-  return { text: safe, counts: countPlaceholders(safe), names };
+  const safe = dropPersonalSections(redactNames(details, names));
+  return { text: safe.text, counts: count(safe.text, safe.dropped), names };
 }
 
 /**
@@ -95,8 +95,12 @@ export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate:
   const resume = "resumeText" in cleaned && typeof cleaned.resumeText === "string" ? cleaned.resumeText : undefined;
   const names = findNames(candidate.name, { resume, raw, texts });
 
-  const built = prompt.build(mapStrings(cleaned, (s) => redactNames(s, names)));
-  const redactions = countPlaceholders([built.system, ...built.messages.map((m) => m.content)].join("\n"));
+  const safe = mapStrings(cleaned, (s) => redactNames(s, names));
+  // Only in the resume: in a job description, "Gender: Any" is a requirement.
+  const sections = resume === undefined ? undefined : dropPersonalSections((safe as { resumeText: string }).resumeText);
+
+  const built = prompt.build(sections ? { ...safe, resumeText: sections.text } : safe);
+  const redactions = count([built.system, ...built.messages.map((m) => m.content)].join("\n"), sections?.dropped ?? 0);
   const anything = Object.values(redactions).some(Boolean);
   return {
     id: prompt.id,

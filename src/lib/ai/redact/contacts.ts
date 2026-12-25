@@ -1,77 +1,26 @@
 /**
- * Contact details in free text: LinkedIn and GitHub links, emails and phone numbers.
- * Every quantifier is bounded and every pattern is anchored to the start of a token,
- * so a hostile 40,000-character resume cannot make one backtrack for seconds.
+ * Email addresses and phone numbers in free text. Every quantifier is bounded and every pattern is anchored to the
+ * start of a token, so a hostile 40,000-character resume cannot make one backtrack for seconds.
  */
-import { SKILLS } from "../../analysis/taxonomy";
-
-export const CONTACT_PLACEHOLDERS = { linkedin: "[LINKEDIN_URL]", github: "[GITHUB_URL]", email: "[EMAIL]", phone: "[PHONE]" } as const;
-
-// ── LinkedIn and GitHub ─────────────────────────────────
-const PATH = String.raw`[^\s|,;<>()\[\]{}"'•·]{0,200}`;
-const LINKEDIN = new RegExp(String.raw`(?<![\w.@-])(?:https?:\/\/)?(?:[\w-]{1,20}\.){0,2}(?:linkedin\.com|lnkd\.in)\/(?:(?:in|pub)\/\s?)?${PATH}`, "giu");
-const GITHUB = new RegExp(String.raw`(?<![\w.@-])(?:(?:https?:\/\/)?(?:[\w-]{1,20}\.){0,2}github(?:usercontent)?\.com\/\s?|git@github\.com:)${PATH}`, "giu");
-const GITHUB_PAGES = new RegExp(String.raw`(?<![\w.@-])(?:https?:\/\/)?[\w-]{1,39}\.github\.io(?:\/${PATH})?`, "giu");
-/** Narrow columns wrap links before the username or at a hyphen in it; join them so the tail isn't left behind. A slash after the username ends the link. */
-const WRAPPED_LINK = /((?:[Ll]inked[Ii]n\.com\/(?:in\/)?|[Gg]it[Hh]ub\.com\/)(?:[^\s|,;]{0,200}[-_])?)\n(?=[a-z0-9])/gu;
-const joinLinks = (text: string) => text.replace(WRAPPED_LINK, "$1");
-/** A LinkedIn path on its own, as shown next to an icon: "in/priya-sharma-1234", or "in/priyasharma" with nothing around it. */
-const BARE_LINKEDIN = /(?<![\p{L}\p{N}/._-])in\/(?=[\w%-]{0,60}[-\d])[\w%-]{5,100}|(?<=(?:^|[|•·\n])[^\p{L}\p{N}|•·\n]{0,3})in\/[\w%-]{4,100}(?=\s{0,2}(?:$|[|•·\n]))/gu;
-/** "LinkedIn: priya-sharma", "GitHub/priyas". The handle, and what follows it, are checked by isHandle. */
-const LABELLED_HANDLE = /(?<![\p{L}\p{N}./@-])(linkedin|github)((?:\s(?:id|handle|profile|username|url))?\s{0,2}[:/–-]\s{0,2}(?:in\/)?@?)([\w-]{3,60})(?![\w./-]|:\/\/)(?=(.{0,8}))/giu;
-
-const SKILL_WORDS = new Set(SKILLS.flatMap((s) => [s.name, ...(s.aliases ?? [])]).map((s) => s.toLowerCase()));
-
-/**
- * Handles carry a digit, hyphen or underscore, or are one lower-case word: not "GitHub: Actions", "GitHub/GitLab" or
- * "GitHub: built a CLI". A second site may follow: "GitHub: psdev and LinkedIn: ...".
- */
-function isHandle(separator: string, handle: string, after: string) {
-  if (SKILL_WORDS.has(handle.toLowerCase())) return false;
-  if (/[\d_-]/.test(handle)) return true;
-  return handle === handle.toLowerCase() && !/[–-]/.test(separator) && !/^ +(?!and \p{Lu})\p{Ll}/u.test(after);
-}
-
-function redactLinks(text: string) {
-  return joinLinks(text)
-    .replace(LINKEDIN, CONTACT_PLACEHOLDERS.linkedin)
-    .replace(GITHUB, CONTACT_PLACEHOLDERS.github)
-    .replace(GITHUB_PAGES, CONTACT_PLACEHOLDERS.github)
-    .replace(BARE_LINKEDIN, CONTACT_PLACEHOLDERS.linkedin)
-    .replace(LABELLED_HANDLE, (all, site: string, separator: string, handle: string, after: string) =>
-      isHandle(separator, handle, after) ? `${site}${separator}${site.toLowerCase() === "github" ? CONTACT_PLACEHOLDERS.github : CONTACT_PLACEHOLDERS.linkedin}` : all,
-    );
-}
+import { PLACEHOLDER } from "./placeholders";
+import { DASH } from "./words";
 
 // ── Emails ──────────────────────────────────────────────
 const LOCAL_CHAR = String.raw`[\p{L}\p{N}._%+'’-]`;
 const LOCAL = `(?<!${LOCAL_CHAR})${LOCAL_CHAR}{1,100}`;
 const MAIL_PROVIDER = "(?:gmail|googlemail|outlook|hotmail|live|yahoo|ymail|rediffmail|icloud|protonmail|proton)";
-const EMAILS = [
+export const EMAILS = [
   new RegExp(String.raw`${LOCAL}@(?:[\p{L}\p{N}-]{1,63}\.){1,5}\p{L}{2,24}`, "giu"),
   // PDFs split addresses around the @ or the dot. Only for mail providers, so "Intern @ Booking.com" survives.
   new RegExp(String.raw`${LOCAL}\s?@\s?${MAIL_PROVIDER}\s?\.\s?(?:com|co\s?\.\s?in|in|me|net)(?!\p{L})`, "giu"),
   // A college address split the same way, if it carries a roll number: "21bcs045 @ college.ac.in", not "Intern @ college.ac.in".
-  new RegExp(String.raw`(?<!${LOCAL_CHAR})(?=${LOCAL_CHAR}{0,60}\d)(?=${LOCAL_CHAR}{0,60}\p{L})${LOCAL_CHAR}{3,64}\s?@\s?(?:[\p{L}\p{N}-]{1,63}\.){1,3}(?:(?:ac|edu)\.\p{L}{2}|edu)(?!\p{L})`, "giu"),
+  // In plain letters, because three loops over \p{L} take 20 ms to compile.
+  new RegExp(String.raw`(?<!${LOCAL_CHAR})(?=[\w.%+'’-]{0,60}\d)(?=[\w.%+'’-]{0,60}[a-z])[\w.%+'’-]{3,64}\s?@\s?(?:[\p{L}\p{N}-]{1,63}\.){1,3}(?:(?:ac|edu)\.\p{L}{2}|edu)(?!\p{L})`, "giu"),
   // priya [at] example [dot] com
   new RegExp(String.raw`${LOCAL}\s{0,2}[\[({]\s?at\s?[\])}]\s{0,2}[\p{L}\p{N}-]{1,63}(?:\s{0,2}(?:\.|[\[({]\s?dot\s?[\])}])\s{0,2}[\p{L}\p{N}-]{2,63}){1,4}`, "giu"),
 ];
 
-/**
- * The usernames in the person's email addresses and LinkedIn and GitHub links. They come from the patterns that
- * remove those details, so the word in "GitHub: built a CLI", "Recall@10" or "Speaker @ PyCon" is not one.
- */
-export function usernames(original: string): string[] {
-  const text = joinLinks(original);
-  const emails = EMAILS.flatMap((pattern) => [...text.matchAll(pattern)]).map((m) => m[0].split(/[\s@[({]/)[0]!);
-  const links = [...text.matchAll(/(?:linkedin\.com\/in|github\.com)\/([\w-]{3,64})/gi)].map((m) => m[1]!);
-  const paths = [...text.matchAll(BARE_LINKEDIN)].map((m) => m[0].slice("in/".length));
-  const labelled = [...text.matchAll(LABELLED_HANDLE)].filter((m) => isHandle(m[2]!, m[3]!, m[4]!)).map((m) => m[3]!);
-  return [...new Set([...emails, ...links, ...paths, ...labelled])].filter((u) => u.length >= 3);
-}
-
 // ── Phone numbers ───────────────────────────────────────
-const DASH = String.raw`\-\u2010-\u2015\u2212`;
 const SEP = String.raw`[ .${DASH}]`;
 const LOOSE = String.raw`[\s().\/${DASH}]{0,3}`;
 const START = String.raw`(?<!\d)(?<!\d\.)`;
@@ -114,12 +63,12 @@ const LABELLED_PHONE = new RegExp(
 
 function redactPhones(text: string) {
   let out = text;
-  for (const { pattern, accept } of PHONES) out = out.replace(pattern, (m) => (!accept || accept(m) ? CONTACT_PLACEHOLDERS.phone : m));
-  return out.replace(LABELLED_PHONE, (all, label: string, number: string) => (plausible(number) ? `${label}${CONTACT_PLACEHOLDERS.phone}` : all));
+  for (const { pattern, accept } of PHONES) out = out.replace(pattern, (m) => (!accept || accept(m) ? PLACEHOLDER.phone : m));
+  return out.replace(LABELLED_PHONE, (all, label: string, number: string) => (plausible(number) ? `${label}${PLACEHOLDER.phone}` : all));
 }
 
 export function redactContacts(text: string) {
-  let out = redactLinks(text);
-  for (const pattern of EMAILS) out = out.replace(pattern, CONTACT_PLACEHOLDERS.email);
+  let out = text;
+  for (const pattern of EMAILS) out = out.replace(pattern, PLACEHOLDER.email);
   return redactPhones(out);
 }

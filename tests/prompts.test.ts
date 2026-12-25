@@ -85,9 +85,11 @@ const INPUTS: Inputs = {
 const DETAILS = `Priya Sharma
 Flat No. 302, Sai Residency, 5th Cross, HSR Layout, Bengaluru - 560102
 priya.sharma@example.com | +91 98765 43210 | linkedin.com/in/priya-sharma-1a2b | github.com/psdev | leetcode.com/priya_sharma
+Date of Birth: 12/03/2004 | Father's Name: Ramesh Kumar | Aadhaar: 2345 6789 0123 | PAN: ABCPV1234K | psdev.in
 I'm Priya and I deployed with Spring Boot.`;
 const SECRETS = [
-  "priya", "sharma", "flat no", "302", "sai residency", "hsr layout", "560102", "example.com", "98765", "43210", "linkedin.com", "github.com", "psdev",
+  "priya", "sharma", "flat no", "302", "sai residency", "hsr layout", "560102", "example.com", "98765", "43210", "linkedin.com", "github.com", "psdev", "leetcode.com",
+  "12/03", "ramesh", "2345", "abcpv",
   user.id, user.image!, account.id, account.password!, profile.college!, profile.degree!,
 ];
 
@@ -109,6 +111,15 @@ const RECORDED: Record<string, string> = {
   "ideas@1": "c59b9f10ff570012",
   "interview-turn@1": "e261236f6b4d950c",
   "interview-feedback@1": "52a2cc43c6d0e8ca",
+  // Version 2: the note on placeholders names the new kinds. Without personal details the text is that of version 1.
+  "resume-analysis@2": "f7c395c681a1edc2",
+  "skill-gap@2": "8e1c32a8b0905db6",
+  "job-match@2": "63a8c0c9ff092454",
+  "career-insights@2": "845ed2d85fc15dce",
+  "quiz@2": "84542382bbce614c",
+  "ideas@2": "c59b9f10ff570012",
+  "interview-turn@2": "e261236f6b4d950c",
+  "interview-feedback@2": "52a2cc43c6d0e8ca",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -140,7 +151,7 @@ describe.each(Object.keys(PROMPTS) as Key[])("%s prompt", (key) => {
 it("records the note on placeholders, which goes with every prompt", () => {
   const { system } = redact(PROMPTS.quiz, { skill: "Priya Sharma", level: "beginner" }, user);
   const note = system.replace(PROMPTS.quiz.build(INPUTS.quiz).system, "");
-  expect(hash(note), "The note in redact/index.ts changed, so the text of every prompt did: raise all their versions, then record the new hash.").toBe("74809c01f43bf71d");
+  expect(hash(note), "The note in redact/index.ts changed, so the text of every prompt did: raise all their versions, then record the new hash.").toBe("eb8b0fc942a0184f");
 });
 
 it("lets only redact() make a prompt that a provider accepts", () => {

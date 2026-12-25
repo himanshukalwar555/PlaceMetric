@@ -1,0 +1,38 @@
+C O N TA C T
+☎ 91234 56780
+✉ meera.nair21@example.org
+🌐 meeranair.example.dev
+P E R S O N A L I N F O R M AT I O N
+Date of Birth
+21 August 2003
+Father's Name
+Rajesh Nair
+Gender
+Female
+Nationality
+Indian
+Marital Status
+Single
+L A N G U A G E S K N O W N
+English
+Malayalam
+Tamil
+S K I L L S
+React, TypeScript
+Figma, CSS
+Meera Nair
+Frontend Developer
+P R O F I L E
+Frontend developer who builds accessible React interfaces. Interned at Acme
+Robotics.
+E X P E R I E N C E
+Frontend Intern, Acme Robotics May 2025 - Jul 2025
+• Rebuilt the booking form and cut drop-off by 18%
+• Wrote 40 component tests
+E D U C AT I O N
+B.E. Computer Science, 2021 - 2025, CGPA 8.7
+D E C L A R AT I O N
+I hereby declare that all the details given above are true to the best of my
+knowledge.
+Date: 02-07-2026 Place: Kochi
+Signature: Meera Nair

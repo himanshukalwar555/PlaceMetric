@@ -81,8 +81,8 @@ describe("LinkedIn and GitHub", () => {
     ["LinkedIn : linkedin.com/in/ps-99 GitHub : github.com/psdev Skills", ["ps-99", "psdev"]],
   ])("removes %j", expectGone);
 
-  it("removes a username they reuse on other sites, and nothing else there", () => {
-    expect(clean("GitHub: https://github.com/psdev | LeetCode: https://leetcode.com/psdev")).toBe("GitHub: [GITHUB_URL] | LeetCode: https://leetcode.com/[CANDIDATE_3]");
+  it("removes a username they reuse elsewhere, and nothing else there", () => {
+    expect(clean("GitHub: https://github.com/psdev | Published as psdev on npm")).toBe("GitHub: [GITHUB_URL] | Published as [CANDIDATE_3] on npm");
   });
 
   it("does not run a finished link into the next line", () => {
@@ -143,10 +143,10 @@ describe("addresses", () => {
 
   // A lower-case word after six digits normally marks a count ("560001 users"), so the PIN code used to stay.
   it.each([
-    ["12, MG Road, Kolkata 700001 leetcode.com/ps99", "[ADDRESS] leetcode.com/ps99"],
-    ["Pune, Maharashtra 411038 https://www.kaggle.com/ps99", "[ADDRESS] https://www.kaggle.com/ps99"],
-    ["Pune 411001 medium.com/@ps99", "[ADDRESS] medium.com/@ps99"],
-    ["Pune 411001 portfolio: ps99.dev", "[ADDRESS] portfolio: ps99.dev"],
+    ["12, MG Road, Kolkata 700001 leetcode.com/ps99", "[ADDRESS] [LINK]"],
+    ["Pune, Maharashtra 411038 https://www.kaggle.com/ps99", "[ADDRESS] [LINK]"],
+    ["Pune 411001 medium.com/@ps99", "[ADDRESS] [LINK]"],
+    ["Pune 411001 portfolio: ps99.dev", "[ADDRESS] portfolio: [LINK]"],
     ["Flat 4, HSR Layout, Bengaluru 560102 and I enjoy backend work", "[ADDRESS] and I enjoy backend work"],
     [`Address: 12, Nehru Street, Chennai 600017 final-year student ${"who builds backend services ".repeat(6)}`, `Address: [ADDRESS] final-year student ${"who builds backend services ".repeat(6)}`],
   ])("removes the PIN code whatever follows it: %j", (text, expected) => {
@@ -222,7 +222,7 @@ describe("text that is not a personal detail", () => {
 });
 
 describe("whole resumes, as extracted from PDFs", () => {
-  const RESUMES: [layout: string, account: string][] = [["header", "Ananya Iyer"], ["sidebar", "rohan98"], ["traditional", "Irfan Khan"]];
+  const RESUMES: [layout: string, account: string][] = [["header", "Ananya Iyer"], ["sidebar", "rohan98"], ["traditional", "Irfan Khan"], ["fresher", "Rohit Verma"], ["labels-above", "Meera Nair"], ["biodata", "Imran Shaikh"]];
 
   it.each(RESUMES)("%s layout", (layout, account) => {
     expect(clean(fixture(`resume-${layout}.txt`), account)).toBe(fixture(`resume-${layout}.redacted.txt`));
@@ -241,7 +241,11 @@ describe("whole resumes, as extracted from PDFs", () => {
   });
 
   it("counts what it removed, by kind", () => {
-    expect(redactText(fixture("resume-header.txt"), "Ananya Iyer").counts).toEqual({ name: 2, email: 1, phone: 1, address: 2, linkedin: 1, github: 2 });
+    expect(redactText(fixture("resume-header.txt"), "Ananya Iyer").counts).toEqual({ name: 2, email: 1, phone: 1, address: 2, linkedin: 1, github: 2, link: 0, birthDate: 0, relative: 0, idNumber: 0, personal: 0 });
+    // What is in the personal sections is not counted again by kind.
+    expect(redactText(fixture("resume-fresher.txt"), "Rohit Verma").counts).toMatchObject({ name: 1, email: 1, phone: 1, link: 3, birthDate: 0, relative: 0, idNumber: 0, personal: 3 });
+    const line = "DOB: 12/03/2004 | S/O Ramesh Kumar | PAN: ABCPV1234K | psdev.vercel.app | Built APIs";
+    expect(redactText(line, NAME).counts).toMatchObject({ link: 1, birthDate: 1, relative: 1, idNumber: 1 });
   });
 });
 
@@ -270,8 +274,9 @@ describe("putting the name back", () => {
   it("restores streamed text the same way, however it is split", () => {
     const reply = "Good, [CANDIDATE]. Cut it by [X%], [CANDIDATE_1]! arr[0] [CANDIDATE_2][CANDIDATE] [CAND";
     const expected = "Good, Priya Sharma. Cut it by [X%], Priya! arr[0] SharmaPriya Sharma [CAND";
+    const built = prompt();
     const stream = (chunks: string[]) => {
-      const { push, flush } = prompt().restoreStream();
+      const { push, flush } = built.restoreStream();
       return chunks.map(push).join("") + flush();
     };
     for (let i = 0; i <= reply.length; i++) for (let j = i; j <= reply.length; j++) expect(stream([reply.slice(0, i), reply.slice(i, j), reply.slice(j)])).toBe(expected);
@@ -311,7 +316,8 @@ describe("limits", () => {
     return out;
   };
   it.each<[string, string]>([
-    ...["a", "A", "9", "-", " ", "\n", "@", "[", "’", "a.", "9 ", "A-", "Aaaa ", "a@a.", "Address- ", "address: a,\n", "Flat No. 1, ", "Pune 411001 a", "PRIYASHARMA", "\u0316\u0301"].map((s): [string, string] => [`${JSON.stringify(s)} repeated`, s.repeat(40_000 / s.length)]),
+    ...["a", "A", "9", "-", " ", "\n", "@", "[", "’", "a.", "9 ", "A-", "Aaaa ", "a@a.", "Address- ", "address: a,\n", "Flat No. 1, ", "Pune 411001 a", "PRIYASHARMA", "\u0316\u0301", "\uFB01",
+      "• ", "• a\n", "I\n", "Gender\n", "Name\nGender\n", "PERSONAL DETAILS\nGender: Male\n", "I hereby declare ", "Father's Name\n", "Father's Name: Aaaa ", "DOB: ", "Roll No: a1 ", "1234 ", "LeetCode: aaa1 ", "a.com "].map((s): [string, string] => [`${JSON.stringify(s)} repeated`, s.repeat(40_000 / s.length)]),
     ["thousands of emails", distinct((w) => `${w}@x.co `)],
     ["thousands of names", distinct((w) => `. myself ${w} `)],
     ["thousands of links", distinct((w) => `github.com/${w}\n`)],

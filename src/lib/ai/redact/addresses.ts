@@ -3,9 +3,8 @@
  * "500000 users"), so fragments are scored and joined: a cluster is an address when its
  * fragments add up to THRESHOLD. A city on its own is never removed.
  */
-import { NOT_NAMES, PLACES, titleCaseLowerLines } from "./words";
-
-export const ADDRESS_PLACEHOLDER = "[ADDRESS]";
+import { PLACEHOLDER } from "./placeholders";
+import { DASH, NOT_NAMES, PLACES, titleCaseLowerLines } from "./words";
 
 const THRESHOLD = 3;
 
@@ -14,7 +13,6 @@ type Fragment = { start: number; end: number; score: number; street: boolean };
 /** Matches a word in Title Case or CAPITALS, never lower case. */
 const cased = (list: string) => list.split("|").flatMap((w) => (w === w.toUpperCase() ? [w] : [w, w.toUpperCase()])).join("|");
 
-const DASH = String.raw`\-\u2010-\u2015\u2212`;
 const WORD_START = String.raw`(?<![\p{L}\p{N}])`;
 const WORD_END = String.raw`(?![\p{L}\p{N}])`;
 const CAP = String.raw`\p{Lu}[\p{L}\p{N}.'’-]{0,24}`;
@@ -176,7 +174,7 @@ function labelledSpans(text: string): { start: number; end: number }[] {
     for (let line = 0; line < 5; line++) {
       const newline = area.indexOf("\n", end);
       const lineEnd = newline === -1 ? area.length : newline;
-      const stop = text.slice(end, lineEnd).search(/[|•[]|\s\p{Lu}\p{L}+(?:\s\p{L}+)?\s?:/u);
+      const stop = text.slice(end, lineEnd).search(/[|•[]|\s(?:Date\sof\sBirth|\p{Lu}[\p{L}'’]+(?:\s\p{L}+)?)\s?:/u);
       if (stop !== -1) {
         end += stop;
         break;
@@ -202,7 +200,7 @@ function replaceSpans(text: string, spans: { start: number; end: number }[]) {
   let out = "";
   let at = 0;
   for (const s of spans.sort((a, b) => a.start - b.start)) {
-    if (s.start >= at) out += text.slice(at, s.start) + ADDRESS_PLACEHOLDER;
+    if (s.start >= at) out += text.slice(at, s.start) + PLACEHOLDER.address;
     at = Math.max(at, s.end);
   }
   return out + text.slice(at);

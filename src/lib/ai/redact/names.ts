@@ -3,8 +3,8 @@
  * ("Priya K. Sharma"), have two columns so that its first line is "CONTACT", or belong to
  * someone who signed up with a nickname. So the name is also looked for in the text itself.
  */
-import { usernames } from "./contacts";
-import { AMBIGUOUS, NOT_NAMES, titleCaseLowerLines } from "./words";
+import { usernames } from "./links";
+import { AMBIGUOUS, letters, NOT_NAMES, titleCaseLowerLines } from "./words";
 
 export type CandidateNames = {
   /** What [CANDIDATE] is restored to. */
@@ -24,7 +24,6 @@ const MAX_PARTS = 40;
 
 const NAME_WORD = new RegExp(String.raw`^\p{Lu}[\p{L}'’.-]{0,${MAX_WORD - 1}}$`, "u");
 const HONORIFIC = /^(?:mr|mrs|ms|miss|dr|er|prof|shri|smt)\.?$/i;
-const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}]/gu, "");
 const isNameWord = (w: string) => NAME_WORD.test(w) && letters(w).length > 0 && !NOT_NAMES.has(letters(w));
 const titleCase = (w: string) =>
   letters(w).length > 2 && w === w.toUpperCase() && !/\d/.test(w) ? w.toLowerCase().replace(/(?<!\p{L})\p{L}/gu, (c) => c.toUpperCase()) : w;
@@ -179,7 +178,7 @@ export function redactNames(text: string, { parts, certain }: CandidateNames): s
   let out = text;
   // Two or more words of the name together, in any order, joined or with an initial between:
   // "SHARMA, Priya", "Priya K. Sharma", "priya_sharma", "priyasharma.dev".
-  const between = String.raw`[\s.,_-]{0,3}(?:\p{L}\.?[\s.]{1,2})?`;
+  const between = String.raw`[\s.,_-]{0,3}(?:\p{L}\.?[ .]{1,2})?`;
   if (sure.length > 1) out = out.replace(new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${anyOf(sure)})(?:${between}(?:${anyOf(sure)})){1,4}(?!\p{L})`, "giu"), CANDIDATE);
   // Straight after "I'm" or "my name is", a name that is also an everyday word ("Grace") is a name.
   out = out.replace(new RegExp(String.raw`(?<=(?<!\p{L})(?:i am|i['’]m|im|name is|name['’]s|myself|this is|call me)\s{1,2})(?:${anyOf(usable)})(?!\p{L})`, "giu"), placeholderFor);

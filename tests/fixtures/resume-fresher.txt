@@ -1,0 +1,41 @@
+RESUME
+ROHIT KUMAR VERMA
+Email: rohit.verma2004@example.com
+Mobile: +91 98765 43210
+LeetCode: leetcode.com/u/rohitv04 | Kaggle: kaggle.com/rohitv04
+Portfolio: rohitverma.example.in
+CAREER OBJECTIVE
+To work in a challenging environment where I can apply my Java and SQL skills and grow with the organisation.
+EDUCATIONAL QUALIFICATION
+Course Institute Year Marks
+B.Tech (CSE) Orange City Institute of Technology, Nagpur 2026 8.1 CGPA
+HSC Maharashtra State Board 2022 84%
+SSC Maharashtra State Board 2020 91%
+TECHNICAL SKILLS
+Languages: Java, Python, C++
+Database: MySQL, MongoDB
+PROJECTS
+Online Exam Portal: built with Spring Boot and MySQL, used by 400 students
+Crop Price Prediction: trained on 120000 rows with 92% accuracy
+STRENGTHS
+Quick learner, team player
+PERSONAL DETAILS
+Father's Name : Mr. Suresh Kumar Verma
+Mother’s Name : Mrs. Kavita Verma
+Date of Birth : 12th March 2004
+Gender : Male
+Marital Status : Unmarried
+Nationality : Indian
+Languages Known : English, Hindi, Marathi
+Aadhaar No. : 2345 6789 0123
+PAN No. : ABCPV1234K
+Passport No. : K1234567
+Hobbies : Cricket, listening to music
+Permanent Address : Plot No. 45, Shivaji Nagar,
+Near Hanuman Mandir, Nagpur,
+Maharashtra - 440010
+DECLARATION
+I hereby declare that the information furnished above is true, complete and correct to the best of my knowledge and belief,
+and I bear the responsibility for the correctness of the above mentioned particulars.
+Place : Nagpur
+Date : 05/06/2026 (Rohit Kumar Verma)

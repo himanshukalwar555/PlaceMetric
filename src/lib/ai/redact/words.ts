@@ -7,6 +7,10 @@ import { ROLES, SKILLS } from "../../analysis/taxonomy";
 
 const list = (s: string) => s.trim().split(/\s*\|\s*|\s*\n\s*/).filter(Boolean);
 const words = (s: string) => s.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 1);
+/** For a character class: the hyphen and every dash that PDFs and phones put in its place. */
+export const DASH = String.raw`\-\u2010-\u2015\u2212`;
+/** Only the letters, in lower case: "D'Souza" gives "dsouza". */
+export const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}]/gu, "");
 
 /** Indian cities, states and the country. Names that are also common personal names (Anand, Sagar, Puri, Kota) are left out. */
 export const PLACES = list(`
@@ -31,6 +35,8 @@ const HEADINGS = `
   date declaration details education email employment experience extracurricular hobbies history information interests internship internships key languages letter mail me mobile name
   objective page passport percentage personal phone place portfolio professional profile projects project publications qualification qualifications reference references responsibilities
   resume signature skills strengths summary technical tools training vitae volunteer volunteering website work year
+  aadhaar aadhar birth blood caste category citizenship father female gender group guardian height husband income known male marital married mother nationality no number occupation parent parents religion sex
+  single spouse status tongue unmarried visa weight wife
 `;
 
 const JOBS = `
@@ -66,7 +72,7 @@ export const NOT_NAMES: ReadonlySet<string> = new Set([
  * A word after six digits stays lower case: that is what marks "560001 users" as a count.
  */
 export const titleCaseLowerLines = (text: string) =>
-  text.replace(/^(?:[^\p{Lu}\n]|\[[A-Z_]{5,12}\])+$/gmu, (line) => line.replace(/(?<![\p{L}\p{N}'’])(?<!\d{6}\s{1,2})\p{Ll}/gu, (c) => (c.toUpperCase().length === 1 ? c.toUpperCase() : c)));
+  text.replace(/^(?:[^\p{Lu}\n]|\[[A-Z_]{4,16}\])+$/gmu, (line) => line.replace(/(?<![\p{L}\p{N}'’])(?<!\d{6}\s{1,2})\p{Ll}/gu, (c) => (c.toUpperCase().length === 1 ? c.toUpperCase() : c)));
 
 /** Everyday words that are also names. On their own they stay in the text; as part of the full name they are still replaced. */
 const NAMES_THAT_ARE_WORDS = `

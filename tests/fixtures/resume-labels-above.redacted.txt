@@ -1,0 +1,18 @@
+C O N TA C T
+☎ [PHONE]
+✉ [EMAIL]
+🌐 [LINK]
+S K I L L S
+React, TypeScript
+Figma, CSS
+[CANDIDATE]
+Frontend Developer
+P R O F I L E
+Frontend developer who builds accessible React interfaces. Interned at Acme
+Robotics.
+E X P E R I E N C E
+Frontend Intern, Acme Robotics May 2025 - Jul 2025
+• Rebuilt the booking form and cut drop-off by 18%
+• Wrote 40 component tests
+E D U C AT I O N
+B.E. Computer Science, 2021 - 2025, CGPA 8.7

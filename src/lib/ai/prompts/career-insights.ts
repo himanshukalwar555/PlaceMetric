@@ -25,7 +25,7 @@ function toInsightsProfile(p: ProfileLike | null) {
 
 export const careerInsightsPrompt: Prompt<{ resumeText: string; profile: ProfileLike | null }> = {
   id: "career-insights",
-  version: 1,
+  version: 2,
   build: ({ resumeText, profile }) =>
     ask(`Produce career intelligence for this person.
 Profile: ${JSON.stringify(toInsightsProfile(profile))}
