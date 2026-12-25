@@ -13,7 +13,7 @@
 import { loadEnvConfig } from "@next/env";
 import pg from "pg";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
-import { formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
+import { DEFAULT_NIM_MODEL, formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -236,7 +236,7 @@ async function checkGroq() {
 
 async function checkNim() {
   const key = e.NVIDIA_API_KEY?.trim();
-  const model = e.NIM_MODEL?.trim();
+  const model = e.NIM_MODEL?.trim() || DEFAULT_NIM_MODEL;
   const base = (e.NIM_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1").replace(/\/$/, "");
   if (!key) {
     report("WARN", "NVIDIA NIM", "NVIDIA_API_KEY is not set, so the chain skips NIM", "create a key at build.nvidia.com");
@@ -259,34 +259,28 @@ async function checkNim() {
   const missing = NIM_CANDIDATES.filter((id) => !ids.includes(id));
   if (missing.length) report("WARN", "NIM probe models", `not listed: ${missing.join(", ")}`, "update src/lib/ai/nim-candidates.ts from NIM's model list");
   else report("PASS", "NIM probe models", `all ${listed.length} listed`);
-  if (model && !ids.includes(model)) {
+  if (!ids.includes(model)) {
     report("FAIL", "NIM_MODEL", `${model} is not in NIM's model list`, "set NIM_MODEL to a listed id (npm run ai:probe picks one)");
     return;
   }
 
   // An unknown model returns 404 whatever the key, so the key is proven by calling a real one.
-  const testModel = model ?? listed[0];
-  if (!testModel) {
-    report("WARN", "NVIDIA NIM key", "not checked: no model to call");
-    return;
-  }
   try {
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ model: testModel, messages: [{ role: "user", content: "Reply with OK." }], max_tokens: 1, temperature: 0 }),
+      body: JSON.stringify({ model, messages: [{ role: "user", content: "Reply with OK." }], max_tokens: 1, temperature: 0 }),
       signal: AbortSignal.timeout(60_000),
     });
-    if (res.ok) report("PASS", "NVIDIA NIM key", `valid; ${testModel} answered${disabled("nim") ? " (NIM disabled by AI_DISABLED_PROVIDERS)" : ""}`);
+    if (res.ok) report("PASS", "NVIDIA NIM key", `valid; ${model} answered${disabled("nim") ? " (NIM disabled by AI_DISABLED_PROVIDERS)" : ""}`);
     else {
       const text = (await res.text().catch(() => "")).slice(0, 200);
       const keyProblem = res.status === 401 || res.status === 403;
-      report(keyProblem ? "FAIL" : "WARN", "NVIDIA NIM key", `${testModel} returned ${res.status}: ${text}`, keyProblem ? "create a new key at build.nvidia.com and paste it without spaces" : undefined);
+      report(keyProblem ? "FAIL" : "WARN", "NVIDIA NIM key", `${model} returned ${res.status}: ${text}`, keyProblem ? "create a new key at build.nvidia.com and paste it without spaces" : undefined);
     }
   } catch (err) {
-    report("WARN", "NVIDIA NIM key", `${testModel} did not answer: ${errMsg(err)}`);
+    report("WARN", "NVIDIA NIM key", `${model} did not answer: ${errMsg(err)}`);
   }
-  if (!model) report("WARN", "NIM_MODEL", "not set, so the chain skips NIM", "compare models with npm run ai:probe, then set NIM_MODEL");
 }
 
 // ── JSearch (RapidAPI) ───────────────────────────────────────────────────────

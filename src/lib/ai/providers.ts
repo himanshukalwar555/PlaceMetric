@@ -49,6 +49,6 @@ export function providerChain(e: ProviderEnv): Provider[] {
   if (e.AI_PROVIDER === "offline") return [];
   const chain: Provider[] = [];
   if (e.GROQ_API_KEY) chain.push(groqProvider(e.GROQ_API_KEY, e.GROQ_MODEL));
-  if (e.NVIDIA_API_KEY && e.NIM_MODEL) chain.push(nimProvider(e.NVIDIA_API_KEY, e.NIM_MODEL, e.NIM_BASE_URL));
+  if (e.NVIDIA_API_KEY) chain.push(nimProvider(e.NVIDIA_API_KEY, e.NIM_MODEL, e.NIM_BASE_URL));
   return chain.filter((p) => !e.AI_DISABLED_PROVIDERS.includes(p.name));
 }

@@ -51,7 +51,7 @@ Browser
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 ```
 
-The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. Groq needs `GROQ_API_KEY`; NIM needs `NVIDIA_API_KEY` and `NIM_MODEL`. With neither, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the providers in use, such as `"ai":"groq,nim"`, or `"offline"`.
+The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. Groq needs `GROQ_API_KEY`; NIM needs `NVIDIA_API_KEY`. With neither, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the providers in use, such as `"ai":"groq,nim"`, or `"offline"`.
 
 **Key design decisions**
 
@@ -100,7 +100,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `AI_PROVIDER` | no | `auto` (default) runs the provider chain (Groq, then NVIDIA NIM, then the offline engine); `offline` forces the engine. |
 | `AI_DISABLED_PROVIDERS` | no | Comma-separated providers to skip without removing keys: `groq`, `nim`. |
 | `GROQ_API_KEY` / `GROQ_MODEL` | no | Groq key and model (default `openai/gpt-oss-120b`). |
-| `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | NVIDIA NIM key, model (NIM is skipped while unset) and base URL (default `https://integrate.api.nvidia.com/v1`). |
+| `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 

@@ -6,7 +6,7 @@ import { ask, generate, stream, type Attempt } from "@/lib/ai/chain";
 import { PROMPTS } from "@/lib/ai/prompts";
 import { providerChain, type Provider } from "@/lib/ai/providers";
 import { redact } from "@/lib/ai/redact";
-import { parseEnv } from "@/lib/env-schema";
+import { DEFAULT_NIM_MODEL, parseEnv } from "@/lib/env-schema";
 
 // The order of the chain, repairs, timeouts and what is reported, with mock models. tests/ai-service.test.ts runs the
 // real provider packages, and `npm run ai:probe` the real services.
@@ -75,7 +75,7 @@ describe("which providers are tried", () => {
     expect(names({ NVIDIA_API_KEY: "nvapi-x", NIM_MODEL: "a/b" })).toEqual(["nim:a/b"]);
     expect(names({})).toEqual([]);
   });
-  it("not NIM until a model is chosen", () => expect(names({ ...keys, NIM_MODEL: "" })).toEqual(["groq:openai/gpt-oss-120b"]));
+  it("NIM with the model the probe chose, unless another is set", () => expect(names({ ...keys, NIM_MODEL: "" })).toEqual(["groq:openai/gpt-oss-120b", `nim:${DEFAULT_NIM_MODEL}`]));
   it("not the ones switched off", () => {
     expect(names({ ...keys, AI_DISABLED_PROVIDERS: "groq" })).toEqual(["nim:a/b"]);
     expect(names({ ...keys, AI_DISABLED_PROVIDERS: "groq,nim" })).toEqual([]);

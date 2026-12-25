@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv, REQUIRED_IN_PRODUCTION, senderAddress } from "@/lib/env-schema";
+import { DEFAULT_NIM_MODEL, parseEnv, REQUIRED_IN_PRODUCTION, senderAddress } from "@/lib/env-schema";
 
 const valid = {
   NODE_ENV: "production",
@@ -88,13 +88,13 @@ describe("environment validation", () => {
   });
 
   describe("AI providers", () => {
-    it("defaults to the chain with Groq's model, NIM skipped and the per-user limits", () => {
-      const r = parseEnv(valid);
+    it("defaults to the chain, a model for each provider and the per-user limits, also where a line is left blank", () => {
+      const r = parseEnv({ ...valid, GROQ_MODEL: "", NIM_MODEL: " ", NIM_BASE_URL: "" });
       expect(r.ok).toBe(true);
       if (!r.ok) return;
       expect(r.env.AI_PROVIDER).toBe("auto");
       expect(r.env.GROQ_MODEL).toBe("openai/gpt-oss-120b");
-      expect(r.env.NIM_MODEL).toBeUndefined();
+      expect(r.env.NIM_MODEL).toBe(DEFAULT_NIM_MODEL);
       expect(r.env.NIM_BASE_URL).toBe("https://integrate.api.nvidia.com/v1");
       expect(r.env.AI_DISABLED_PROVIDERS).toEqual([]);
       expect(r.env.AI_RATE_LIMIT_PER_MINUTE).toBe(10);
@@ -119,8 +119,7 @@ describe("environment validation", () => {
       expect(issuesFor({ GROQ_API_KEY: "gsk_abc", NVIDIA_API_KEY: "nvapi-abc" })).toEqual([]);
     });
 
-    it("needs the NVIDIA key once NIM_MODEL is chosen, and an https base URL", () => {
-      expect(issuesFor({ NIM_MODEL: "some/model" }).some((i) => i.startsWith("NVIDIA_API_KEY "))).toBe(true);
+    it("needs an https base URL for NIM", () => {
       expect(issuesFor({ NIM_BASE_URL: "http://integrate.api.nvidia.com/v1" }).some((i) => i.startsWith("NIM_BASE_URL "))).toBe(true);
       expect(issuesFor({ NIM_BASE_URL: "not a url" }).some((i) => i.startsWith("NIM_BASE_URL "))).toBe(true);
     });

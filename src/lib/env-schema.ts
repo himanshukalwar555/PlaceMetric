@@ -11,6 +11,9 @@ const text = z
   .optional()
   .transform((v) => (v && v.trim() ? v.trim() : undefined));
 
+/** Chosen with npm run ai:probe on 2026-12-25. NVIDIA retires models: doctor fails once this one is no longer listed. */
+export const DEFAULT_NIM_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+
 const raw = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   NEXT_PHASE: text,
@@ -35,8 +38,7 @@ const raw = z.object({
   GROQ_API_KEY: text,
   GROQ_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("openai/gpt-oss-120b")),
   NVIDIA_API_KEY: text,
-  // No default: NIM is skipped until a model is chosen with npm run ai:probe.
-  NIM_MODEL: text,
+  NIM_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_NIM_MODEL)),
   NIM_BASE_URL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("https://integrate.api.nvidia.com/v1")),
   AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50),
@@ -134,7 +136,6 @@ const schema = raw
     }
     if (e.GROQ_API_KEY && !e.GROQ_API_KEY.startsWith("gsk_")) issue("GROQ_API_KEY", "should start with gsk_; copy it from console.groq.com/keys");
     if (e.NVIDIA_API_KEY && !e.NVIDIA_API_KEY.startsWith("nvapi-")) issue("NVIDIA_API_KEY", "should start with nvapi-; copy it from build.nvidia.com");
-    if (e.NIM_MODEL && !e.NVIDIA_API_KEY) issue("NVIDIA_API_KEY", "is missing; NIM_MODEL is set but NIM needs a key");
     try {
       if (new URL(e.NIM_BASE_URL).protocol !== "https:") issue("NIM_BASE_URL", "must use https://");
     } catch {
