@@ -13,6 +13,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    // 8 files each start an embedded Postgres. With more at once a PC with 8 GB swaps, and tests time out.
+    maxWorkers: 4,
     // The on-disk module cache goes stale after `next build` and every suite then
     // fails before running. The suite is fast enough not to need it.
     fsModuleCache: false,
