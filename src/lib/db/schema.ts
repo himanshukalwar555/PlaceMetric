@@ -110,6 +110,16 @@ export const rateLimit = pgTable("rate_limit", {
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
+/**
+ * AI and support limits per user (src/lib/limits.ts), apart from Better Auth's own table. One row per limit and user:
+ * `window_start` is the first request of the current window and `count` the requests in it.
+ */
+export const appRateLimit = pgTable("app_rate_limit", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  count: integer("count").notNull(),
+});
+
 export const resumes = pgTable(
   "resumes",
   {

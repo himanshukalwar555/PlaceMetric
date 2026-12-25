@@ -102,10 +102,8 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `AI_DISABLED_PROVIDERS` | no | Comma-separated providers to skip without removing keys: `groq`, `nim`. |
 | `GROQ_API_KEY` / `GROQ_MODEL` | no | Groq key and model (default `openai/gpt-oss-120b`). |
 | `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
-| `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). |
+| `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
-
-`AI_DAILY_LIMIT` is validated but not enforced yet.
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM; JSearch with `--jsearch`), printing pass or fail with the likely fix.
 
@@ -152,7 +150,7 @@ src/
     data.ts            read queries used by pages
     env-schema.ts      environment rules, shared by the app, the scripts and the tests
     http.ts            route wrapper, ApiError, JSON body parsing
-    rate-limit.ts      AI and support limits, in memory for now
+    limits.ts          AI and support limits per user, counted in Postgres
   instrumentation.ts   validates the environment when the server starts
   middleware.ts        sends visitors without a session cookie to /login
 drizzle/               SQL migrations
@@ -180,7 +178,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Sessions:** stored in Postgres and checked against the database by every page and API route; the middleware only looks for the cookie. Sessions last 7 days and are refreshed daily. The cookie is httpOnly, SameSite=Lax, and Secure on https.
 - **Roles:** `user` or `admin`, set from `ADMIN_EMAILS` on account creation and re-checked at every sign-in. No auth endpoint can write the role.
 - **Rate limits (auth):** stored in Postgres (`rate_limit`), keyed by client IP from `x-forwarded-for`, which Vercel overwrites. Sign-in 5 a minute, sign-up 3 a minute, reset and verification emails 3 per 5 minutes.
-- **Rate limits (AI and support):** still held in process memory, so each serverless instance counts separately. Phase 2 moves them to Postgres.
+- **Rate limits (AI and support):** per user, in Postgres (`app_rate_limit`), so every serverless instance shares them. AI 10 requests a minute and 50 a day, support 3 messages a minute. Each check is one atomic upsert. Over the limit, the response is a 429 with `Retry-After` and a message that says how long to wait. A window starts at the first request in it, so a short burst across two windows can reach twice the limit.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
 - **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. The candidate's name, emails, phone numbers, postal addresses, dates of birth, relatives' names, ID numbers (Aadhaar, PAN, passport and others) and links to profiles and personal sites become placeholders such as `[CANDIDATE]` and `[EMAIL]`. Sections such as "Personal Details" and "Declaration" are left out of the resume, and a city on its own is kept. Only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based and reads English labels, so an unusually written detail can still get through.
 - **AI providers:** provider keys are only ever used on the server. Production has none yet, so it runs on the offline engine, and the deploy's smoke test fails if `/api/health` reports anything else.
@@ -192,7 +190,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 ## Production checklist
 
 - [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
-- [ ] Move the AI and support rate limits (`lib/rate-limit.ts`) to Postgres (Phase 2)
+- [x] AI and support rate limits in Postgres, shared by every instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
 - [ ] Replace demo jobs with a real source (licensed job APIs)
 - [x] Email verification and password reset (Resend)

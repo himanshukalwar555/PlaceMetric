@@ -11,8 +11,8 @@ export const maxDuration = 60;
 export const POST = route(async (req) => {
   const user = await requireApiUser();
   const { targetRole } = await readJson(req, skillGapRequest);
-  aiQuota(user.id);
   const resume = await requireResume(user.id);
+  await aiQuota(user.id);
   const { result, provider } = await skillGap(resume.content, targetRole, user);
   const db = await getDb();
   const [report] = await db

@@ -8,6 +8,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public headers: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -29,9 +30,11 @@ export function route<C = unknown>(handler: Handler<C>): Handler<C> {
       return res;
     } catch (err) {
       let status = 500;
+      let headers: Record<string, string> = {};
       let body: ApiErrorBody["error"] = { code: "internal_error", message: "Something went wrong on our side. Try again in a moment.", requestId };
       if (err instanceof ApiError) {
         status = err.status;
+        headers = err.headers;
         body = { code: err.code, message: err.message, requestId };
       } else if (err instanceof ZodError) {
         status = 400;
@@ -44,7 +47,7 @@ export function route<C = unknown>(handler: Handler<C>): Handler<C> {
       }
       const log = status >= 500 ? logger.error : logger.warn;
       log("request_failed", { requestId, path: new URL(req.url).pathname, status, ...errorForLog(err) });
-      return NextResponse.json({ error: body } satisfies ApiErrorBody, { status, headers: { "x-request-id": requestId } });
+      return NextResponse.json({ error: body } satisfies ApiErrorBody, { status, headers: { ...headers, "x-request-id": requestId } });
     }
   };
 }

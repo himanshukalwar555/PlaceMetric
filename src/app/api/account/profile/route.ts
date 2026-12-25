@@ -7,6 +7,7 @@ import { ApiError, route } from "@/lib/http";
 import { getAuth } from "@/lib/auth/auth";
 import { requireApiUser } from "@/lib/auth/session";
 import { accountNameRequest } from "@/lib/ai/schemas";
+import { deleteUserCounters } from "@/lib/limits";
 import { fullProfile, saveProfile } from "@/lib/profile";
 
 export const PATCH = route(async (req) => {
@@ -32,6 +33,7 @@ export const DELETE = route(async () => {
   const signedOut = await auth.api.signOut({ headers: await headers(), returnHeaders: true });
   const db = await getDb();
   await db.delete(schema.user).where(eq(schema.user.id, user.id));
+  await deleteUserCounters(db, user.id);
   const res = NextResponse.json({ ok: true });
   for (const cookie of signedOut.headers.getSetCookie()) res.headers.append("set-cookie", cookie);
   return res;

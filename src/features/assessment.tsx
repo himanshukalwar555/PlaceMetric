@@ -2,13 +2,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Badge, Field, Panel, PanelHeader, ScoreDial, Select } from "@/components/ui/primitives";
 import { findSubject, searchSubjects, type Subject } from "@/lib/analysis/subjects";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
+import { toastError } from "./toast-error";
 
 type Quiz = { id: string; skill: string; level: string; questions: { question: string; options: string[] }[] };
 export type Result = { subject: string; level: string | null; source: "bank" | "ai" | "general"; score: number; passed: boolean; passMark: number; review: { question: string; options: string[]; chosen: number; correct: number; isCorrect: boolean; explanation: string }[]; certificate: { id: string } | null };
@@ -56,7 +56,7 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
       setResult(null);
       setRemaining(q.questions.length * SECONDS_PER_QUESTION);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't create the assessment");
+      toastError(err, "Couldn't create the assessment");
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ export function Assessment({ subjects }: { subjects: Subject[] }) {
       setResult(r);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't submit");
+      toastError(err, "Couldn't submit");
     } finally {
       setLoading(false);
     }

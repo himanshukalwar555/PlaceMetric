@@ -2,12 +2,12 @@
 import { Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Panel, PanelHeader, ScoreDial, Textarea } from "@/components/ui/primitives";
 import type { InterviewFeedback } from "@/lib/ai/schemas";
-import { api } from "@/lib/client";
+import { api, responseError } from "@/lib/client";
 import { cn } from "@/lib/utils";
+import { toastError } from "./toast-error";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -46,10 +46,7 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
     setMessages((m) => [...m, { role: "user", content: text }, { role: "assistant", content: "" }]);
     try {
       const res = await fetch(`/api/interview/${id}/reply`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answer: text }) });
-      if (!res.ok || !res.body) {
-        const b = await res.json().catch(() => null);
-        throw new Error(b?.error?.message ?? "The interviewer didn't respond. Try again.");
-      }
+      if (!res.ok || !res.body) throw await responseError(res, "The interviewer didn't respond. Try again.");
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       for (;;) {
@@ -66,7 +63,7 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
     } catch (e) {
       setMessages((m) => m.slice(0, -2));
       setAnswer(text);
-      toast.error(e instanceof Error ? e.message : "Something went wrong");
+      toastError(e, "Something went wrong");
     } finally {
       setStreaming(false);
     }
@@ -78,7 +75,7 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
       const r = await api<{ feedback: InterviewFeedback }>(`/api/interview/${id}/feedback`, { method: "POST" });
       setFeedback(r.feedback);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't generate feedback");
+      toastError(e, "Couldn't generate feedback");
     } finally {
       setEnding(false);
     }

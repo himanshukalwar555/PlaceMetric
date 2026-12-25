@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { api, ClientApiError } from "@/lib/client";
+import { toastError } from "./toast-error";
 
 export function SupportForm() {
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,7 @@ export function SupportForm() {
           setTicket(r.ticketId);
         } catch (err) {
           if (err instanceof ClientApiError) setFields(err.fields ?? {});
-          toast.error(err instanceof Error ? err.message : "Couldn't send");
+          toastError(err, "Couldn't send");
         } finally {
           setLoading(false);
         }

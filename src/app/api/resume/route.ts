@@ -10,7 +10,8 @@ export const maxDuration = 60;
 
 export const POST = route(async (req) => {
   const user = await requireApiUser();
-  aiQuota(user.id);
+  // Before the file is read, because reading a PDF is heavy too.
+  await aiQuota(user.id);
   const form = await req.formData().catch(() => {
     throw new ApiError(400, "invalid_form", "Send the resume as a file upload or pasted text.");
   });

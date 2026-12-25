@@ -19,7 +19,7 @@ export const POST = route(async (req) => {
   if (!subject.test) throw new ApiError(409, "subject_unavailable", `There is no ${skill} test right now. It is available when AI generation is on.`);
   const wanted = subject.test.mixedLevel ? null : askedLevel;
   if (wanted === undefined) throw new ApiError(400, "level_required", "Choose a level.");
-  aiQuota(user.id);
+  await aiQuota(user.id);
   const { questions, provider } = await generateQuiz(skill, wanted, user);
   if (!questions) throw new ApiError(503, "questions_unavailable", `We couldn't create ${skill} questions right now. Try again in a minute, or choose another subject.`);
   // The bank also answers when every model fails, and its questions are not of the level that was asked for.

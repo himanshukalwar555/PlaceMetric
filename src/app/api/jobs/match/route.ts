@@ -11,8 +11,8 @@ export const maxDuration = 60;
 export const POST = route(async (req) => {
   const user = await requireApiUser();
   const { jobDescription } = await readJson(req, jobMatchRequest);
-  aiQuota(user.id);
   const resume = await requireResume(user.id);
+  await aiQuota(user.id);
   const { result, provider } = await jobMatch(resume.content, jobDescription, user);
   const db = await getDb();
   const [row] = await db

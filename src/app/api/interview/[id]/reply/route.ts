@@ -19,7 +19,7 @@ export const POST = route<IdCtx>(async (req, ctx) => {
   if (session.feedback) throw new ApiError(409, "session_finished", "This interview has ended. Start a new one to keep practising.");
   if (session.messages.filter((m) => m.role === "user").length >= MAX_TURNS)
     throw new ApiError(409, "session_full", `Sessions are capped at ${MAX_TURNS} answers. End the interview to get your feedback.`);
-  aiQuota(user.id);
+  await aiQuota(user.id);
 
   const history: ChatMessage[] = [...session.messages, { role: "user", content: answer }];
   const db = await getDb();

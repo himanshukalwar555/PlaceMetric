@@ -15,7 +15,7 @@ export const POST = route<IdCtx>(async (_req, ctx) => {
   const session = await ownedSession(user.id, id);
   if (session.feedback) return NextResponse.json({ feedback: session.feedback });
   if (!session.messages.some((m) => m.role === "user")) throw new ApiError(400, "no_answers", "Answer at least one question before ending the interview.");
-  aiQuota(user.id);
+  await aiQuota(user.id);
   const { result } = await interviewFeedback(session.role, session.mode, session.messages, user);
   const db = await getDb();
   await db.update(schema.interviewSessions).set({ feedback: result, score: result.score, updatedAt: new Date() }).where(eq(schema.interviewSessions.id, id));

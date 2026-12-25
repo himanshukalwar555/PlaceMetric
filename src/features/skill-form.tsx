@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/primitives";
 import { api } from "@/lib/client";
+import { toastError } from "./toast-error";
 
 export function SkillForm({ roles, defaultRole }: { roles: string[]; defaultRole?: string }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function SkillForm({ roles, defaultRole }: { roles: string[]; defaultRole
           toast.success("Skill analysis ready");
           router.refresh();
         } catch (err) {
-          toast.error(err instanceof Error ? err.message : "Analysis failed");
+          toastError(err, "Analysis failed");
         } finally {
           setLoading(false);
         }

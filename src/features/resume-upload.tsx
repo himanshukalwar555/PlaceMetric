@@ -5,7 +5,9 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/primitives";
+import { responseError } from "@/lib/client";
 import { cn } from "@/lib/utils";
+import { toastError } from "./toast-error";
 
 export function ResumeUpload({ hasExisting }: { hasExisting: boolean }) {
   const router = useRouter();
@@ -34,16 +36,13 @@ export function ResumeUpload({ hasExisting }: { hasExisting: boolean }) {
     setLoading(true);
     try {
       const res = await fetch("/api/resume", { method: "POST", body: fd });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.error?.message ?? "Analysis failed. Try again.");
-      }
+      if (!res.ok) throw await responseError(res, "Analysis failed. Try again.");
       toast.success("Resume analysed");
       setFile(null);
       setText("");
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Analysis failed. Try again.");
+      toastError(e, "Analysis failed. Try again.");
     } finally {
       setLoading(false);
     }

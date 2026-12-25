@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { api } from "@/lib/client";
+import { toastError } from "./toast-error";
 
 /** Button that POSTs to an endpoint, toasts the outcome and refreshes server data. */
 export function RunButton({ url, json, label, busyLabel, success, method = "POST", ...props }: ButtonProps & { url: string; json?: unknown; label: string; busyLabel?: string; success?: string; method?: string }) {
@@ -20,7 +21,7 @@ export function RunButton({ url, json, label, busyLabel, success, method = "POST
           if (success) toast.success(success);
           router.refresh();
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "That didn't work. Try again.");
+          toastError(e, "That didn't work. Try again.");
         } finally {
           setLoading(false);
         }

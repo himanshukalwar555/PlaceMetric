@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Panel, PanelHeader, ScoreDial, Textarea } from "@/components/ui/primitives";
 import type { JobMatch } from "@/lib/ai/schemas";
 import { api } from "@/lib/client";
+import { toastError } from "./toast-error";
 
 const VERDICT = { strong_match: "Strong match", good_match: "Good match", stretch: "Stretch role", poor_match: "Weak match" };
 
@@ -30,7 +31,7 @@ export function JobMatchTool({ latest }: { latest: JobMatch | null }) {
               setJd("");
               router.refresh();
             } catch (err) {
-              toast.error(err instanceof Error ? err.message : "Match failed");
+              toastError(err, "Match failed");
             } finally {
               setLoading(false);
             }

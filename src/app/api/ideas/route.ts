@@ -12,7 +12,7 @@ export const maxDuration = 60;
 export const POST = route(async (req) => {
   const user = await requireApiUser();
   const { interest, difficulty } = await readJson(req, ideasRequest);
-  aiQuota(user.id);
+  await aiQuota(user.id);
   const resume = await latestResume(user.id);
   const { ideas } = await generateIdeas(resume?.content ?? "", interest, difficulty, user);
   const db = await getDb();

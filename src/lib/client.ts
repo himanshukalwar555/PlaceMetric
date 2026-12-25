@@ -6,6 +6,12 @@ export class ClientApiError extends Error {
   }
 }
 
+/** The error for a failed response, with the server's message if it sent one. */
+export async function responseError(res: Response, fallback: string) {
+  const e = (await res.json().catch(() => null))?.error;
+  return new ClientApiError(res.status, e?.code ?? "network_error", e?.message ?? fallback, e?.fields);
+}
+
 /** JSON fetch wrapper that surfaces the server's error message. */
 export async function api<T>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
@@ -14,10 +20,6 @@ export async function api<T>(url: string, init?: RequestInit & { json?: unknown 
     headers: json !== undefined ? { "content-type": "application/json", ...rest.headers } : rest.headers,
     body: json !== undefined ? JSON.stringify(json) : rest.body,
   });
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    const e = body?.error;
-    throw new ClientApiError(res.status, e?.code ?? "network_error", e?.message ?? "We couldn't reach the server. Check your connection and try again.", e?.fields);
-  }
+  if (!res.ok) throw await responseError(res, "We couldn't reach the server. Check your connection and try again.");
   return res.json() as Promise<T>;
 }

@@ -1,12 +1,23 @@
 import "server-only";
 import { env } from "./env";
 import { ApiError } from "./http";
-import { rateLimit } from "./rate-limit";
+import { getDb } from "./db";
+import { countRequest, limitMessage, LIMITS, type Limit } from "./limits";
 import { latestResume } from "./data";
 
-export function aiQuota(userId: string) {
-  rateLimit(`ai:${userId}`, env.AI_RATE_LIMIT_PER_MINUTE);
+async function enforce(limit: Limit) {
+  const { allowed, retryAfter } = await countRequest(await getDb(), limit);
+  if (!allowed) throw new ApiError(429, "rate_limited", limitMessage(limit, retryAfter), { "retry-after": String(retryAfter) });
 }
+
+/** Uses up one of the day's requests, so call it after the cheap checks that can refuse a request. */
+export async function aiQuota(userId: string) {
+  // The minute first, so that a request it refuses does not count towards the day.
+  await enforce(LIMITS.aiMinute(userId, env.AI_RATE_LIMIT_PER_MINUTE));
+  await enforce(LIMITS.aiDay(userId, env.AI_DAILY_LIMIT));
+}
+
+export const supportQuota = (userId: string) => enforce(LIMITS.support(userId));
 
 export async function requireResume(userId: string) {
   const r = await latestResume(userId);

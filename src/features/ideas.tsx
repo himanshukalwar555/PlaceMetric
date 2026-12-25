@@ -2,11 +2,11 @@
 import { Bookmark, BookmarkCheck, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Field, Input, Panel, PanelHeader, Select } from "@/components/ui/primitives";
 import type { ProjectIdea } from "@/lib/ai/schemas";
 import { api } from "@/lib/client";
+import { toastError } from "./toast-error";
 
 type Row = { id: string; idea: ProjectIdea; saved: boolean };
 
@@ -50,7 +50,7 @@ export function IdeasLab({ saved: initialSaved }: { saved: Row[] }) {
       await api(`/api/ideas/${r.id}`, { method: "PATCH", json: { saved: next.saved } });
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't update");
+      toastError(e, "Couldn't update");
     }
   }
 
@@ -67,7 +67,7 @@ export function IdeasLab({ saved: initialSaved }: { saved: Row[] }) {
               const r = await api<{ ideas: Row[] }>("/api/ideas", { method: "POST", json: { interest, difficulty } });
               setIdeas(r.ideas);
             } catch (err) {
-              toast.error(err instanceof Error ? err.message : "Couldn't generate ideas");
+              toastError(err, "Couldn't generate ideas");
             } finally {
               setLoading(false);
             }

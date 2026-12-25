@@ -10,8 +10,8 @@ export const maxDuration = 60;
 
 export const POST = route(async () => {
   const user = await requireApiUser();
-  aiQuota(user.id);
   const resume = await requireResume(user.id);
+  await aiQuota(user.id);
   const { result, provider } = await careerInsights(resume.content, await getProfile(user.id), user);
   const db = await getDb();
   const [row] = await db.insert(schema.careerInsights).values({ userId: user.id, result, provider }).returning();
