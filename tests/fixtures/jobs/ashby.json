@@ -1,0 +1,324 @@
+{
+ "jobs": [
+  {
+   "id": "c4bb3b2c-7608-4d57-8761-650b4222ac13",
+   "title": "Product Manager",
+   "department": "Product",
+   "team": "Product",
+   "employmentType": "FullTime",
+   "location": "Bengaluru",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-11-19T08:33:12.352+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Karnataka",
+     "addressCountry": "India",
+     "addressLocality": "Bengaluru"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/sarvam/c4bb3b2c-7608-4d57-8761-650b4222ac13",
+   "applyUrl": "https://jobs.ashbyhq.com/sarvam/c4bb3b2c-7608-4d57-8761-650b4222ac13/application",
+   "descriptionPlain": "About Sarvam\n\nSarvam is building the bedrock of Sovereign AI for India. The company is developing India's full-stack sovereign AI platform, building across research, models, infrastructure and applications with a singular focus on making AI genuinely work for India. Sarvam works with leading enterprises and public institutions and is backed by Lightspeed, Peak XV, and Khosla Ventures. Sarvam partners with India's leading brands, including Tata Capital, SBI Life, CRED, IDFC, and LIC.\n\n \n\nAbout th\n3–7 years of product building experience, have shipped products at meaningful scale at strong B2C or B2B companies in India, and have real, hands-on familiarity",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "3abf96ca-2937-4290-9d23-5208aece08b2",
+   "title": "Full-Stack Engineer - Ads Engine",
+   "department": "Engineering & Product",
+   "team": "Creative Ads",
+   "employmentType": "FullTime",
+   "location": "Remote",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "Europe",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "European Union"
+      }
+     }
+    },
+    {
+     "location": "Switzerland",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "Switzerland"
+      }
+     }
+    },
+    {
+     "location": "United Kingdom",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "United Kingdom"
+      }
+     }
+    },
+    {
+     "location": "Netherlands",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "Netherlands"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-11-02T05:31:03.633+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {}
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2",
+   "applyUrl": "https://jobs.ashbyhq.com/ElevenLabs/3abf96ca-2937-4290-9d23-5208aece08b2/application",
+   "descriptionPlain": "ABOUT ELEVENLABS\n\nElevenLabs is an AI research and product company transforming how we interact with technology.\n\nWe launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of the world's most prominent, including Andreessen Horowitz, ICONIQ Growth and Sequoia. We've raised $781M in funding and our last valuation was $22",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "cad55156-d34b-4071-9c0f-c730a1d09d55",
+   "title": "Senior Infrastructure Engineer - Postgres",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "United States",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [
+    {
+     "location": "Canada",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "Ontario",
+       "addressCountry": "Canada",
+       "addressLocality": "Toronto"
+      }
+     }
+    },
+    {
+     "location": "United Kingdom",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "England",
+       "addressCountry": "United Kingdom",
+       "addressLocality": "London"
+      }
+     }
+    },
+    {
+     "location": "Australia",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "New South Wales",
+       "addressCountry": "Australia",
+       "addressLocality": "Sydney"
+      }
+     }
+    },
+    {
+     "location": "The Netherlands",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "Netherlands",
+       "addressCountry": "Netherlands",
+       "addressLocality": "Amsterdam"
+      }
+     }
+    },
+    {
+     "location": "India",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "India",
+       "addressCountry": "India",
+       "addressLocality": "Bengaluru"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2025-11-20T04:15:43.357+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "CA",
+     "addressCountry": "United States",
+     "addressLocality": "San Francisco"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/clickhouse/cad55156-d34b-4071-9c0f-c730a1d09d55",
+   "applyUrl": "https://jobs.ashbyhq.com/clickhouse/cad55156-d34b-4071-9c0f-c730a1d09d55/application",
+   "descriptionPlain": "ClickHouse is expanding its cloud data platform across AWS, GCP, and Azure—adding new capabilities that connect and extend Postgres and ClickHouse for modern data workloads. We’re hiring a Senior SRE / Senior Infrastructure Engineer to own reliability, automation, and operations as these services scale globally.\n\nYou’ll be at the center of how we run and evolve our next-generation data platform—building the automation, observability, and operational rigor that ensure a fast, secure, and dependab",
+   "compensation": {
+    "compensationTierSummary": "$170K – $250K • Offers Equity • Multiple Ranges",
+    "scrapeableCompensationSalarySummary": "$170K - $250K",
+    "compensationTiers": [
+     {
+      "id": "38ff49c0-adf3-481e-807f-83d99f1b8ad7",
+      "tierSummary": "$190K – $250K • Offers Equity",
+      "title": "US Premium (SF, NYC, Seattle)",
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "aae83450-cbd0-4096-bdce-b84e8db01610",
+        "summary": "Offers Equity",
+        "compensationType": "EquityCashValue",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "d39407af-bbd4-46ba-b47d-daa2b9a335aa",
+        "summary": "$190K – $250K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 190000,
+        "maxValue": 250000
+       }
+      ]
+     },
+     {
+      "id": "2fc90f82-9d14-4c6b-8ec4-8343462309f4",
+      "tierSummary": "$170K – $220K • Offers Equity",
+      "title": "All other US locations",
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "d59ae371-f0f5-44fb-a2bf-64e61cf081b0",
+        "summary": "Offers Equity",
+        "compensationType": "EquityCashValue",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "be944ef5-df04-4d77-baf8-cf4d69a496a8",
+        "summary": "$170K – $220K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 170000,
+        "maxValue": 220000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityCashValue",
+      "minValue": null,
+      "maxValue": null,
+      "interval": "1 YEAR"
+     },
+     {
+      "minValue": 170000,
+      "maxValue": 250000,
+      "currencyCode": "USD",
+      "interval": "1 YEAR",
+      "compensationType": "Salary"
+     }
+    ]
+   }
+  },
+  {
+   "id": "b942f43e-6684-47f5-8caf-36af4cbfa7e8",
+   "title": "Sr. Backend Engineer",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "India",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-18T22:34:23.061+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": null,
+   "jobUrl": "https://jobs.ashbyhq.com/zapier/b942f43e-6684-47f5-8caf-36af4cbfa7e8",
+   "applyUrl": "https://jobs.ashbyhq.com/zapier/b942f43e-6684-47f5-8caf-36af4cbfa7e8/application",
+   "descriptionPlain": "AI AT ZAPIER\n\nAt Zapier https://zapier.com/about, we build and use automation every day to make work more efficient, creative, and human. So if you’re using AI tools while applying here - that’s great! We just ask that you use them responsibly and transparently.\n\nCheck out our guidance on How to Collaborate with AI During Zapier’s Hiring Process https://zapier.com/l/jobs/ai-at-zapier, including how to use AI tools like ChatGPT, Claude, Gemini, or others during our hiring process - and when not t",
+   "compensation": {
+    "compensationTierSummary": "₹64,10,100 – ₹96,15,100 • Offers Equity • Offers Bonus",
+    "scrapeableCompensationSalarySummary": "₹64,10,100 - ₹96,15,100",
+    "compensationTiers": [
+     {
+      "id": "e345deec-7d64-421b-a830-409c29e5cdc9",
+      "tierSummary": "Base Salary ₹64,10,100 – ₹96,15,100 • Offers Equity • Offers Bonus",
+      "title": "India",
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "2df63715-23b8-49f3-8c87-ef6dd4a7c421",
+        "summary": "Offers Equity",
+        "compensationType": "EquityPercentage",
+        "interval": "NONE",
+        "currencyCode": null,
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "1b8c9d76-3827-4a45-bb09-924324dccf0b",
+        "summary": "Offers Bonus",
+        "compensationType": "Bonus",
+        "interval": "1 YEAR",
+        "currencyCode": "INR",
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "e9b082ab-bc50-40ba-9cae-183f6f781cf5",
+        "summary": "Base Salary ₹64,10,100 – ₹96,15,100",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "INR",
+        "minValue": 6410100,
+        "maxValue": 9615100
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityPercentage",
+      "interval": "NONE",
+      "currencyCode": null,
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Bonus",
+      "interval": "1 YEAR",
+      "currencyCode": "INR",
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "INR",
+      "minValue": 6410100,
+      "maxValue": 9615100
+     }
+    ]
+   }
+  }
+ ],
+ "apiVersion": "1"
+}

@@ -26,7 +26,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
 - **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
-- **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations and deploys to Vercel, multi-stage Docker image with a health check
+- **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations, deploys to Vercel and the job sync, multi-stage Docker image with a health check
 
 ## Architecture
 
@@ -49,6 +49,9 @@ Browser
                              and records each attempt in llm_calls, without its content
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
+
+GitHub Actions, twice a day ──▶ scripts/sync-jobs.ts ──▶ jobs, job_sync_runs
+     company boards (Greenhouse, Lever, Ashby) and JSearch, then the cleanup
 ```
 
 The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. The second model helps when the first one is at its limit, because Groq counts rate limits per model. Without `GROQ_API_KEY`, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the models in use, such as `"ai":"groq-primary,groq-secondary"`, or `"offline"`, and `llm_calls` records which one answered.
@@ -57,6 +60,7 @@ NVIDIA NIM can be added as a last step in local development by setting `NVIDIA_A
 
 **Key design decisions**
 
+- **Job listings come only from public or licensed APIs.** The company boards in `src/lib/jobs/boards.ts` are read in full; JSearch adds a broad search within its free quota: at most 5 requests a day, counted in `job_sync_runs`, rotating over 10 roles × 7 places with the roles people chose first. A listing is kept only if its title names one of our 10 roles and it is in India or remote from India. What a source does not say (salary, work mode, experience) stays unknown. When a board and JSearch have the same opening, the board's is shown.
 - **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Unit tests hold its output to the Zod schemas a model's has to fit. Quizzes are the exception: each question is checked, but two of the banks have 6 questions instead of 8. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
 - **Graceful degradation.** Each model in the chain gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. The schemas also hold the instructions that code can check, such as one score for each resume section or 8 questions in a quiz, so ignoring one leads to the repair. After any other failure the next model is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes model only while none of it has been shown.
 - **Retired models.** Providers drop models without much notice. A 404 or 410 is logged as `ai_model_gone` and never retried, `/api/health` leaves that provider out, and `npm run doctor` fails if a configured model is no longer listed. `npm run ai:probe` compares replacements on the app's own prompts and schemas.
@@ -92,7 +96,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | Variable | Required | Description |
 |---|---|---|
 | `DATABASE_URL` | prod | Neon pooled connection string (host contains `-pooler`). Used in production, and in development only with `npm run dev:neon`. |
-| `DATABASE_URL_DIRECT` | for migrations | Neon direct connection string, used by `npm run db:migrate` and `npm run doctor`. |
+| `DATABASE_URL_DIRECT` | for migrations | Neon direct connection string, used by `npm run db:migrate`, `npm run jobs:sync` and `npm run doctor`. |
 | `DB_TARGET` | no | Development only. `remote` uses `DATABASE_URL` (set by `npm run dev:neon`); anything else uses local PGlite. |
 | `AUTH_SECRET` | prod | ≥32 random chars for signing sessions. |
 | `BETTER_AUTH_URL` | prod | Site base URL with no path; `https://` in production. |
@@ -124,6 +128,9 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 | `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
 
+| `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
+| `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
+
 ## Project structure
 
 ```
@@ -148,7 +155,8 @@ src/
     auth/              Better Auth setup, session helpers, roles, client IP, browser client
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     email/             sending through Resend, React Email templates
-    jobs/              saving a job to the tracker, matching one opening across sources, salary labels
+    jobs/              saving a job to the tracker, salary labels; the sync: boards.ts (companies),
+                       sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup)
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages
@@ -158,9 +166,9 @@ src/
   instrumentation.ts   validates the environment when the server starts
   middleware.ts        sends visitors without a session cookie to /login
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe
-tests/                 Vitest suites; the resumes in fixtures/ are invented
-.github/workflows/     checks, migrations and deploy
+scripts/               doctor, migrate, build-ci, ai-probe, sync-jobs, verify-boards
+tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
+.github/workflows/     checks, migrations and deploy; the job sync
 ```
 
 ## Deploy
@@ -172,9 +180,17 @@ Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
 4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and a Groq model in use. With nothing pending, it goes out without approval.
 
-GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`. Environment `production` with a required reviewer.
+GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`, `JSEARCH_API_KEY`. Environment `production` with a required reviewer.
 
 Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`, and `GROQ_API_KEY`. The app refuses to start if a required variable is missing or any is malformed; without `GROQ_API_KEY` it runs on the offline engine, and the smoke test fails. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
+
+### Job sync
+
+`.github/workflows/sync-jobs.yml` runs at 01:47 and 13:47 UTC, or by hand from the Actions tab (**Sync jobs** > **Run workflow**). Two runs never overlap. If a source, a single board or the cleanup fails, the rest still runs, and then the run ends red and names what failed.
+
+The same run closes listings not seen for 14 days and deletes them after 45, except those in anyone's tracker. It also deletes AI call records older than 90 days and rate limit counters older than 2 days.
+
+**GitHub turns off scheduled workflows in a public repository after 60 days without activity.** Listings then go out of date and are no longer cleaned up. To start the schedule again, open **Actions** > **Sync jobs** > **Enable workflow**. A commit within the 60 days keeps it on.
 
 ## Security notes
 
@@ -196,6 +212,6 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
 - [x] AI and support rate limits in Postgres, shared by every instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
-- [ ] Replace demo jobs with a real source (licensed job APIs)
+- [ ] First run of the job sync against the production database
 - [x] Email verification and password reset (Resend)
 - [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data

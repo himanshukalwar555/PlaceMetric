@@ -1,0 +1,32 @@
+name: Sync jobs
+
+# 07:17 and 19:17 in India (01:47 and 13:47 UTC). Not on the hour, when GitHub starts scheduled runs late.
+# GitHub turns the schedule off after 60 days without activity in the repository: see Deploy in the README.
+on:
+  schedule:
+    - cron: "47 1 * * *"
+    - cron: "47 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two at once. The script also takes a lock in the database, which covers a run from a PC.
+concurrency:
+  group: sync-jobs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Also cleans up. Exits with 1, so that the run is red, if any source or the cleanup fails.
+      - run: npm run jobs:sync -- --apply
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}

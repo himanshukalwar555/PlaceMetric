@@ -14,6 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "doctor": "tsx scripts/doctor.ts",
     "ai:probe": "tsx scripts/ai-probe.ts",
+    "jobs:sync": "tsx scripts/sync-jobs.ts",
+    "jobs:verify-boards": "tsx scripts/verify-boards.ts",
     "dev:neon": "cross-env DB_TARGET=remote next dev"
   },
   "dependencies": {
