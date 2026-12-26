@@ -69,7 +69,7 @@ describe("the tracker", () => {
 
 describe("job site cards", () => {
   const profile = { targetRoles: ["Data Analyst"], preferredLocations: ["Pune"] };
-  it.each([[JobSiteStrip, "Data Analyst jobs in Pune"], [JobSiteCard, "See the latest openings on job sites"], [NoJobs, "No matches here yet. Try these sites for Data Analyst jobs in Pune."]] as const)("%o links out in new tabs without tracking", (component, text) => {
+  it.each([[JobSiteStrip, "Data Analyst jobs (from your profile) in Pune"], [JobSiteCard, "See the latest openings on job sites"], [NoJobs, "No matches here yet. Try these sites for Data Analyst jobs (from your profile) in Pune."]] as const)("%o links out in new tabs without tracking", (component, text) => {
     const html = renderToStaticMarkup(createElement(NuqsTestingAdapter, null, createElement(component, { profile })));
     expect(html).toContain(text);
     expect(links(html).map((l) => /Search on \w+/.exec(l)?.[0])).toEqual(["Search on LinkedIn", "Search on Naukri", "Search on Indeed"]);

@@ -43,15 +43,15 @@ const REMOTE = ["https://www.linkedin.com/jobs/search/?keywords=Data+Scientist+r
 describe.each([["strip", JobSiteStrip], ["card", JobSiteCard], ["empty state", NoJobs]] as const)("the job site %s", (_, card) => {
   it.each(["city", "mode"])("follows Remote being chosen as %s and taken back", async (filter) => {
     await show(card);
-    expect(text()).toContain("Data Scientist jobs in Bengaluru");
+    expect(text()).toContain("Data Scientist jobs (from your profile) in Bengaluru");
     expect(hrefs()).toEqual(HOME);
 
     await choose(filter, filter === "city" ? "Remote" : "remote");
-    expect(text()).toContain("remote Data Scientist jobs");
+    expect(text()).toContain("remote Data Scientist jobs (from your profile)");
     expect(hrefs()).toEqual(REMOTE);
 
     await choose(filter, "");
-    expect(text()).toContain("Data Scientist jobs in Bengaluru");
+    expect(text()).toContain("Data Scientist jobs (from your profile) in Bengaluru");
     expect(text()).not.toContain("remote");
     expect(hrefs()).toEqual(HOME);
   });
@@ -59,9 +59,27 @@ describe.each([["strip", JobSiteStrip], ["card", JobSiteCard], ["empty state", N
   it("follows the role and the city, starting from the filters in the URL", async () => {
     await show(card, "?city=Remote&role=Data+Analyst");
     expect(text()).toContain("remote Data Analyst jobs");
+    expect(text()).not.toContain("profile");
     await choose("city", "Pune");
     await choose("role", "Product Manager");
     expect(text()).toContain("Product Manager jobs in Pune");
     expect(hrefs()).toEqual(["https://www.linkedin.com/jobs/search-results/?keywords=Product+Manager&geoId=114806696", "https://www.naukri.com/product-manager-jobs-in-pune", "https://in.indeed.com/jobs?q=Product+Manager&l=Pune"]);
+  });
+
+  it("names the profile's role only until the role filter is touched, and searches for no role with All roles", async () => {
+    await show(card, "?city=Pune");
+    expect(box.querySelector<HTMLSelectElement>("#job-role")!.selectedOptions[0]!.textContent).toBe("All roles");
+    expect(text()).toContain("Data Scientist jobs (from your profile) in Pune");
+
+    await choose("role", "Data Analyst");
+    await choose("role", "any");
+    expect(box.querySelector<HTMLSelectElement>("#job-role")!.selectedOptions[0]!.textContent).toBe("All roles");
+    expect(text()).toMatch(/(?:for|Search) jobs in Pune/);
+    expect(hrefs()).toEqual(["https://www.linkedin.com/jobs/search-results/?geoId=114806696", "https://www.naukri.com/jobs-in-pune", "https://in.indeed.com/jobs?l=Pune"]);
+
+    await choose("city", "Remote");
+    expect(text()).toMatch(/(?:for|Search) remote jobs/);
+    expect(text()).not.toMatch(/Data|profile/);
+    expect(hrefs()).toEqual(["https://www.linkedin.com/jobs/search/?keywords=remote&location=India", "https://www.naukri.com/remote-jobs", "https://in.indeed.com/jobs?l=Remote"]);
   });
 });

@@ -265,6 +265,8 @@ describe("the URL", () => {
     const params = { q: "java & go", role: "Data Analyst", city: "Delhi NCR", mode: "hybrid", type: "contract", exp: "any", posted: "any", salary: 10, source: "sites", status: "all", page: 3 } as const;
     expect(load(jobsUrl(params).split("?")[1]!)).toEqual(params);
     expect(jobsUrl({ posted: "90", page: 1 })).toBe("/jobs");
+    expect(jobsUrl({ role: "any", page: 2 })).toBe("/jobs?role=any&page=2");
+    expect(load("role=any").role).toBe("any");
   });
 
   it("starts students at entry level, and nobody else", () => expect([defaultLevel("student"), defaultLevel("professional"), defaultLevel(null)]).toEqual(["entry", "any", "any"]));
@@ -301,19 +303,28 @@ describe("links to job sites", () => {
   });
 
   it("are https on the three sites for every role, place and mode", () => {
-    for (const r of ROLE_OPTIONS) for (const city of [...LOCATION_OPTIONS, null]) for (const mode of ["remote", null] as const) expect(urls({ role: r, city, mode }).map((u) => new URL(u).origin)).toEqual(["https://www.linkedin.com", "https://www.naukri.com", "https://in.indeed.com"]);
+    for (const r of [...ROLE_OPTIONS, "any"] as const) for (const city of [...LOCATION_OPTIONS, null]) for (const mode of ["remote", null] as const) expect(urls({ role: r, city, mode }).map((u) => new URL(u).origin)).toEqual(["https://www.linkedin.com", "https://www.naukri.com", "https://in.indeed.com"]);
   });
 
   it("use the filters first, then the profile", () => {
     const profile = { targetRoles: ["Product Manager"], preferredLocations: ["Remote", "Chennai"] };
     const text = (filters: Partial<Filters>, p: typeof profile | null = profile) => targetText(target(filters, p));
     expect(text({ role, city: "Remote" })).toBe("remote Data Analyst jobs");
-    expect(text({ mode: "remote" })).toBe("remote Product Manager jobs");
-    expect(text({ mode: "remote", city: "Pune" })).toBe("remote Product Manager jobs in Pune");
-    expect(text({})).toBe("Product Manager jobs in Chennai");
-    expect(text({}, null)).toBe("Software Engineer jobs in India");
+    expect(text({ mode: "remote" })).toBe("remote Product Manager jobs (from your profile)");
+    expect(text({ mode: "remote", city: "Pune" })).toBe("remote Product Manager jobs (from your profile) in Pune");
+    expect(text({})).toBe("Product Manager jobs (from your profile) in Chennai");
+    expect(text({}, null)).toBe("jobs in India");
     const onlyRemote = { ...profile, preferredLocations: ["Remote"] };
-    expect(text({}, onlyRemote)).toBe("remote Product Manager jobs");
-    expect(text({ mode: "onsite" }, onlyRemote)).toBe("Product Manager jobs in India");
+    expect(text({}, onlyRemote)).toBe("remote Product Manager jobs (from your profile)");
+    expect(text({ mode: "onsite" }, onlyRemote)).toBe("Product Manager jobs (from your profile) in India");
+  });
+
+  it("take nothing from the profile once a role or All roles is chosen", () => {
+    const profile = { targetRoles: ["Product Manager"], preferredLocations: ["Chennai"] };
+    const text = (filters: Partial<Filters>) => targetText(target(filters, profile));
+    expect([text({ role }), text({ role: "any" }), text({ role: "any", city: "Pune" })]).toEqual(["Data Analyst jobs in India", "jobs in India", "jobs in Pune"]);
+    expect([text({ role: "any", mode: "remote" }), text({ role: "any", city: "Remote" }), text({ role: "any", city: "Pune", mode: "remote" })]).toEqual(["remote jobs", "remote jobs", "remote jobs in Pune"]);
+    expect(urls({ role: "any" })).toEqual(["https://www.linkedin.com/jobs/search/?location=India", "https://www.naukri.com/jobs-in-india", "https://in.indeed.com/jobs?l=India"]);
+    expect(urls({ role: "any", city: "Pune", mode: "remote" })).toEqual(["https://www.linkedin.com/jobs/search-results/?keywords=remote&geoId=114806696", "https://www.naukri.com/remote-jobs-in-pune", "https://in.indeed.com/jobs?q=remote&l=Pune"]);
   });
 });

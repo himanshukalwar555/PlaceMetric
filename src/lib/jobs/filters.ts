@@ -19,10 +19,13 @@ export type ApplicationStatus = keyof typeof STATUS_LABELS;
 
 const keysOf = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as T[];
 export const STATUSES = keysOf(STATUS_LABELS);
-/** Null from the literal lists means "any". `exp` also has a written-out "any", because without it the profile decides. */
+/**
+ * Null from the literal lists means "any". `role` and `exp` also have a written-out "any", because without a value the profile
+ * decides: `exp` for the list, `role` only for the links to job sites.
+ */
 export const jobParams = {
   q: parseAsString.withDefault(""),
-  role: parseAsStringLiteral(ROLE_OPTIONS),
+  role: parseAsStringLiteral([...ROLE_OPTIONS, "any"]),
   city: parseAsStringLiteral(LOCATION_OPTIONS),
   mode: parseAsStringLiteral(keysOf(MODE_LABELS)),
   type: parseAsStringLiteral(keysOf(TYPE_LABELS)),

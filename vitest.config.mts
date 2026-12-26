@@ -15,6 +15,8 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     // 8 files each start an embedded Postgres. With more at once a PC with 8 GB swaps, and tests time out.
     maxWorkers: 4,
+    // Starting those databases together can take more than the default 10 seconds.
+    hookTimeout: 60_000,
     // The on-disk module cache goes stale after `next build` and every suite then
     // fails before running. The suite is fast enough not to need it.
     fsModuleCache: false,

@@ -16,10 +16,10 @@ export function JobFilters({ roles, cities, defaultExp }: { roles: readonly stri
   const set = (change: { [K in keyof JobParams]?: JobParams[K] | null }) => void setParams({ ...change, page: null });
   const changed = Object.keys(CLEARED).some((k) => k !== "page" && params[k as keyof JobParams] !== jobParams[k as keyof JobParams].parseServerSide(undefined));
 
-  const choice = (key: "role" | "city" | "mode" | "type" | "source", label: string, any: string, options: [string, string][]) => (
+  const choice = (key: "role" | "city" | "mode" | "type" | "source", label: string, any: string, options: [string, string][], none = "") => (
     <Field label={label} htmlFor={`job-${key}`}>
-      <Select id={`job-${key}`} value={params[key] ?? ""} onChange={(e) => set({ [key]: e.target.value || null })}>
-        <option value="">{any}</option>
+      <Select id={`job-${key}`} value={params[key] ?? none} onChange={(e) => set({ [key]: e.target.value || null })}>
+        <option value={none}>{any}</option>
         {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </Select>
     </Field>
@@ -31,7 +31,8 @@ export function JobFilters({ roles, cities, defaultExp }: { roles: readonly stri
         <Field label="Search" htmlFor="job-q" className="col-span-2 md:col-span-3 lg:col-span-1">
           <Input id="job-q" type="search" maxLength={100} placeholder="Title or skill" value={params.q} onChange={(e) => void setParams({ q: e.target.value || null, page: null }, { limitUrlUpdates: debounce(400) })} />
         </Field>
-        {choice("role", "Role", "All roles", roles.map((r) => [r, r]))}
+        {/* "All roles" is written out, so that the job site links can tell it from a filter nobody touched. */}
+        {choice("role", "Role", "All roles", roles.map((r) => [r, r]), "any")}
         {choice("city", "City", "All cities", cities.map((c) => [c, c]))}
         <Field label="Experience" htmlFor="job-exp">
           <Select id="job-exp" value={params.exp ?? defaultExp} onChange={(e) => set({ exp: e.target.value as Level | "any" })}>

@@ -66,7 +66,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const defaultExp = defaultLevel(profile?.status);
   const { role, exp, ...rest } = params;
   const level = exp ?? defaultExp;
-  const result = await searchJobs(db, user.id, { ...rest, roles: role ? [role] : [], exp: level }, params.page, skills);
+  const result = await searchJobs(db, user.id, { ...rest, roles: role && role !== "any" ? [role] : [], exp: level }, params.page, skills);
   // Only what the job site cards need goes to the browser.
   const wishes = profile && { targetRoles: profile.targetRoles, preferredLocations: profile.preferredLocations };
 
