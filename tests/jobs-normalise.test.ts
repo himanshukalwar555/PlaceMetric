@@ -202,7 +202,7 @@ describe("a listing", () => {
   });
 
   it("stays fast on hostile text", () => {
-    for (const piece of ["<", "<li ", "&#", "1 to ", "9 years ", "ai ", "experience ", "hybrid ", "\n ", "<script>"]) {
+    for (const piece of ["<", "<li ", "<br ", "<a ", "<script ", "&#", "1 to ", "9 years ", "ai ", "experience ", "hybrid ", "\n ", "<script>"]) {
       const text = piece.repeat(40_000 / piece.length);
       const started = performance.now();
       toListing(raw({ title: text, description: htmlToText(text) || "x" }));

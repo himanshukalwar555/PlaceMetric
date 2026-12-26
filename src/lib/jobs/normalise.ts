@@ -145,13 +145,14 @@ export function decodeEntities(text: string) {
 export const cleanText = (text: string) =>
   text.replaceAll("\0", "").replace(/\r\n?/g, "\n").replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 
+/** A tag ends before the next "<", and an unclosed script runs to the end: otherwise unclosed tags take quadratic time. */
 export function htmlToText(html: string) {
   const text = html
-    .replace(/<(script|style)\b[^>]*>[^]*?<\/\1>/gi, "")
+    .replace(/<(script|style)\b[^<>]*>[^]*?(?:<\/\1>|$)/gi, "")
     .replace(/\s+/g, " ")
-    .replace(/<li\b[^>]*>/gi, "\n- ")
-    .replace(/<br\b[^>]*>|<\/(?:p|div|ul|ol|h[1-6]|tr)>/gi, "\n")
-    .replace(/<\/?[a-z][^>]*>/gi, "");
+    .replace(/<li\b[^<>]*>/gi, "\n- ")
+    .replace(/<br\b[^<>]*>|<\/(?:p|div|ul|ol|h[1-6]|tr)>/gi, "\n")
+    .replace(/<\/?[a-z][^<>]*>/gi, "");
   return cleanText(decodeEntities(text));
 }
 
