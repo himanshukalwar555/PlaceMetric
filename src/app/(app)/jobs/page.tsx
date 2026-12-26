@@ -13,7 +13,6 @@ import { recentMatches, resumeSkills } from "@/lib/data";
 import { getDb } from "@/lib/db";
 import { defaultLevel, jobsUrl, LEVEL_LABELS, loadJobParams, POSTED_LABELS, STATUS_LABELS, STATUSES, type JobParams } from "@/lib/jobs/filters";
 import { searchJobs, trackedJobs, trackerCounts, type Tracker } from "@/lib/jobs/search";
-import { searchTarget } from "@/lib/jobs/search-links";
 import { getProfile, LOCATION_OPTIONS, ROLE_OPTIONS } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +67,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const { role, exp, ...rest } = params;
   const level = exp ?? defaultExp;
   const result = await searchJobs(db, user.id, { ...rest, roles: role ? [role] : [], exp: level }, params.page, skills);
-  const target = searchTarget(params, profile);
+  // Only what the job site cards need goes to the browser.
+  const wishes = profile && { targetRoles: profile.targetRoles, preferredLocations: profile.preferredLocations };
 
   return (
     <>
@@ -77,7 +77,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <JobFilters roles={ROLE_OPTIONS} cities={LOCATION_OPTIONS} defaultExp={defaultExp} />
       <div className="mt-6 grid gap-8 xl:grid-cols-[1.25fr_1fr]">
         <section aria-label="Openings" className="min-w-0 space-y-4">
-          <JobSiteStrip target={target} />
+          <JobSiteStrip profile={wishes} />
           <p role="status" className="text-sm text-muted tabular">
             {result.openings} {result.openings === 1 ? "opening" : "openings"} · {level === "any" ? "any level" : LEVEL_LABELS[level]} · {POSTED_LABELS[params.posted].toLowerCase()}
           </p>
@@ -85,10 +85,10 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <>
               <JobList groups={result.groups} />
               <Pagination page={result.page} pages={result.pages} href={(page) => jobsUrl({ ...params, page })} label="Pages of openings" />
-              <JobSiteCard target={target} />
+              <JobSiteCard profile={wishes} />
             </>
           ) : (
-            <NoJobs target={target} />
+            <NoJobs profile={wishes} />
           )}
         </section>
         <section aria-label="Job description match" className="min-w-0">

@@ -1,3 +1,4 @@
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -67,9 +68,9 @@ describe("the tracker", () => {
 });
 
 describe("job site cards", () => {
-  const target = { role: "Data Analyst", city: "Pune" } as const;
+  const profile = { targetRoles: ["Data Analyst"], preferredLocations: ["Pune"] };
   it.each([[JobSiteStrip, "Data Analyst jobs in Pune"], [JobSiteCard, "See the latest openings on job sites"], [NoJobs, "No matches here yet. Try these sites for Data Analyst jobs in Pune."]] as const)("%o links out in new tabs without tracking", (component, text) => {
-    const html = renderToStaticMarkup(createElement(component, { target }));
+    const html = renderToStaticMarkup(createElement(NuqsTestingAdapter, null, createElement(component, { profile })));
     expect(html).toContain(text);
     expect(links(html).map((l) => /Search on \w+/.exec(l)?.[0])).toEqual(["Search on LinkedIn", "Search on Naukri", "Search on Indeed"]);
     for (const l of links(html)) expect(l).toMatch(/^<a href="https:\/\/(?:www\.linkedin|www\.naukri|in\.indeed)\.com\/[^"]*" target="_blank" rel="noopener noreferrer"/);

@@ -271,22 +271,42 @@ describe("the URL", () => {
 });
 
 describe("links to job sites", () => {
-  const urls = (role: string, city: (typeof LOCATION_OPTIONS)[number] | null) => siteLinks({ role, city }).map((l) => l.url);
+  type Filters = Parameters<typeof searchTarget>[0];
+  const none: Filters = { role: null, city: null, mode: null };
+  const target = (filters: Partial<Filters>, profile: Parameters<typeof searchTarget>[1] = null) => searchTarget({ ...none, ...filters }, profile);
+  const urls = (filters: Partial<Filters>) => siteLinks(target(filters)).map((l) => l.url);
+  const role = "Data Analyst";
 
   it("search for the role and place", () => {
-    expect(urls("Data Analyst", "Pune")).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=Pune%2C+India", "https://www.naukri.com/data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst&l=Pune"]);
-    expect(urls("Full-Stack Engineer", "Bengaluru")[1]).toBe("https://www.naukri.com/full-stack-engineer-jobs-in-bangalore");
-    expect(urls("Data Analyst", "Remote")).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=India&f_WT=2", "https://www.naukri.com/remote-data-analyst-jobs", "https://in.indeed.com/jobs?q=Data+Analyst&l=Remote"]);
+    expect(urls({ role, city: "Pune" })).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=Pune%2C+India", "https://www.naukri.com/data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst&l=Pune"]);
+    expect(urls({ role: "Full-Stack Engineer", city: "Bengaluru" })[1]).toBe("https://www.naukri.com/full-stack-engineer-jobs-in-bangalore");
   });
 
-  it("are https on the three sites for every role and place", () => {
-    for (const role of ROLE_OPTIONS) for (const city of [...LOCATION_OPTIONS, null]) expect(urls(role, city).map((u) => new URL(u).origin)).toEqual(["https://www.linkedin.com", "https://www.naukri.com", "https://in.indeed.com"]);
+  it("search for remote work whether it is chosen as city or as work mode, and keep a city", () => {
+    const remote = ["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst+remote&location=India", "https://www.naukri.com/remote-data-analyst-jobs", "https://in.indeed.com/jobs?q=Data+Analyst&l=Remote"];
+    expect(urls({ role, city: "Remote" })).toEqual(remote);
+    expect(urls({ role, mode: "remote" })).toEqual(remote);
+    expect(urls({ role, city: "Pune", mode: "remote" })).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst+remote&location=Pune%2C+India", "https://www.naukri.com/remote-data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst+remote&l=Pune"]);
+  });
+
+  it("leave out on-site and hybrid", () => {
+    for (const mode of ["onsite", "hybrid"] as const) expect(urls({ role, city: "Pune", mode })).toEqual(urls({ role, city: "Pune" }));
+  });
+
+  it("are https on the three sites for every role, place and mode", () => {
+    for (const r of ROLE_OPTIONS) for (const city of [...LOCATION_OPTIONS, null]) for (const mode of ["remote", null] as const) expect(urls({ role: r, city, mode }).map((u) => new URL(u).origin)).toEqual(["https://www.linkedin.com", "https://www.naukri.com", "https://in.indeed.com"]);
   });
 
   it("use the filters first, then the profile", () => {
-    const profile = { targetRoles: ["Product Manager"], preferredLocations: ["Chennai", "Pune"] };
-    expect(targetText(searchTarget({ role: "Data Analyst", city: "Remote" }, profile))).toBe("remote Data Analyst jobs");
-    expect(targetText(searchTarget({ role: null, city: null }, profile))).toBe("Product Manager jobs in Chennai");
-    expect(targetText(searchTarget({ role: null, city: null }, null))).toBe("Software Engineer jobs in India");
+    const profile = { targetRoles: ["Product Manager"], preferredLocations: ["Remote", "Chennai"] };
+    const text = (filters: Partial<Filters>, p: typeof profile | null = profile) => targetText(target(filters, p));
+    expect(text({ role, city: "Remote" })).toBe("remote Data Analyst jobs");
+    expect(text({ mode: "remote" })).toBe("remote Product Manager jobs");
+    expect(text({ mode: "remote", city: "Pune" })).toBe("remote Product Manager jobs in Pune");
+    expect(text({})).toBe("Product Manager jobs in Chennai");
+    expect(text({}, null)).toBe("Software Engineer jobs in India");
+    const onlyRemote = { ...profile, preferredLocations: ["Remote"] };
+    expect(text({}, onlyRemote)).toBe("remote Product Manager jobs");
+    expect(text({ mode: "onsite" }, onlyRemote)).toBe("Product Manager jobs in India");
   });
 });
