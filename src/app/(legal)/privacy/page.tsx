@@ -17,7 +17,8 @@ export default function PrivacyPage() {
           <li><strong>Account:</strong> your name and email address, and a hashed password if you sign up with email. If you continue with Google, we receive your name, email address and profile picture from Google.</li>
           <li><strong>Profile:</strong> what you enter during onboarding and in Settings, such as whether you are a student or working, your college, degree, graduation year, current role, years of experience, target roles and preferred locations.</li>
           <li><strong>Resume text:</strong> the text of each resume you upload or paste, so you can come back to your reports.</li>
-          <li><strong>What you create:</strong> resume reports, skill analyses, learning plans, mock interview transcripts and feedback, assessment results, certificates, saved jobs and applications you track, and messages you send to support.</li>
+          <li><strong>What you create:</strong> resume reports, skill analyses, learning plans, mock interview transcripts and feedback, assessment results, certificates, saved jobs and applications you track with your notes, and messages you send to support.</li>
+          <li><strong>Apply links you open:</strong> when you open a job&apos;s Apply link, we record which job it was and when, so that we can ask whether you applied. The record is deleted with your account, or when the listing is deleted.</li>
           <li><strong>Security data:</strong> the IP address and browser of each signed-in session, and IP addresses used to limit repeated sign-in and sign-up attempts.</li>
         </ul>
       </LegalSection>
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
           <li><strong>Google</strong> handles sign-in if you choose Continue with Google.</li>
         </ul>
         <p>
-          Job listings come from JSearch and from the public job boards that companies run on Greenhouse, Lever and Ashby. We send JSearch only search terms, such as a role and a city, and send the job boards nothing about you. When you choose Apply, you go to the listing&apos;s own site, and that site&apos;s privacy policy applies.
+          Job listings come from JSearch and from the public job boards that companies run on Greenhouse, Lever and Ashby. We send JSearch only search terms, such as a role and a city, and send the job boards nothing about you. When you choose Apply, you go to the listing&apos;s own site, and that site&apos;s privacy policy applies. The Search on LinkedIn, Naukri and Indeed buttons open a search for a role and city on those sites. We don&apos;t record when you use them.
         </p>
       </LegalSection>
 
@@ -77,7 +78,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it, and deleting your account">
         <p>
-          Except for the AI request records described above, which we keep for 90 days, we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes, reports, interview transcripts, assessments, certificates, saved jobs and support messages. It can&apos;t be undone.
+          We keep the AI request records described above for 90 days, and the record of an Apply link you open for as long as we keep the listing. Otherwise we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes, reports, interview transcripts, assessments, certificates, saved and tracked jobs, records of Apply links and support messages. It can&apos;t be undone.
         </p>
         <p>
           Deleted data may remain in our database provider&apos;s short-term backups for a limited time, after which it is overwritten.

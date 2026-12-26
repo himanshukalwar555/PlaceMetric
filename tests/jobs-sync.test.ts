@@ -1,16 +1,15 @@
 import { readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { recommendedJobs } from "@/lib/data";
 import { getDb, schema, type Database } from "@/lib/db";
-import { saveJob } from "@/lib/jobs/applications";
+import { recordClick, saveJob } from "@/lib/jobs/applications";
 import type { Board } from "@/lib/jobs/boards";
 import type { Listing } from "@/lib/jobs/normalise";
 import { cleanUp, errorCode, JSEARCH_DAILY_CAP, plannedSearches, recheckStored, saveListings, searchOrder, syncJobs } from "@/lib/jobs/sync";
 
 // The whole sync on an in-memory database, with recorded answers. Any request that is not expected fails the test.
 
-const { jobs, jobSyncRuns: runs, jobApplications, llmCalls, appRateLimit, profiles, user } = schema;
+const { jobs, jobSyncRuns: runs, jobApplications, jobClicks, llmCalls, appRateLimit, profiles, user } = schema;
 const fixture = (name: string) => readFileSync(`tests/fixtures/jobs/${name}.json`, "utf8");
 const BOARDS: Board[] = [
   { source: "greenhouse", token: "gh", company: "Acme" },
@@ -37,7 +36,7 @@ beforeAll(async () => {
   db = await getDb();
 }, 60_000);
 beforeEach(async () => {
-  for (const table of [jobApplications, llmCalls, appRateLimit, runs, user]) await db.delete(table);
+  for (const table of [jobClicks, jobApplications, llmCalls, appRateLimit, runs, user]) await db.delete(table);
   await db.delete(jobs).where(sql`${jobs.source} <> 'demo'`);
 });
 
@@ -260,6 +259,15 @@ describe("cleanup", () => {
     expect(await db.select().from(jobApplications)).toHaveLength(statuses.length);
   });
 
+  it("deletes a listing that was only opened, and the record of it", async () => {
+    const userId = await person();
+    await saveListings(db, [listing({ sourceId: "opened" })]);
+    await recordClick(db, userId, (await real())[0]!.id);
+    await seen(46);
+    expect(await cleanUp(db)).toMatchObject({ deleted: 1 });
+    expect(await db.select().from(jobClicks)).toEqual([]);
+  });
+
   it("deletes AI call records after 90 days and counters after 2", async () => {
     const userId = await person();
     const call = (days: number) => ({ userId, requestId: crypto.randomUUID(), task: "quiz", promptId: "quiz", promptVersion: days, provider: "offline", attempt: 1, status: "ok" as const, latencyMs: 1, createdAt: new Date(Date.now() - days * 86_400_000) });
@@ -268,18 +276,5 @@ describe("cleanup", () => {
     expect(await cleanUp(db)).toMatchObject({ llmCalls: 1, counters: 1 });
     expect((await db.select().from(llmCalls)).map((c) => c.promptVersion)).toEqual([89]);
     expect((await db.select().from(appRateLimit)).map((c) => c.key)).toEqual(["day-1"]);
-  });
-});
-
-describe("the jobs page", () => {
-  it("gets the newest 200 and every tracked listing, with a short description", async () => {
-    const userId = await person();
-    await saveListings(db, [listing({ sourceId: "old", postedAt: new Date("2020-01-01") }), ...Array.from({ length: 205 }, () => listing({ description: "x".repeat(9_000), postedAt: new Date() }))]);
-    expect((await recommendedJobs(userId)).map((r) => r.job.sourceId)).not.toContain("old");
-    await saveJob(db, userId, (await db.select().from(jobs).where(eq(jobs.sourceId, "old")))[0]!.id);
-    const shown = await recommendedJobs(userId);
-    expect(shown).toHaveLength(201);
-    expect(shown.find((r) => r.job.sourceId === "old")).toMatchObject({ saved: true });
-    expect(Math.max(...shown.map((r) => r.job.description.length))).toBe(401);
   });
 });

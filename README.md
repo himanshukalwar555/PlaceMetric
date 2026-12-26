@@ -12,7 +12,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
 | **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
 | **Mock Interview** | Behavioural / technical / system-design interviews with streamed coaching and a scored debrief |
-| **Job Recommendations** | Listings ranked by skill overlap, filters and saved jobs, plus "paste a JD" fit check with a cover-letter opener |
+| **Job Recommendations** | The newest openings with their skill match, filters kept in the URL, look-alike openings grouped into one card, an application tracker with notes, and links to the same search on LinkedIn, Naukri and Indeed, plus a "paste a JD" fit check with a cover-letter opener |
 | **Assessments** | Timed MCQ tests; answers graded server-side; ≥70% issues a certificate |
 | **Certificates** | Earned and external certificates; printable certificate view |
 | **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
@@ -60,7 +60,7 @@ NVIDIA NIM can be added as a last step in local development by setting `NVIDIA_A
 
 **Key design decisions**
 
-- **Job listings come only from public or licensed APIs.** The company boards in `src/lib/jobs/boards.ts` are read in full; JSearch adds a broad search within its free quota: at most 5 requests a day, counted in `job_sync_runs`, rotating over 10 roles × 7 places with the roles people chose first. A listing is kept only if its title names one of our 10 roles and it is in India or remote from India. What a source does not say (salary, work mode, experience) stays unknown. When a board and JSearch have the same opening, the board's is shown.
+- **Job listings come only from public or licensed APIs.** The company boards in `src/lib/jobs/boards.ts` are read in full; JSearch adds a broad search within its free quota: at most 5 requests a day, counted in `job_sync_runs`, rotating over 10 roles × 7 places with the roles people chose first. A listing is kept only if its title names one of our 10 roles and it is in India or remote from India. What a source does not say (salary, work mode, experience) stays unknown. Pay is stored only if it is in rupees a year or a month, plausible, and not contradicted by the listing's own text; hourly and contract rates are never converted. Listings that say the work is abroad and placeholder descriptions are left out. When a board and JSearch have the same opening, the board's is shown. **Apply** goes through `/jobs/[id]/apply`, which records the click and redirects only to the https address that the sync stored.
 - **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Unit tests hold its output to the Zod schemas a model's has to fit. Quizzes are the exception: each question is checked, but two of the banks have 6 questions instead of 8. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
 - **Graceful degradation.** Each model in the chain gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. The schemas also hold the instructions that code can check, such as one score for each resume section or 8 questions in a quiz, so ignoring one leads to the repair. After any other failure the next model is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes model only while none of it has been shown.
 - **Retired models.** Providers drop models without much notice. A 404 or 410 is logged as `ai_model_gone` and never retried, `/api/health` leaves that provider out, and `npm run doctor` fails if a configured model is no longer listed. `npm run ai:probe` compares replacements on the app's own prompts and schemas.
@@ -155,7 +155,7 @@ src/
     auth/              Better Auth setup, session helpers, roles, client IP, browser client
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     email/             sending through Resend, React Email templates
-    jobs/              saving a job to the tracker, salary labels; the sync: boards.ts (companies),
+    jobs/              filters, search and tracker, links to job sites, salary labels; the sync: boards.ts (companies),
                        sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup)
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads

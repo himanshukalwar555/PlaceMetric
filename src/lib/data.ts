@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { certificateTitle } from "./analysis/market";
 import { extractSkills } from "./analysis/taxonomy";
@@ -88,33 +88,10 @@ export async function savedIdeas(userId: string) {
   return db.select().from(s.ideas).where(and(eq(s.ideas.userId, userId), eq(s.ideas.saved, true))).orderBy(desc(s.ideas.createdAt));
 }
 
-/** How many of the newest listings are ranked. The ones a person saved come on top of these. */
-const NEWEST_JOBS = 200;
-
-/** Open jobs ranked by overlap between the listing's skills and the user's resume skills. `fit` is null for a listing that names no skill we know. */
-export async function recommendedJobs(userId: string) {
-  const db = await getDb();
-  const newest = db.select({ id: s.jobs.id }).from(s.jobs).where(eq(s.jobs.isActive, true)).orderBy(desc(s.jobs.postedAt)).limit(NEWEST_JOBS);
-  const tracked = db.select({ id: s.jobApplications.jobId }).from(s.jobApplications).where(eq(s.jobApplications.userId, userId));
-  // Full descriptions run to several thousand characters each, too much to send for every listing.
-  const description = sql<string>`case when length(${s.jobs.description}) > 400 then left(${s.jobs.description}, 400) || '…' else ${s.jobs.description} end`;
-  const [resume, all, saved] = await Promise.all([
-    latestResume(userId),
-    db
-      .select({ ...getTableColumns(s.jobs), description })
-      .from(s.jobs)
-      .where(and(eq(s.jobs.isActive, true), or(inArray(s.jobs.id, newest), inArray(s.jobs.id, tracked))))
-      .orderBy(desc(s.jobs.postedAt)),
-    db.select({ jobId: s.jobApplications.jobId }).from(s.jobApplications).where(and(eq(s.jobApplications.userId, userId), eq(s.jobApplications.status, "saved"))),
-  ]);
-  const have = new Set(resume ? extractSkills(resume.content).map((k) => k.name) : []);
-  const savedIds = new Set(saved.map((x) => x.jobId));
-  return all
-    .map((job) => {
-      const matched = job.skills.filter((k) => have.has(k));
-      return { job, matched, missing: job.skills.filter((k) => !have.has(k)), fit: job.skills.length ? Math.round((matched.length / job.skills.length) * 100) : null, saved: savedIds.has(job.id) };
-    })
-    .sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1) || +b.job.postedAt - +a.job.postedAt);
+/** The skills on the person's latest resume, or null without one. */
+export async function resumeSkills(userId: string): Promise<Set<string> | null> {
+  const resume = await latestResume(userId);
+  return resume && new Set(extractSkills(resume.content).map((k) => k.name));
 }
 
 export async function dashboardStats(userId: string) {

@@ -4,10 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Meter, Panel, PanelHeader, ScoreDial } from "@/components/ui/primitives";
 import { ScoreTrend } from "@/features/score-trend";
 import { requireUser } from "@/lib/auth/session";
-import { analysisHistory, dashboardStats, latestAnalysis, latestSkillGap, learningProgressFor, recommendedJobs } from "@/lib/data";
+import { analysisHistory, dashboardStats, latestAnalysis, latestSkillGap, learningProgressFor, resumeSkills } from "@/lib/data";
+import { getDb } from "@/lib/db";
+import { defaultLevel } from "@/lib/jobs/filters";
+import { searchJobs } from "@/lib/jobs/search";
+import { getProfile } from "@/lib/profile";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
+
+/** The three best matches among the newest openings for the person's target roles. */
+async function topJobs(userId: string) {
+  const [db, profile, skills] = await Promise.all([getDb(), getProfile(userId), resumeSkills(userId)]);
+  const filters = { q: "", roles: profile?.targetRoles ?? [], city: null, mode: null, type: null, exp: defaultLevel(profile?.status), posted: "90", salary: null, source: null } as const;
+  const { groups } = await searchJobs(db, userId, filters, 1, skills);
+  return groups.map((g) => g.openings[0]!).sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1)).slice(0, 3);
+}
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
@@ -17,7 +29,7 @@ function greeting() {
 export default async function Dashboard() {
   const user = await requireUser();
   const [analysis, history, gap, stats, jobs] = await Promise.all([
-    latestAnalysis(user.id), analysisHistory(user.id, 10), latestSkillGap(user.id), dashboardStats(user.id), recommendedJobs(user.id),
+    latestAnalysis(user.id), analysisHistory(user.id, 10), latestSkillGap(user.id), dashboardStats(user.id), topJobs(user.id),
   ]);
   const progress = gap ? await learningProgressFor(gap.id) : [];
   const totalGoals = gap?.result.roadmap.reduce((n, p) => n + p.goals.length, 0) ?? 0;
@@ -96,10 +108,11 @@ export default async function Dashboard() {
         <Panel>
           <PanelHeader title="Top job matches" action={<Link href="/jobs" className="text-sm text-brand hover:underline">All jobs</Link>} />
           <ul className="divide-y divide-line">
-            {jobs.slice(0, 3).map(({ job, fit }) => (
+            {!jobs.length && <li className="px-5 py-4 text-sm text-muted">No new openings for your target roles right now. <Link href="/jobs" className="text-brand hover:underline">Browse all jobs</Link></li>}
+            {jobs.map((job) => (
               <li key={job.id} className="flex items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0"><div className="truncate font-medium">{job.title}</div><div className="text-xs text-muted">{job.company}</div></div>
-                {analysis && fit !== null && <span className="tabular text-sm font-semibold">{fit}%</span>}
+                {job.fit !== null && <span className="tabular text-sm font-semibold">{job.fit}%</span>}
               </li>
             ))}
           </ul>

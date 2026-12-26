@@ -60,6 +60,9 @@ const CITY_NAMES: [RegExp, City][] = [
   [/\b(?:mumbai|thane)\b/i, "Mumbai"],
 ];
 
+/** The names of a city we cover as a Postgres pattern, where \y is a word boundary. */
+export const cityPattern = (city: City) => CITY_NAMES.find(([, name]) => name === city)?.[0].source.replaceAll("\\b", "\\y") ?? "$^";
+
 const cityIn = (place: string) => CITY_NAMES.find(([name]) => name.test(place))?.[1];
 /** "India", "Bangalore, IND", "IN-Pune" or a city we cover. Not Hyderabad in Pakistan, nor Indiana. */
 const isIndia = (place: string) => (/\bindia\b/i.test(place) || /\bIND\b|^IN(?:$|[ -])/.test(place) || !!cityIn(place)) && !/\bpakistan\b/i.test(place);

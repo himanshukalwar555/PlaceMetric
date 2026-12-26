@@ -2,7 +2,6 @@ import { and, eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, POST } from "@/app/api/jobs/[id]/save/route";
 import { ROLES } from "@/lib/analysis/taxonomy";
-import { recommendedJobs } from "@/lib/data";
 import { getDb, schema, type Database } from "@/lib/db";
 import { dedupeKey } from "@/lib/jobs/dedupe";
 import { salaryLabel } from "@/lib/jobs/salary";
@@ -85,7 +84,6 @@ describe("saving a job", () => {
     return { status: res.status, body: await res.json() };
   };
   const tracked = (userId: string) => db.select().from(t).where(eq(t.userId, userId));
-  const savedOnPage = async (jobId: string) => (await recommendedJobs(session.user.id)).find((x) => x.job.id === jobId)?.saved;
 
   beforeEach(async () => {
     session.user = { id: await newUser() };
@@ -93,13 +91,11 @@ describe("saving a job", () => {
 
   it("adds it to the tracker once, with a copy of its details that later changes do not touch", async () => {
     const job = await add();
-    expect(await savedOnPage(job.id)).toBe(false);
     for (let i = 0; i < 2; i++) expect(await call(POST, job.id)).toEqual({ status: 200, body: { saved: true } });
     await db.update(schema.jobs).set({ title: "Changed", redirectUrl: "https://changed.example" }).where(eq(schema.jobs.id, job.id));
     const rows = await tracked(session.user.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ jobId: job.id, status: "saved", title: "Backend Engineer", company: "Acme", city: "Pune", redirectUrl: "https://acme.example/jobs/1", notes: null, appliedAt: null });
-    expect(await savedOnPage(job.id)).toBe(true);
   });
 
   it("answers 404 for a listing that is gone", async () => {
@@ -137,16 +133,5 @@ describe("saving a job", () => {
     expect(await db.select().from(schema.jobs).where(eq(schema.jobs.id, job.id))).toHaveLength(1);
     await remove();
     expect(await db.select().from(schema.jobs).where(eq(schema.jobs.id, job.id))).toEqual([]);
-  });
-});
-
-describe("the list of jobs", () => {
-  it("leaves out closed listings, and gives no score to one without known skills", async () => {
-    const closed = await add({ isActive: false });
-    const noSkills = await add({ skills: [] });
-    const list = await recommendedJobs(session.user.id);
-    expect(list.some((x) => x.job.id === closed.id)).toBe(false);
-    expect(list.find((x) => x.job.id === noSkills.id)?.fit).toBeNull();
-    expect(list.at(-1)?.fit).toBeNull();
   });
 });

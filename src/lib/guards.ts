@@ -31,7 +31,7 @@ export function clientIp(req: Request) {
 
 export type IdCtx = { params: Promise<{ id: string }> };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function idParam(ctx: IdCtx) {
   const { id } = await ctx.params;
   if (!UUID.test(id)) throw new ApiError(404, "not_found", "That item doesn't exist.");
