@@ -94,7 +94,7 @@ export async function recommendedJobs(userId: string) {
   const [resume, all, saved] = await Promise.all([
     latestResume(userId),
     db.select().from(s.jobs).where(eq(s.jobs.isActive, true)).orderBy(desc(s.jobs.postedAt)),
-    db.select({ jobId: s.savedJobs.jobId }).from(s.savedJobs).where(eq(s.savedJobs.userId, userId)),
+    db.select({ jobId: s.jobApplications.jobId }).from(s.jobApplications).where(and(eq(s.jobApplications.userId, userId), eq(s.jobApplications.status, "saved"))),
   ]);
   const have = new Set(resume ? extractSkills(resume.content).map((k) => k.name) : []);
   const savedIds = new Set(saved.map((x) => x.jobId));

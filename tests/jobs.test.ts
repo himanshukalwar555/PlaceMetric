@@ -1,10 +1,15 @@
-import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DELETE, POST } from "@/app/api/jobs/[id]/save/route";
 import { ROLES } from "@/lib/analysis/taxonomy";
+import { recommendedJobs } from "@/lib/data";
 import { getDb, schema, type Database } from "@/lib/db";
 import { dedupeKey } from "@/lib/jobs/dedupe";
 import { salaryLabel } from "@/lib/jobs/salary";
 import { LOCATION_OPTIONS } from "@/lib/profile/rules";
+
+const session = vi.hoisted(() => ({ user: { id: "" } }));
+vi.mock("@/lib/auth/session", () => ({ requireApiUser: async () => session.user }));
 
 let db: Database;
 beforeAll(async () => {
@@ -69,5 +74,79 @@ describe("salary label", () => {
   it("copes with a missing end and marks predicted salaries as estimates", () => {
     expect([label(12, 18), label(12, null), label(null, 18), label(12, 12), label(null, null), label(null, null, true)]).toEqual(["₹12–18 LPA", "From ₹12 LPA", "Up to ₹18 LPA", "₹12 LPA", null, null]);
     expect(label(12, 18, true)).toBe("₹12–18 LPA (estimated)");
+  });
+});
+
+describe("saving a job", () => {
+  const t = schema.jobApplications;
+  const newUser = async () => (await db.insert(schema.user).values({ name: "Priya", email: `jobs-${crypto.randomUUID()}@example.com` }).returning())[0]!.id;
+  const call = async (handler: typeof POST, jobId: string) => {
+    const res = await handler(new Request("http://localhost/api/jobs/x/save", { method: "POST" }), { params: Promise.resolve({ id: jobId }) });
+    return { status: res.status, body: await res.json() };
+  };
+  const tracked = (userId: string) => db.select().from(t).where(eq(t.userId, userId));
+  const savedOnPage = async (jobId: string) => (await recommendedJobs(session.user.id)).find((x) => x.job.id === jobId)?.saved;
+
+  beforeEach(async () => {
+    session.user = { id: await newUser() };
+  });
+
+  it("adds it to the tracker once, with a copy of its details that later changes do not touch", async () => {
+    const job = await add();
+    expect(await savedOnPage(job.id)).toBe(false);
+    for (let i = 0; i < 2; i++) expect(await call(POST, job.id)).toEqual({ status: 200, body: { saved: true } });
+    await db.update(schema.jobs).set({ title: "Changed", redirectUrl: "https://changed.example" }).where(eq(schema.jobs.id, job.id));
+    const rows = await tracked(session.user.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ jobId: job.id, status: "saved", title: "Backend Engineer", company: "Acme", city: "Pune", redirectUrl: "https://acme.example/jobs/1", notes: null, appliedAt: null });
+    expect(await savedOnPage(job.id)).toBe(true);
+  });
+
+  it("answers 404 for a listing that is gone", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await call(POST, crypto.randomUUID())).status).toBe(404);
+  });
+
+  it("removes only the user's own row, and never an application that went further", async () => {
+    const job = await add();
+    const me = session.user.id;
+    await call(POST, job.id);
+    session.user = { id: await newUser() };
+    await call(DELETE, job.id);
+    expect(await tracked(me)).toHaveLength(1);
+    session.user = { id: me };
+    await db.update(t).set({ status: "applied", appliedAt: new Date() }).where(and(eq(t.userId, me), eq(t.jobId, job.id)));
+    await call(POST, job.id);
+    await call(DELETE, job.id);
+    expect(await tracked(me)).toMatchObject([{ status: "applied" }]);
+    await db.update(t).set({ status: "saved" }).where(eq(t.userId, me));
+    expect(await call(DELETE, job.id)).toEqual({ status: 200, body: { saved: false } });
+    expect(await tracked(me)).toEqual([]);
+  });
+
+  it("protects the job from deletion in every status, until the application is gone", async () => {
+    const job = await add({ isActive: false });
+    const remove = () => db.delete(schema.jobs).where(eq(schema.jobs.id, job.id));
+    await call(POST, job.id);
+    for (const status of schema.applicationStatus.enumValues) {
+      await db.update(t).set({ status }).where(eq(t.userId, session.user.id));
+      expect(await refused(remove().then(() => {})), status).toMatch(/^2(3503|3001)$/);
+    }
+    // Deleting the account removes the applications but not the job.
+    await db.delete(schema.user).where(eq(schema.user.id, session.user.id));
+    expect(await db.select().from(schema.jobs).where(eq(schema.jobs.id, job.id))).toHaveLength(1);
+    await remove();
+    expect(await db.select().from(schema.jobs).where(eq(schema.jobs.id, job.id))).toEqual([]);
+  });
+});
+
+describe("the list of jobs", () => {
+  it("leaves out closed listings, and gives no score to one without known skills", async () => {
+    const closed = await add({ isActive: false });
+    const noSkills = await add({ skills: [] });
+    const list = await recommendedJobs(session.user.id);
+    expect(list.some((x) => x.job.id === closed.id)).toBe(false);
+    expect(list.find((x) => x.job.id === noSkills.id)?.fit).toBeNull();
+    expect(list.at(-1)?.fit).toBeNull();
   });
 });

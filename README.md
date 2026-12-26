@@ -148,6 +148,7 @@ src/
     auth/              Better Auth setup, session helpers, roles, client IP, browser client
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     email/             sending through Resend, React Email templates
+    jobs/              saving a job to the tracker, matching one opening across sources, salary labels
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages

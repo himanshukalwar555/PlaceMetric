@@ -63,3 +63,28 @@ describe("migration 0009 (job sources)", () => {
     expect((await client.query("select title, apply_url from jobs")).rows).toEqual([{ title: "Astronaut", apply_url: null }]);
   }, 60_000);
 });
+
+describe("migration 0010 (application tracker)", () => {
+  it("copies saved jobs with the details of the listing, then drops saved_jobs", async () => {
+    const { client, migrateTo } = await oldDatabase();
+    await client.exec(`
+      insert into "user" (id, name, email) values ('${id("b", 1)}', 'A', 'a@example.com'), ('${id("b", 2)}', 'B', 'b@example.com');
+      insert into saved_jobs (user_id, job_id, created_at) values
+        ('${id("b", 1)}', '${id("a", 0)}', '2026-12-01T10:00:00Z'),
+        ('${id("b", 1)}', '${id("a", 8)}', '2026-12-02T10:00:00Z'),
+        ('${id("b", 2)}', '${id("a", 0)}', '2026-12-03T10:00:00Z');
+    `);
+    await migrateTo("0009");
+    await client.exec(`update jobs set redirect_url = 'https://ledgerline.example/1' where id = '${id("a", 0)}'`);
+    await migrateTo("0010");
+
+    const { rows } = await client.query("select user_id, job_id, status, notes, applied_at, title, company, city, redirect_url, created_at, updated_at from job_applications order by created_at");
+    const row = (user: number, job: number, day: number, redirect_url: string | null) => {
+      const [title, company, , city] = DEMO[job]!;
+      const at = new Date(Date.UTC(2026, 11, day, 10));
+      return { user_id: id("b", user), job_id: id("a", job), status: "saved", notes: null, applied_at: null, title, company, city, redirect_url, created_at: at, updated_at: at };
+    };
+    expect(rows).toEqual([row(1, 0, 1, "https://ledgerline.example/1"), row(1, 8, 2, null), row(2, 0, 3, "https://ledgerline.example/1")]);
+    expect((await client.query("select to_regclass('saved_jobs') as t")).rows).toEqual([{ t: null }]);
+  }, 60_000);
+});

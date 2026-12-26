@@ -293,14 +293,30 @@ export const jobSyncRuns = pgTable(
   (t) => [index("job_sync_runs_source_idx").on(t.source, t.startedAt)],
 );
 
-export const savedJobs = pgTable(
-  "saved_jobs",
+export const applicationStatus = pgEnum("application_status", ["saved", "applied", "interviewing", "offer", "rejected"]);
+
+/**
+ * The application tracker, one row per user and job. Title, company, city and link are copied from the listing when it is
+ * added, so the tracker keeps showing what the person chose when a sync changes or closes the listing.
+ */
+export const jobApplications = pgTable(
+  "job_applications",
   {
+    id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    jobId: uuid("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    /** `restrict`: a job that anyone saved or applied to can never be deleted, so a cleanup has to skip it. */
+    jobId: uuid("job_id").notNull().references(() => jobs.id, { onDelete: "restrict" }),
+    status: applicationStatus("status").default("saved").notNull(),
+    notes: text("notes"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    title: varchar("title", { length: 200 }).notNull(),
+    company: varchar("company", { length: 200 }).notNull(),
+    city: varchar("city", { length: 40 }).$type<(typeof LOCATION_OPTIONS)[number]>(),
+    redirectUrl: text("redirect_url"),
     ...timestamps,
+    updatedAt,
   },
-  (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
+  (t) => [unique("job_applications_user_job_unique").on(t.userId, t.jobId), index("job_applications_job_idx").on(t.jobId)],
 );
 
 export const assessmentStatus = pgEnum("assessment_status", ["in_progress", "submitted"]);
