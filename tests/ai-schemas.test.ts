@@ -75,6 +75,11 @@ describe("rules for outputs", () => {
     ["2 ideas", "ideas", { ideas: ideas.slice(1) }, "ideas: Too small: expected array to have exactly 3 items"],
     ["an idea at another level", "ideas", { ideas: changed(ideas, { difficulty: "advanced" as never }) }, 'ideas.0.difficulty: Invalid input: expected "beginner"'],
     ["a made-up number for a project nobody has built", "ideas", { ideas: changed(ideas, { resumeBullet: "Built an app used by 500 students." }) }, "ideas.0.resumeBullet: The project is not built yet, so write its metrics as placeholders such as [X%] or [N]"],
+    ...["[18%]", "[150+ users]", "[99.9%]", "[X%] in [3] months"].map((metric) => [
+      `the made-up number ${metric} in brackets`, "ideas", { ideas: changed(ideas, { resumeBullet: `Built an app that cut waiting time by ${metric}.` }) },
+      "ideas.0.resumeBullet: A number in brackets is still made up. Put a letter in its place, such as [X%] or [N]",
+    ]),
+    ["an idea with 2 features", "ideas", { ideas: changed(ideas, { features: ["A", "B"] }) }, "ideas.0.features: Too small: expected array to have >=3 items"],
     ["7 questions", "quiz", { questions: questions.slice(1) }, "questions: Too small: expected array to have exactly 8 items"],
     ["9 questions", "quiz", { questions: [...questions, questions[0]] }, "questions: Too big: expected array to have exactly 8 items"],
     ["2 wrong options", "quiz", { questions: changed(questions, { wrong: ["A", "B"] }) }, "questions.0.wrong: Too small: expected array to have exactly 3 items"],
@@ -102,6 +107,22 @@ describe("rules for outputs", () => {
     const shuffled = { ...good.careerInsights, paths: [60, 90, 75].map((fit) => ({ ...paths[0]!, fit })) };
     expect(fit(careerInsightsSchema.parse(shuffled))).toEqual([90, 75, 60]);
     expect(fit(shuffled)).toEqual([60, 90, 75]);
+  });
+
+  it("cuts the lists of an idea that are too long, without sending them back", async () => {
+    const letters = [..."ABCDEFGHIJ"];
+    const long = { ideas: changed(ideas, { stack: letters, features: letters, skillsProven: letters }) };
+    const [first, ...rest] = ideasSchema("beginner").parse(long).ideas;
+    expect(first).toMatchObject({ stack: letters.slice(0, 6), features: letters.slice(0, 6), skillsProven: letters.slice(0, 5) });
+    expect(rest).toEqual(ideas.slice(1));
+    expect(long.ideas[0]!.stack).toHaveLength(10);
+    // The model is still told the limits.
+    const sent = JSON.stringify(await asSchema(ideasSchema("beginner")).jsonSchema);
+    expect([...sent.matchAll(/"maxItems":(\d+)/g)].map((m) => Number(m[1])).sort()).toEqual([3, 5, 6, 6]);
+  });
+
+  it.each(["[X%]", "[N]", "[X]", "[N] users in [Y] cities", "[X%] with S3 and 2 services"])("%j is a placeholder for a metric", (metric) => {
+    expect(problems("ideas", { ideas: changed(ideas, { resumeBullet: `Cut waiting time by ${metric}` }) })).toEqual([]);
   });
 
   it("asks for a review of every answer, unless the transcript is too long to be sent whole", () => {

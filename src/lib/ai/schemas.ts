@@ -185,6 +185,15 @@ export const assessmentSubmitRequest = z.object({
 });
 
 // ── Ideas Lab ───────────────────────────────────────────
+/** A list with the most important first. What is over the limit is cut off, because it is not worth the one repair. Models still see the limit. */
+const upTo = (max: number, min = 0) =>
+  z
+    .array(z.string())
+    .min(min)
+    .overwrite((items) => items.slice(0, max))
+    .meta({ maxItems: max });
+export const IDEA_LIMITS = { stack: 6, features: 6, skillsProven: 5 } as const;
+
 const difficulties = ["beginner", "intermediate", "advanced"] as const;
 type Difficulty = (typeof difficulties)[number];
 /** `difficulty` is the one asked for. */
@@ -197,12 +206,13 @@ export const ideasSchema = (difficulty: Difficulty) =>
           pitch: z.string().describe("One sentence: who it's for and what it does"),
           difficulty: z.enum([difficulty]),
           weeks: z.number().int().min(1).max(12),
-          stack: z.array(z.string()).max(6),
-          features: z.array(z.string()).min(3).max(6),
-          skillsProven: z.array(z.string()).max(5),
+          stack: upTo(IDEA_LIMITS.stack),
+          features: upTo(IDEA_LIMITS.features, 3),
+          skillsProven: upTo(IDEA_LIMITS.skillsProven),
           resumeBullet: z
             .string()
             .refine((s) => /\[[^\]]+\]/.test(s), "The project is not built yet, so write its metrics as placeholders such as [X%] or [N]")
+            .refine((s) => !/\[[^\]]*\d[^\]]*\]/.test(s), "A number in brackets is still made up. Put a letter in its place, such as [X%] or [N]")
             .describe("How this project would read as a resume bullet once built"),
         }),
       )
