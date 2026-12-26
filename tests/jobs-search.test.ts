@@ -7,7 +7,7 @@ import { recordClick, saveJob, trackJob } from "@/lib/jobs/applications";
 import { dedupeKey } from "@/lib/jobs/dedupe";
 import { defaultLevel, jobsUrl, loadJobParams } from "@/lib/jobs/filters";
 import { PAGE_SIZE, searchJobs, trackedJobs, type JobFilters } from "@/lib/jobs/search";
-import { searchTarget, siteLinks, targetText } from "@/lib/jobs/search-links";
+import { LINKEDIN_GEO_IDS, searchTarget, siteLinks, targetText } from "@/lib/jobs/search-links";
 import { LOCATION_OPTIONS, ROLE_OPTIONS } from "@/lib/profile/rules";
 
 const session = vi.hoisted(() => ({ user: { id: "" } }));
@@ -278,15 +278,22 @@ describe("links to job sites", () => {
   const role = "Data Analyst";
 
   it("search for the role and place", () => {
-    expect(urls({ role, city: "Pune" })).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=Pune%2C+India", "https://www.naukri.com/data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst&l=Pune"]);
+    expect(urls({ role, city: "Pune" })).toEqual(["https://www.linkedin.com/jobs/search-results/?keywords=Data+Analyst&geoId=114806696", "https://www.naukri.com/data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst&l=Pune"]);
     expect(urls({ role: "Full-Stack Engineer", city: "Bengaluru" })[1]).toBe("https://www.naukri.com/full-stack-engineer-jobs-in-bangalore");
+  });
+
+  it("give LinkedIn its own id for every city", () => {
+    const ids = { Bengaluru: "105214831", Hyderabad: "105556991", Pune: "114806696", Chennai: "106888327", Mumbai: "106164952", "Delhi NCR": "106187582" };
+    expect(LINKEDIN_GEO_IDS).toEqual({ ...ids, Noida: "104869687", Gurugram: "115884833" });
+    for (const place of LOCATION_OPTIONS) if (place !== "Remote") expect(urls({ role, city: place })[0]).toBe(`https://www.linkedin.com/jobs/search-results/?keywords=Data+Analyst&geoId=${ids[place]}`);
+    expect(urls({ role })[0]).toBe("https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=India");
   });
 
   it("search for remote work whether it is chosen as city or as work mode, and keep a city", () => {
     const remote = ["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst+remote&location=India", "https://www.naukri.com/remote-data-analyst-jobs", "https://in.indeed.com/jobs?q=Data+Analyst&l=Remote"];
     expect(urls({ role, city: "Remote" })).toEqual(remote);
     expect(urls({ role, mode: "remote" })).toEqual(remote);
-    expect(urls({ role, city: "Pune", mode: "remote" })).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Data+Analyst+remote&location=Pune%2C+India", "https://www.naukri.com/remote-data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst+remote&l=Pune"]);
+    expect(urls({ role, city: "Pune", mode: "remote" })).toEqual(["https://www.linkedin.com/jobs/search-results/?keywords=Data+Analyst+remote&geoId=114806696", "https://www.naukri.com/remote-data-analyst-jobs-in-pune", "https://in.indeed.com/jobs?q=Data+Analyst+remote&l=Pune"]);
   });
 
   it("leave out on-site and hybrid", () => {

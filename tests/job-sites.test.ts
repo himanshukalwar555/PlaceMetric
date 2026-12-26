@@ -37,7 +37,7 @@ const choose = (filter: string, value: string) =>
 const text = () => box.querySelector("section p")!.textContent;
 const hrefs = () => [...box.querySelectorAll("section a")].map((a) => a.getAttribute("href"));
 
-const HOME = ["https://www.linkedin.com/jobs/search/?keywords=Data+Scientist&location=Bengaluru%2C+India", "https://www.naukri.com/data-scientist-jobs-in-bangalore", "https://in.indeed.com/jobs?q=Data+Scientist&l=Bengaluru"];
+const HOME = ["https://www.linkedin.com/jobs/search-results/?keywords=Data+Scientist&geoId=105214831", "https://www.naukri.com/data-scientist-jobs-in-bangalore", "https://in.indeed.com/jobs?q=Data+Scientist&l=Bengaluru"];
 const REMOTE = ["https://www.linkedin.com/jobs/search/?keywords=Data+Scientist+remote&location=India", "https://www.naukri.com/remote-data-scientist-jobs", "https://in.indeed.com/jobs?q=Data+Scientist&l=Remote"];
 
 describe.each([["strip", JobSiteStrip], ["card", JobSiteCard], ["empty state", NoJobs]] as const)("the job site %s", (_, card) => {
@@ -62,6 +62,6 @@ describe.each([["strip", JobSiteStrip], ["card", JobSiteCard], ["empty state", N
     await choose("city", "Pune");
     await choose("role", "Product Manager");
     expect(text()).toContain("Product Manager jobs in Pune");
-    expect(hrefs()).toEqual(["https://www.linkedin.com/jobs/search/?keywords=Product+Manager&location=Pune%2C+India", "https://www.naukri.com/product-manager-jobs-in-pune", "https://in.indeed.com/jobs?q=Product+Manager&l=Pune"]);
+    expect(hrefs()).toEqual(["https://www.linkedin.com/jobs/search-results/?keywords=Product+Manager&geoId=114806696", "https://www.naukri.com/product-manager-jobs-in-pune", "https://in.indeed.com/jobs?q=Product+Manager&l=Pune"]);
   });
 });

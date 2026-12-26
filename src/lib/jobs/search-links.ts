@@ -3,7 +3,8 @@
  * ourselves, and opening one is not recorded. The browser builds them from the filters, so no `server-only` here.
  *
  * What the filters become:
- * - Role and city: the search words and the place on every site.
+ * - Role and city: the search words and the place on every site. LinkedIn finds a city only by its own id (`geoId`), not by
+ *   name. Without a city the place is India, by name.
  * - Remote, chosen as city or as work mode: the word "remote" in the search. A city chosen as well is kept. LinkedIn has a
  *   parameter for it (`f_WT=2`), but it is undocumented: if it ever stops working, the search silently shows office jobs,
  *   while a word stays visible in the search box. Indeed also takes "Remote" as the place, used when there is no city.
@@ -20,12 +21,23 @@ export type SiteLink = { site: "LinkedIn" | "Naukri" | "Indeed"; url: string };
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const NAUKRI_CITY: Partial<Record<City, string>> = { Bengaluru: "bangalore" };
-const LINKEDIN_CITY: Partial<Record<City, string>> = { "Delhi NCR": "Delhi, India" };
+/** Copied from the searches that LinkedIn's own place suggestions open. Noida and Gurugram are not filters yet. */
+export const LINKEDIN_GEO_IDS: Record<City | "Noida" | "Gurugram", string> = {
+  Bengaluru: "105214831",
+  Hyderabad: "105556991",
+  Pune: "114806696",
+  Chennai: "106888327",
+  Mumbai: "106164952",
+  "Delhi NCR": "106187582", // Delhi
+  Noida: "104869687",
+  Gurugram: "115884833",
+};
 
 export function siteLinks({ role, city, remote }: SearchTarget): SiteLink[] {
-  const linkedin = new URL("https://www.linkedin.com/jobs/search/");
+  const linkedin = new URL(`https://www.linkedin.com/jobs/${city ? "search-results" : "search"}/`);
   linkedin.searchParams.set("keywords", remote ? `${role} remote` : role);
-  linkedin.searchParams.set("location", city ? (LINKEDIN_CITY[city] ?? `${city}, India`) : "India");
+  if (city) linkedin.searchParams.set("geoId", LINKEDIN_GEO_IDS[city]);
+  else linkedin.searchParams.set("location", "India");
 
   const at = city ? `-in-${NAUKRI_CITY[city] ?? slug(city)}` : "";
   const naukri = new URL(`https://www.naukri.com/${remote ? "remote-" : ""}${slug(role)}-jobs${at}`);
