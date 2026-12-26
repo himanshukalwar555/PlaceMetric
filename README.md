@@ -212,6 +212,6 @@ The same run closes listings not seen for 14 days and deletes them after 45, exc
 - [x] `npm run db:migrate -- --apply` in the deploy pipeline, behind owner approval
 - [x] AI and support rate limits in Postgres, shared by every instance
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
-- [ ] First run of the job sync against the production database
+- [x] First run of the job sync against the production database
 - [x] Email verification and password reset (Resend)
 - [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data
