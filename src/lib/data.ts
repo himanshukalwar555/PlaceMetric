@@ -88,12 +88,12 @@ export async function savedIdeas(userId: string) {
   return db.select().from(s.ideas).where(and(eq(s.ideas.userId, userId), eq(s.ideas.saved, true))).orderBy(desc(s.ideas.createdAt));
 }
 
-/** Jobs ranked by overlap between the listing's skills and the user's resume skills. */
+/** Open jobs ranked by overlap between the listing's skills and the user's resume skills. `fit` is null for a listing that names no skill we know. */
 export async function recommendedJobs(userId: string) {
   const db = await getDb();
   const [resume, all, saved] = await Promise.all([
     latestResume(userId),
-    db.select().from(s.jobs).orderBy(desc(s.jobs.postedAt)),
+    db.select().from(s.jobs).where(eq(s.jobs.isActive, true)).orderBy(desc(s.jobs.postedAt)),
     db.select({ jobId: s.savedJobs.jobId }).from(s.savedJobs).where(eq(s.savedJobs.userId, userId)),
   ]);
   const have = new Set(resume ? extractSkills(resume.content).map((k) => k.name) : []);
@@ -101,9 +101,9 @@ export async function recommendedJobs(userId: string) {
   return all
     .map((job) => {
       const matched = job.skills.filter((k) => have.has(k));
-      return { job, matched, missing: job.skills.filter((k) => !have.has(k)), fit: Math.round((matched.length / job.skills.length) * 100), saved: savedIds.has(job.id) };
+      return { job, matched, missing: job.skills.filter((k) => !have.has(k)), fit: job.skills.length ? Math.round((matched.length / job.skills.length) * 100) : null, saved: savedIds.has(job.id) };
     })
-    .sort((a, b) => b.fit - a.fit || +b.job.postedAt - +a.job.postedAt);
+    .sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1) || +b.job.postedAt - +a.job.postedAt);
 }
 
 export async function dashboardStats(userId: string) {

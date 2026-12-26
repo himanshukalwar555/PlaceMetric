@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
+import type { LOCATION_OPTIONS } from "../profile/rules";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -220,21 +221,77 @@ export const learningProgress = pgTable(
 export const jobType = pgEnum("job_type", ["full_time", "internship", "contract"]);
 export const workMode = pgEnum("work_mode", ["onsite", "hybrid", "remote"]);
 
-export const jobs = pgTable("jobs", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  title: varchar("title", { length: 200 }).notNull(),
-  company: varchar("company", { length: 200 }).notNull(),
-  location: varchar("location", { length: 120 }).notNull(),
-  type: jobType("type").notNull(),
-  mode: workMode("mode").notNull(),
-  salaryMinLpa: real("salary_min_lpa"),
-  salaryMaxLpa: real("salary_max_lpa"),
-  experienceMin: integer("experience_min").default(0).notNull(),
-  skills: jsonb("skills").$type<string[]>().notNull(),
-  description: text("description").notNull(),
-  applyUrl: text("apply_url"),
-  postedAt: timestamp("posted_at", { withTimezone: true }).defaultNow().notNull(),
-});
+/** Where a listing comes from. `demo` exists only in the local PGlite database. */
+export const jobSource = pgEnum("job_source", ["jsearch", "greenhouse", "lever", "ashby", "demo"]);
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    source: jobSource("source").notNull(),
+    /** The listing's id at the source. With `source` it is what a sync updates by. */
+    sourceId: text("source_id").notNull(),
+    /** The same for one opening listed by several sources, see `dedupeKey()` in src/lib/jobs/dedupe.ts. */
+    dedupeKey: text("dedupe_key").notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    company: varchar("company", { length: 200 }).notNull(),
+    /** One of the 10 roles in `ROLES`. */
+    role: varchar("role", { length: 120 }).notNull(),
+    /** One of the cities we cover, or Remote. Null for anywhere else in India; `location` is the source's own text. */
+    city: varchar("city", { length: 40 }).$type<(typeof LOCATION_OPTIONS)[number]>(),
+    location: varchar("location", { length: 120 }).notNull(),
+    type: jobType("type").notNull(),
+    /** Null when the source does not say. */
+    mode: workMode("mode"),
+    salaryMinLpa: real("salary_min_lpa"),
+    salaryMaxLpa: real("salary_max_lpa"),
+    /** The source predicted the salary: always label it as an estimate. */
+    salaryIsEstimate: boolean("salary_is_estimate").default(false).notNull(),
+    /** Years. Null when the source does not say. */
+    experienceMin: integer("experience_min"),
+    skills: jsonb("skills").$type<string[]>().notNull(),
+    /** The full text of the listing. */
+    description: text("description").notNull(),
+    /** The site that "Apply on ..." names: LinkedIn or Naukri for JSearch, the company for a job board. */
+    publisher: varchar("publisher", { length: 200 }).notNull(),
+    /** The original apply link. Only demo jobs have none. */
+    redirectUrl: text("redirect_url"),
+    postedAt: timestamp("posted_at", { withTimezone: true }).defaultNow().notNull(),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).defaultNow().notNull(),
+    /** The last sync that still found the listing. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+  },
+  (t) => [
+    unique("jobs_source_unique").on(t.source, t.sourceId),
+    index("jobs_dedupe_idx").on(t.dedupeKey),
+    index("jobs_role_city_idx").on(t.role, t.city, t.postedAt),
+    index("jobs_active_idx").on(t.isActive, t.postedAt),
+    check("jobs_redirect_url_https", sql`${t.source} = 'demo' or (${t.redirectUrl} is not null and ${t.redirectUrl} like 'https://%')`),
+  ],
+);
+
+export const jobSyncStatus = pgEnum("job_sync_status", ["running", "ok", "failed"]);
+
+/** One row per source and sync run. Manual runs count too, so the JSearch daily cap adds up `queries` here. */
+export const jobSyncRuns = pgTable(
+  "job_sync_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    source: jobSource("source").notNull(),
+    status: jobSyncStatus("status").default("running").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    /** Requests sent to the source. */
+    queries: integer("queries").default(0).notNull(),
+    fetched: integer("fetched").default(0).notNull(),
+    inserted: integer("inserted").default(0).notNull(),
+    updated: integer("updated").default(0).notNull(),
+    /** Never a request URL or header: those can hold the API key. */
+    error: text("error"),
+  },
+  (t) => [index("job_sync_runs_source_idx").on(t.source, t.startedAt)],
+);
 
 export const savedJobs = pgTable(
   "saved_jobs",

@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Panel, Select } from "@/components/ui/primitives";
 import { api } from "@/lib/client";
+import { salaryLabel } from "@/lib/jobs/salary";
 import { cn } from "@/lib/utils";
 
 export type JobCard = {
-  id: string; title: string; company: string; location: string; type: string; mode: string;
-  salaryMinLpa: number | null; salaryMaxLpa: number | null; experienceMin: number; description: string;
-  postedAt: string; fit: number; matched: string[]; missing: string[]; saved: boolean;
+  id: string; title: string; company: string; location: string; type: string; mode: string | null;
+  salaryMinLpa: number | null; salaryMaxLpa: number | null; salaryIsEstimate: boolean; description: string;
+  postedAt: string; fit: number | null; matched: string[]; missing: string[]; saved: boolean;
 };
 
 const TYPE = { full_time: "Full-time", internship: "Internship", contract: "Contract" } as Record<string, string>;
@@ -51,11 +52,11 @@ export function JobList({ jobs: initial, hasResume }: { jobs: JobCard[]; hasResu
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                     <span className="font-medium text-ink">{j.company}</span>
                     <span className="flex items-center gap-1"><MapPin className="size-3.5" />{j.location}</span>
-                    <span>{TYPE[j.type]} · {MODE[j.mode]}</span>
-                    {j.salaryMinLpa != null && <span>₹{j.salaryMinLpa}–{j.salaryMaxLpa} LPA</span>}
+                    <span>{[TYPE[j.type], j.mode && MODE[j.mode]].filter(Boolean).join(" · ")}</span>
+                    {salaryLabel(j) && <span>{salaryLabel(j)}</span>}
                   </div>
                 </div>
-                {hasResume && (
+                {hasResume && j.fit !== null && (
                   <div className="text-right">
                     <div className={cn("tabular text-2xl font-semibold", j.fit >= 70 ? "text-good" : j.fit >= 40 ? "text-fair" : "text-muted")}>{j.fit}%</div>
                     <div className="text-xs text-muted">skill match</div>

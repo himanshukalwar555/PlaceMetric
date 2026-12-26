@@ -99,7 +99,7 @@ export default async function Dashboard() {
             {jobs.slice(0, 3).map(({ job, fit }) => (
               <li key={job.id} className="flex items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0"><div className="truncate font-medium">{job.title}</div><div className="text-xs text-muted">{job.company}</div></div>
-                {analysis && <span className="tabular text-sm font-semibold">{fit}%</span>}
+                {analysis && fit !== null && <span className="tabular text-sm font-semibold">{fit}%</span>}
               </li>
             ))}
           </ul>
