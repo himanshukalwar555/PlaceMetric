@@ -319,6 +319,18 @@ export const jobApplications = pgTable(
   (t) => [unique("job_applications_user_job_unique").on(t.userId, t.jobId), index("job_applications_job_idx").on(t.jobId)],
 );
 
+/** The last time a person opened a listing's apply link, so that the page can ask whether they applied. */
+export const jobClicks = pgTable(
+  "job_clicks",
+  {
+    userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** `cascade`: unlike an application, a click does not keep a listing from being cleaned up. */
+    jobId: uuid("job_id").notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    clickedAt: timestamp("clicked_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.jobId] }), index("job_clicks_job_idx").on(t.jobId)],
+);
+
 export const assessmentStatus = pgEnum("assessment_status", ["in_progress", "submitted"]);
 
 export const assessments = pgTable(
