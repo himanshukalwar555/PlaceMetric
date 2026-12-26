@@ -12,8 +12,8 @@ const text = z
   .transform((v) => (v && v.trim() ? v.trim() : undefined));
 
 export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
-/** Chosen with npm run ai:probe on 2026-12-26. */
-export const DEFAULT_GROQ_FALLBACK_MODEL = "qwen/qwen3.8-27b";
+/** Chosen after npm run ai:probe on 2026-12-26. qwen/qwen3.8-27b had more valid outputs, but its free plan allows only 1,000 output tokens a minute. */
+export const DEFAULT_GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b";
 /** Chosen with npm run ai:probe on 2026-12-25. NVIDIA retires models: doctor fails once this one is no longer listed. */
 export const DEFAULT_NIM_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 

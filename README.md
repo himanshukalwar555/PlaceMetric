@@ -25,7 +25,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 - **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector enabled for planned semantic search; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
-- **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `qwen/qwen3.8-27b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
+- **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
 - **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations and deploys to Vercel, multi-stage Docker image with a health check
 
 ## Architecture
@@ -102,7 +102,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `ADMIN_EMAILS` | no | Comma-separated emails given the admin role. |
 | `AI_PROVIDER` | no | `auto` (default) runs the provider chain (two Groq models, then the offline engine); `offline` forces the engine. |
 | `AI_DISABLED_PROVIDERS` | no | Comma-separated steps of the chain to skip without removing keys: `groq-primary`, `groq-secondary`, `nim`. |
-| `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_FALLBACK_MODEL` | no | Groq key, first model (default `openai/gpt-oss-120b`) and second model (default `qwen/qwen3.8-27b`). |
+| `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_FALLBACK_MODEL` | no | Groq key, first model (default `openai/gpt-oss-120b`) and second model (default `openai/gpt-oss-20b`). |
 | `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | Local tests with invented data only. NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
 | `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
