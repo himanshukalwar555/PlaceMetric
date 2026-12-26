@@ -1,0 +1,139 @@
+{
+ "status": "OK",
+ "data": {
+  "jobs": [
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Bengaluru, Karnataka",
+    "job_city": "Bengaluru",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_salary_string": null,
+    "job_id": "first-sync-agoda",
+    "job_title": "Staff Software Engineer - Full Stack (Bangkok based, Relocation provided)",
+    "employer_name": "Agoda",
+    "job_publisher": "LinkedIn",
+    "job_apply_link": "https://in.linkedin.com/jobs/view/staff-software-engineer-full-stack-bangkok-based-relocation-provided-at-agoda-4480750975",
+    "job_description": "About Agoda\n\nAt Agoda, we bridge the world through travel.\n\nBring Your Talent to Asia’s Tech Hub! Join Agoda in Bangkok as a Staff Software Engineer (Full Stack)\n\nWe offer a world-class relocation package, genuine career growth, and an opportunity to architect systems that touch millions of users daily."
+   },
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Bengaluru, Karnataka",
+    "job_city": "Bengaluru",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_salary_string": null,
+    "job_id": "first-sync-upgrad",
+    "job_title": "Content Creator – Data Science & Analytics",
+    "employer_name": "upGrad",
+    "job_publisher": "LinkedIn",
+    "job_apply_link": "https://in.linkedin.com/jobs/view/content-creator-data-science",
+    "job_description": "Lead Educator & Content Creator – Data Science & Analytics\n\nWe are looking for a Data Science & Analytics professional who can simplify complex concepts and turn them into engaging educational content.\n• Become the primary educator and on-camera face of our Data Science & Analytics content channel."
+   },
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": true,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Anywhere",
+    "job_city": null,
+    "job_state": null,
+    "job_country": null,
+    "job_min_salary": 7680000,
+    "job_max_salary": 15400000,
+    "job_salary_period": "YEAR",
+    "job_salary_string": "₹76.8L–₹154L a year",
+    "job_id": "first-sync-synthires",
+    "job_title": "Kaggle Data Scientist (Remote | $60–$120/hr)",
+    "employer_name": "Synthires",
+    "job_publisher": "JobLeads",
+    "job_apply_link": "https://www.jobleads.com/in/job/kaggle-data-scientist",
+    "job_description": "Organization: Synthires\n\nCompensation: $60–$120 per hour\n\nLocation: Global – Fully Remote\n\nExpected Commitment: Approximately 15 hours per week\n\nSynthires is seeking experienced data scientists with a strong background in competitive data science."
+   },
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Bengaluru, Karnataka",
+    "job_city": "Bengaluru",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_min_salary": 15000,
+    "job_max_salary": 30000,
+    "job_salary_period": "MONTH",
+    "job_salary_string": "₹15K–₹30K a month",
+    "job_id": "first-sync-serggo",
+    "job_title": "Co-Founder - Full-Stack Developer / Tech (Bengaluru | Freshers Welcome)",
+    "employer_name": "Serggo",
+    "job_publisher": "Wellfound",
+    "job_apply_link": "https://wellfound.com/jobs/co-founder-full-stack",
+    "job_description": "We are looking for a passionate, new-generation Technical Co-Founder / Full-Stack Developer (0–3 Years / Freshers with real building experience welcome) in Bengaluru.\n\nCompensation:\n• Monthly Stipend/Salary: ₹15,000 – ₹30,000/month (₹1.8L – ₹3.6L/year)"
+   },
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Bengaluru, Karnataka",
+    "job_city": "Bengaluru",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_salary_string": null,
+    "job_id": "first-sync-mongodb",
+    "job_title": "Senior Data Analyst",
+    "employer_name": "MongoDB",
+    "job_publisher": "MongoDB",
+    "job_apply_link": "https://www.mongodb.com/careers/job/1",
+    "job_description": "TBD - Posting for EMEA/APAC/ LATAM/ Canada & Mexico"
+   },
+   {
+    "employer_website": null,
+    "job_employment_types": [
+     "FULLTIME"
+    ],
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-12-23T00:00:00.000Z",
+    "job_location": "Bengaluru, Karnataka",
+    "job_city": "Bengaluru",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_salary_string": null,
+    "job_id": "first-sync-paytm",
+    "job_title": "Lead - Data Devops",
+    "employer_name": "Paytm",
+    "job_publisher": "Paytm",
+    "job_apply_link": "https://jobs.lever.co/paytm/1",
+    "job_description": "About Us: Paytm is India's leading mobile payments and financial services distribution company.\n\nWe serve deserving consumers &amp;amp; merchants – and we use Q&amp;A sessions, R&#38;D and a lot of data to do it well, every day of the year."
+   }
+  ]
+ }
+}

@@ -104,7 +104,7 @@ const leverJob = z.object({
 });
 
 const ashbyPay = z.object({ compensationType: text, interval: text, currencyCode: text, minValue: z.number().nullish(), maxValue: z.number().nullish() });
-const ashbyAddress = z.object({ postalAddress: z.object({ addressCountry: text }).nullish() }).nullish();
+const ashbyAddress = z.object({ postalAddress: z.object({ addressLocality: text, addressCountry: text }).nullish() }).nullish();
 const ashbyJob = z.object({
   id: z.string(),
   title: z.string(),
@@ -120,6 +120,13 @@ const ashbyJob = z.object({
   publishedAt: text,
   compensation: z.object({ summaryComponents: z.array(ashbyPay).nullish() }).nullish(),
 });
+
+type AshbyPlace = { location?: string | null; address?: z.infer<typeof ashbyAddress> };
+/** The address fields name the city; `location` is free text, such as "HQ". A remote job has the address of an office, so there the text counts. */
+function ashbyPlace({ location, address }: AshbyPlace, remote: boolean) {
+  const { addressLocality: city, addressCountry: country } = address?.postalAddress ?? {};
+  return city && country && !remote ? `${city}, ${country}` : location;
+}
 
 const MODES: Record<string, Mode> = { onsite: "onsite", "on-site": "onsite", hybrid: "hybrid", remote: "remote" };
 const modeOf = (stated: string | null | undefined) => MODES[stated?.toLowerCase() ?? ""] ?? null;
@@ -156,11 +163,12 @@ const BOARDS: Record<BoardSource, { url: (token: string) => string; read: (body:
     read: (body, company) =>
       read(list(field(body, "jobs")), ashbyJob, (j) => {
         if (j.isListed === false) return null;
+        const mode = modeOf(j.workplaceType) ?? (j.isRemote ? "remote" : null);
         const pay = j.compensation?.summaryComponents?.find((c) => c.compensationType === "Salary");
         return toListing({
           source: "ashby", sourceId: j.id, title: j.title, company, publisher: company, redirectUrl: j.jobUrl, description: j.descriptionPlain,
-          place: { places: [j.location, ...(j.secondaryLocations ?? []).map((l) => l.location)], country: j.address?.postalAddress?.addressCountry },
-          employment: j.employmentType?.replace(/([a-z])([A-Z])/g, "$1 $2"), mode: modeOf(j.workplaceType) ?? (j.isRemote ? "remote" : null), postedAt: j.publishedAt,
+          place: { places: [j, ...(j.secondaryLocations ?? [])].map((p) => ashbyPlace(p, mode === "remote")), country: j.address?.postalAddress?.addressCountry },
+          employment: j.employmentType?.replace(/([a-z])([A-Z])/g, "$1 $2"), mode, postedAt: j.publishedAt,
           pay: pay ? { min: pay.minValue, max: pay.maxValue, currency: pay.currencyCode, period: pay.interval === "1 YEAR" ? "year" : pay.interval === "1 MONTH" ? "month" : "other" } : undefined,
         });
       }),
@@ -188,6 +196,7 @@ const jsearchJob = z.object({
   job_is_remote: z.boolean().nullish(),
   job_location: text,
   job_city: text,
+  job_state: text,
   job_country: text,
   job_posted_at_datetime_utc: text,
   job_min_salary: z.number().nullish(),
@@ -214,9 +223,9 @@ export function readJsearch(body: unknown): Fetched {
     const period = j.job_salary_period?.toUpperCase();
     return toListing({
       source: "jsearch", sourceId: jsearchId(j.job_id), title: j.job_title, company: j.employer_name, publisher: j.job_publisher ?? "", redirectUrl: j.job_apply_link, description: j.job_description,
-      place: { places: [j.job_location ?? j.job_city], country: j.job_country, remote: j.job_is_remote ?? false },
+      place: { places: [j.job_city ? [j.job_city, j.job_state].filter(Boolean).join(", ") : j.job_location], country: j.job_country, remote: j.job_is_remote ?? false },
       employment: j.job_employment_types?.[0], mode: j.job_is_remote ? "remote" : null, postedAt: j.job_posted_at_datetime_utc,
-      // The currency is only in the text.
+      // The currency is only in the text. Someone upstream converts foreign rates to rupees a year, which `toListing` checks for.
       pay: { min: j.job_min_salary, max: j.job_max_salary, currency: /₹|\bINR\b|\bRs\b/i.test(j.job_salary_string ?? "") ? "INR" : null, period: period === "YEAR" ? "year" : period === "MONTH" ? "month" : "other" },
     });
   });

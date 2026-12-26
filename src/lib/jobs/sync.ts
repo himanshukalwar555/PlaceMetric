@@ -10,7 +10,7 @@ import { jobApplications, jobs, jobSyncRuns, llmCalls, profiles } from "../db/sc
 import { deleteOldCounters } from "../limits";
 import { LOCATION_OPTIONS } from "../profile/rules";
 import { BOARDS, BOARD_SOURCES, type Board } from "./boards";
-import type { Listing } from "./normalise";
+import { agreesWithPay, isAbroad, isPlaceholder, PLAUSIBLE_LPA, roleForTitle, type Listing } from "./normalise";
 import { fetchBoard, searchJsearch, searchText, SourceError, type Search } from "./sources";
 
 type Source = Listing["source"];
@@ -116,6 +116,23 @@ async function closeRepeats(db: Database) {
       select 1 from jobs board where board.source in ('greenhouse', 'lever', 'ashby') and board.is_active and board.dedupe_key = jobs.dedupe_key)`);
 }
 
+/**
+ * Judges the open listings that this run did not refresh by today's rules. The normaliser drops what it no longer accepts,
+ * which would otherwise leave the stored row open, and a JSearch listing may never come up in a search again.
+ */
+export async function recheckStored(db: Database, since: Date) {
+  const rows = await db
+    .select({ id: jobs.id, title: jobs.title, description: jobs.description, type: jobs.type, min: jobs.salaryMinLpa, max: jobs.salaryMaxLpa })
+    .from(jobs)
+    .where(and(eq(jobs.isActive, true), ne(jobs.source, "demo"), lt(jobs.lastSeenAt, since)));
+  const unfit = rows.filter((j) => !roleForTitle(j.title) || isPlaceholder(j.description) || isAbroad(j.title, j.description));
+  const implausible = (n: number | null) => n !== null && (n < PLAUSIBLE_LPA.min || n > PLAUSIBLE_LPA.max);
+  const mispaid = rows.filter((j) => (j.min !== null || j.max !== null) && (j.type === "contract" || implausible(j.min) || implausible(j.max) || !agreesWithPay(`${j.title}\n${j.description}`)));
+  if (unfit.length) await db.update(jobs).set({ isActive: false }).where(inArray(jobs.id, unfit.map((j) => j.id)));
+  if (mispaid.length) await db.update(jobs).set({ salaryMinLpa: null, salaryMaxLpa: null }).where(inArray(jobs.id, mispaid.map((j) => j.id)));
+  return { closed: unfit.length, salaries: mispaid.length };
+}
+
 // ── Cleanup ──────────────────────────────────────────────────────────────────
 
 /** Deletes listings not seen for 45 days, but never one in anyone's tracker, whatever its status there. */
@@ -149,7 +166,7 @@ export async function cleanUp(db: Database): Promise<Cleanup> {
 // ── The run ──────────────────────────────────────────────────────────────────
 
 export type SourceReport = { source: Source; queries: number; fetched: number; kept: number; inserted: number; updated: number; errors: string[] };
-export type SyncReport = { sources: SourceReport[]; cleanup: Cleanup | null; errors: string[] };
+export type SyncReport = { sources: SourceReport[]; recheck: { closed: number; salaries: number } | null; cleanup: Cleanup | null; errors: string[] };
 
 type Options = { fetch?: typeof fetch; jsearchKey?: string; boards?: Board[]; retryAfterMs?: number[] };
 
@@ -223,7 +240,10 @@ async function syncJsearch(db: Database, report: SourceReport, runId: string, { 
 }
 
 export async function syncJobs(db: Database, options: Options = {}): Promise<SyncReport> {
-  const result: SyncReport = { sources: [], cleanup: null, errors: [] };
+  // The database's clock, because `last_seen_at` uses it.
+  const { rows } = (await db.execute(sql`select now() as now`)) as unknown as { rows: { now: string | Date }[] };
+  const started = new Date(rows[0]!.now);
+  const result: SyncReport = { sources: [], recheck: null, cleanup: null, errors: [] };
   for (const source of BOARD_SOURCES) {
     const boards = (options.boards ?? BOARDS).filter((b) => b.source === source);
     result.sources.push(await record(db, source, async (report) => void Object.assign(report, await saveListings(db, await readBoards(boards, report, options)))));
@@ -231,6 +251,7 @@ export async function syncJobs(db: Database, options: Options = {}): Promise<Syn
   result.sources.push(await record(db, "jsearch", (report, runId) => syncJsearch(db, report, runId, options)));
   try {
     await closeRepeats(db);
+    result.recheck = await recheckStored(db, started);
     result.cleanup = await cleanUp(db);
   } catch (err) {
     result.errors.push(`cleanup: ${errorCode(err)}`);

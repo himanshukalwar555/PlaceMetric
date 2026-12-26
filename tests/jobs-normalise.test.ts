@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ROLES } from "@/lib/analysis/taxonomy";
 import { BOARDS, type BoardSource } from "@/lib/jobs/boards";
-import { experienceFrom, htmlToText, modeFromText, placeOf, roleForTitle, salaryLpa, toListing, typeOf, type RawListing } from "@/lib/jobs/normalise";
+import { agreesWithPay, decodeText, experienceFrom, experienceInTitle, htmlToText, isAbroad, isPlaceholder, modeFromText, placeOf, roleForTitle, salaryLpa, toListing, typeOf, type RawListing } from "@/lib/jobs/normalise";
 import { fetchBoard, jsearchId, readJsearch, searchJsearch, SourceError } from "@/lib/jobs/sources";
 
 // Recorded answers of the real APIs (2026-12-25 and 26), shortened. No test calls a live service.
@@ -44,7 +44,7 @@ describe("recorded answers", () => {
     expect({ total, unreadable }).toEqual({ total: 4, unreadable: 0 });
     // Left out: "Remote" in Europe. The second one is listed in the US and also in India.
     expect(listings.map((l) => [l.title, l.city, l.location, l.salaryMinLpa, l.salaryMaxLpa])).toEqual([
-      ["Product Manager", "Bengaluru", "Bengaluru", null, null],
+      ["Product Manager", "Bengaluru", "Bengaluru, India", null, null],
       ["Senior Infrastructure Engineer - Postgres", "Remote", "India", null, null],
       ["Sr. Backend Engineer", "Remote", "India", 64.1, 96.2],
     ]);
@@ -57,6 +57,18 @@ describe("recorded answers", () => {
     expect(listings[1]).toMatchObject({ source: "jsearch", sourceId: "VynIygii8yQaGkkWAAAAAA==", company: "NatWest Digital X", publisher: "NatWest Group Careers", city: "Bengaluru", redirectUrl: "https://jobs.natwestgroup.com/jobs/18602611-software-engineer" });
     // $50–$70 an hour is not converted.
     expect(listings[0]).toMatchObject({ city: "Remote", mode: "remote", type: "contract", publisher: "LinkedIn", salaryMinLpa: null, salaryMaxLpa: null });
+  });
+
+  it("reads the listings that the first sync got wrong", () => {
+    const { total, unreadable, listings } = readJsearch(JSON.parse(fixture("jsearch-first-sync")));
+    expect({ total, unreadable }).toEqual({ total: 6, unreadable: 0 });
+    // Left out: a job in Bangkok, a content creator and a "TBD" placeholder.
+    expect(listings.map((l) => [l.company, l.role, l.city, l.salaryMinLpa, l.salaryMaxLpa])).toEqual([
+      ["Synthires", "Data Scientist", "Remote", null, null],
+      ["Serggo", "Full-Stack Engineer", "Bengaluru", 1.8, 3.6],
+      ["Paytm", "DevOps Engineer", "Bengaluru", null, null],
+    ]);
+    expect(listings[2]!.description).toContain("consumers & merchants – and we use Q&A sessions, R&D and");
   });
 
   it("marks no salary as an estimate, because no source says that it predicted one", async () => {
@@ -113,12 +125,13 @@ describe("role", () => {
     ["Software Engineer", "Backend Engineer"], ["SDE-III", "Backend Engineer"], ["Software Engineer, Workforce Management", "Backend Engineer"], ["Staff Software Engineer- Networking", "Backend Engineer"],
     ["Senior Full Stack Developer", "Full-Stack Engineer"], ["Front-End Engineer II", "Frontend Engineer"], ["React Native Developer", "Mobile Developer"], ["React Developer", "Frontend Engineer"],
     ["Software Engineer - Android", "Mobile Developer"], ["Site Reliability Engineer", "DevOps Engineer"], ["ML Platform Engineer", "Machine Learning Engineer"], ["Applied Scientist", "Data Scientist"],
-    ["Data Scientist Intern", "Data Scientist"], ["Business Analyst", "Data Analyst"], ["UI/UX Designer", "Product Designer"], ["Associate Product Manager", "Product Manager"], ["Product Management - UPI", "Product Manager"],
+    ["Data Scientist Intern", "Data Scientist"], ["Software Engineer - Creator Tools", "Backend Engineer"], ["Backend Engineer, Content Platform", "Backend Engineer"], ["Business Analyst", "Data Analyst"], ["UI/UX Designer", "Product Designer"], ["Associate Product Manager", "Product Manager"], ["Product Management - UPI", "Product Manager"],
   ])("%s is %s", (title, role) => expect(roleForTitle(title)).toBe(role));
 
   it.each([
     "Sales Engineer", "Account Director - Agentic AI Enterprise Sales", "Engineering Manager, Backend", "Senior Manager, Software Engineering", "Software Development Engineer in Test", "QA Engineer", "Customer Support Engineer",
     "Product Marketing Manager", "Director - Product Management", "Data Engineer", "Network Engineer", "Mechanical Design Engineer", "Member of Technical Staff - Firmware", "Internal Audit Analyst", "Graphic Designer", "Accountant",
+    "Content Creator – Data Science & Analytics", "Data Science Content Creator", "Technical Content Writer - Machine Learning", "Data Science Educator", "Assistant Professor, Machine Learning", "Content Editor (Software Engineering)", "Python Tutor / Software Developer",
   ])("%s is none of ours", (title) => expect(roleForTitle(title)).toBeNull());
 
   it("is always one of the roles in the taxonomy", () => {
@@ -143,6 +156,21 @@ describe("place", () => {
     expect(place(["Remote"], { others: ["India", "United Kingdom"] })).toEqual(["Remote", "Remote"]);
     expect(place(["Remote"], { country: "IN" })).toEqual(["Remote", "Remote"]);
   });
+
+  it("believes a country abroad over a city name that India shares", () => {
+    expect(place(["Hyderabad"], { country: "PK" })).toBeNull();
+    expect(place(["Bangalore, India"], { country: "US" })).toEqual(["Bengaluru", "Bangalore, India"]);
+    expect(place(["New York", "Pune"], { country: "US" })).toEqual(["Pune", "Pune"]);
+  });
+
+  it.each([
+    ["Engineer (Bangkok based, Relocation provided)", ""], ["Engineer - Singapore-based", ""], ["Engineer, relocation to Dubai", ""], ["Engineer", "This role is based in London."], ["Engineer", "You must be willing to relocate to Germany"],
+  ])("sees that %s %s is abroad", (title, text) => expect(isAbroad(title, text)).toBe(true));
+
+  it.each([
+    ["Engineer (Bangalore based, relocation provided)", ""], ["Product Manager - US market", ""], ["Engineer - Cloud based systems", ""], ["Engineer (Pune), work with our London-based team", ""],
+    ["Engineer", "We are based in London and have an office in Pune."], ["Engineer", "This role is based in Bengaluru. Relocation provided."],
+  ])("does not take %s %s for a job abroad", (title, text) => expect(isAbroad(title, text)).toBe(false));
 
   it("uses the source's country and remote flag, and names only the places in India", () => {
     expect(place(["Kochi"], { country: "IN" })).toEqual([null, "Kochi"]);
@@ -172,17 +200,32 @@ describe("mode, type, experience and salary", () => {
     ["For 25 years, we have built banks", null], ["We have 50 years of experience in steel", null], ["Great team", null],
   ])("%s", (text, years) => expect(experienceFrom(text)).toBe(years));
 
+  it("reads bare years in a title", () => {
+    expect(["Full stack- 6-9 Yrs", "Data Scientist | 5–9 Yrs | Pune", "SDE (3+ years)", "Engineer 2", "SDE II", "Finance 2026-27"].map(experienceInTitle)).toEqual([6, 5, 3, null, null, null]);
+  });
+
   it("turns rupees into lakhs a year, and converts nothing else", () => {
     const lpa = (...[min, max, period = "year", currency = "INR"]: [number | null, number | null, ("year" | "month" | "other")?, string?]) => Object.values(salaryLpa({ min, max, period, currency }));
     expect(lpa(1_200_000, 1_800_000)).toEqual([12, 18]);
     expect(lpa(25_000, 35_000, "month")).toEqual([3, 4.2]);
     expect(lpa(null, 900_000)).toEqual([null, 9]);
-    for (const none of [lpa(0, 0), lpa(50, 70, "other"), lpa(100_000, 200_000, "year", "USD"), lpa(12, 18), lpa(1_800_000, 1_200_000)]) expect(none).toEqual([null, null]);
+    for (const none of [lpa(0, 0), lpa(50, 70, "other"), lpa(100_000, 200_000, "year", "USD"), lpa(12, 18), lpa(1_800_000, 1_200_000), lpa(7_680_000, 15_400_000), lpa(2_000, 5_000, "month"), lpa(1_200_000, 90_000_000)]) expect(none).toEqual([null, null]);
+  });
+});
+
+describe("the listing's own words about pay", () => {
+  it.each(["$60–$120/hr", "Compensation: $60 - $120 per hour", "₹500 per hour", "INR 4,000/day", "Hourly rate: 50", "Salary: $90,000 - $120,000", "€70k per year"])("%s contradicts a salary in rupees a year", (text) => expect(agreesWithPay(text)).toBe(false));
+  it.each(["₹12–18 LPA", "₹15,000 – ₹30,000/month", "We raised $50M last year", "We process $2B a day", "Salary: $90,000 in the US, ₹40,00,000 in India", "24/7 support, 5 days a week", "Great pay"])("%s does not", (text) => expect(agreesWithPay(text)).toBe(true));
+
+  it("drops the pay of a contract, whatever its period", () => {
+    const make = (employment: string) => toListing({ source: "lever", sourceId: "1", title: "Backend Engineer", company: "Acme", publisher: "Acme", redirectUrl: "https://acme.example/1", description: "Real words. ".repeat(20), place: { places: ["Pune"] }, employment, pay: { min: 1_200_000, max: 1_800_000, currency: "INR", period: "year" } })!;
+    expect([make("Full Time").salaryMaxLpa, make("Contractor").salaryMinLpa, make("Contractor").salaryMaxLpa]).toEqual([18, null, null]);
   });
 });
 
 describe("a listing", () => {
-  const raw = (over: Partial<RawListing> = {}): RawListing => ({ source: "lever", sourceId: "1", title: "Backend Engineer", company: "Acme", publisher: "Acme", redirectUrl: "https://acme.example/1", description: "Text", place: { places: ["Pune"] }, ...over });
+  const LONG = "We build payment systems and are looking for someone to join the team. ".repeat(3).trim();
+  const raw = (over: Partial<RawListing> = {}): RawListing => ({ source: "lever", sourceId: "1", title: "Backend Engineer", company: "Acme", publisher: "Acme", redirectUrl: "https://acme.example/1", description: LONG, place: { places: ["Pune"] }, ...over });
 
   it("needs an https link and a description", () => {
     expect(toListing(raw())).not.toBeNull();
@@ -190,10 +233,23 @@ describe("a listing", () => {
     expect(toListing(raw({ description: " \n" }))).toBeNull();
   });
 
+  it("needs more than a placeholder for a description", () => {
+    for (const text of ["TBD", "TBD - Posting for EMEA/APAC/ LATAM/ Canada & Mexico", "Coming soon", "Apply now", `TBD. ${LONG}`, `Test posting ${LONG}`]) expect(isPlaceholder(text), text).toBe(true);
+    expect(isPlaceholder(LONG)).toBe(false);
+    expect(isPlaceholder(`${LONG} Start date: TBD`)).toBe(false);
+    expect(toListing(raw({ description: "TBD" }))).toBeNull();
+  });
+
+  it("decodes entities in every field, also those that are encoded twice", () => {
+    expect(["Q&amp;A", "R&amp;amp;D", "C&#43;&#43;", "AT&T", "a &lt; b", "x&y;"].map(decodeText)).toEqual(["Q&A", "R&D", "C++", "AT&T", "a < b", "x&y;"]);
+    expect(htmlToText("<p>5 &amp;lt; 6 &amp;amp; 7</p>")).toBe("5 < 6 & 7");
+    expect(toListing(raw({ title: "Backend Engineer, R&amp;D", company: "Johnson &amp; Johnson", publisher: "J&#38;J" }))).toMatchObject({ title: "Backend Engineer, R&D", company: "Johnson & Johnson", publisher: "J&J" });
+  });
+
   it("fits the columns, holds no NUL and is never posted in the future", () => {
     const now = new Date("2026-12-26T00:00:00Z");
-    const l = toListing(raw({ title: `Backend Engineer ${"x".repeat(400)}`, description: "a\0b", place: { places: Array.from({ length: 40 }, (_, i) => `Pune ${i}`) }, postedAt: "2027-01-05" }), now)!;
-    expect([l.title.length, l.location.length <= 120, l.description, l.postedAt]).toEqual([200, true, "ab", now]);
+    const l = toListing(raw({ title: `Backend Engineer ${"x".repeat(400)}`, description: `a\0b ${LONG}`, place: { places: Array.from({ length: 40 }, (_, i) => `Pune ${i}`) }, postedAt: "2027-01-05" }), now)!;
+    expect([l.title.length, l.location.length <= 120, l.description, l.postedAt]).toEqual([200, true, `ab ${LONG}`, now]);
     expect(toListing(raw({ postedAt: "soon" }))!.postedAt).toBeNull();
   });
 
@@ -202,7 +258,7 @@ describe("a listing", () => {
   });
 
   it("stays fast on hostile text", () => {
-    for (const piece of ["<", "<li ", "<br ", "<a ", "<script ", "&#", "1 to ", "9 years ", "ai ", "experience ", "hybrid ", "\n ", "<script>"]) {
+    for (const piece of ["<", "<li ", "<br ", "<a ", "<script ", "&#", "1 to ", "9 years ", "ai ", "experience ", "hybrid ", "\n ", "<script>", "&amp;", "&amp;amp;", "$1 to ", "$1,", "₹9", "salary ", "pay $1 ", "bangkok ", "relocate ", "role is based in ", "tbd "]) {
       const text = piece.repeat(40_000 / piece.length);
       const started = performance.now();
       toListing(raw({ title: text, description: htmlToText(text) || "x" }));

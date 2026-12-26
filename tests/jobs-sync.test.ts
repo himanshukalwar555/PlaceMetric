@@ -6,7 +6,7 @@ import { getDb, schema, type Database } from "@/lib/db";
 import { saveJob } from "@/lib/jobs/applications";
 import type { Board } from "@/lib/jobs/boards";
 import type { Listing } from "@/lib/jobs/normalise";
-import { cleanUp, errorCode, JSEARCH_DAILY_CAP, plannedSearches, saveListings, searchOrder, syncJobs } from "@/lib/jobs/sync";
+import { cleanUp, errorCode, JSEARCH_DAILY_CAP, plannedSearches, recheckStored, saveListings, searchOrder, syncJobs } from "@/lib/jobs/sync";
 
 // The whole sync on an in-memory database, with recorded answers. Any request that is not expected fails the test.
 
@@ -50,7 +50,7 @@ const person = async (targetRoles: string[] = []) => {
 };
 const listing = (over: Partial<Listing> = {}): Listing => ({
   source: "greenhouse", sourceId: crypto.randomUUID(), dedupeKey: "acme|backend engineer|pune", title: "Backend Engineer", company: "Acme", role: "Backend Engineer", city: "Pune", location: "Pune",
-  type: "full_time", skills: ["Java"], description: "Text", publisher: "Acme", redirectUrl: "https://acme.example/1", postedAt: new Date("2026-12-01T00:00:00Z"), ...over,
+  type: "full_time", skills: ["Java"], description: "We build payment systems and are looking for someone to join the team. ".repeat(3), publisher: "Acme", redirectUrl: "https://acme.example/1", postedAt: new Date("2026-12-01T00:00:00Z"), ...over,
 });
 const seen = (daysAgo: number, where = sql`true`) => db.update(jobs).set({ lastSeenAt: sql`now() - make_interval(days => ${daysAgo})` }).where(and(sql`${jobs.source} <> 'demo'`, where));
 
@@ -218,6 +218,22 @@ describe("saving listings", () => {
   it("writes more than one batch", async () => expect(await saveListings(db, Array.from({ length: 230 }, () => listing()))).toEqual({ inserted: 230, updated: 0 }));
 });
 
+describe("listings that the current rules no longer accept", () => {
+  it("are closed or lose their salary, if the run did not refresh them", async () => {
+    await saveListings(db, [
+      listing({ sourceId: "fine", salaryMinLpa: 12, salaryMaxLpa: 18 }), listing({ sourceId: "creator", title: "Content Creator – Data Science" }), listing({ sourceId: "tbd", description: "TBD" }),
+      listing({ sourceId: "bangkok", title: "Backend Engineer (Bangkok based, relocation provided)" }), listing({ sourceId: "hourly", title: "Data Scientist ($60–$120/hr)", salaryMinLpa: 76.8, salaryMaxLpa: 154 }),
+    ]);
+    const demo = (await db.select().from(jobs).where(and(eq(jobs.source, "demo"), eq(jobs.isActive, true)))).length;
+    expect(await recheckStored(db, new Date(Date.now() - 60_000))).toEqual({ closed: 0, salaries: 0 });
+    await seen(1);
+    expect((await sync(services(), { boards: [] })).recheck).toEqual({ closed: 3, salaries: 1 });
+    const rows = Object.fromEntries((await real()).filter((j) => j.source === "greenhouse").map((j) => [j.sourceId, [j.isActive, j.salaryMinLpa, j.salaryMaxLpa]]));
+    expect(rows).toEqual({ fine: [true, 12, 18], creator: [false, null, null], tbd: [false, null, null], bangkok: [false, null, null], hourly: [true, null, null] });
+    expect(await db.select().from(jobs).where(and(eq(jobs.source, "demo"), eq(jobs.isActive, true)))).toHaveLength(demo);
+  });
+});
+
 describe("cleanup", () => {
   it("closes listings after 14 days and deletes them after 45, but never the demo ones", async () => {
     await saveListings(db, ["d13", "d15", "d44", "d46"].map((sourceId) => listing({ sourceId })));
@@ -263,7 +279,7 @@ describe("the jobs page", () => {
     await saveJob(db, userId, (await db.select().from(jobs).where(eq(jobs.sourceId, "old")))[0]!.id);
     const shown = await recommendedJobs(userId);
     expect(shown).toHaveLength(201);
-    expect(shown.find((r) => r.job.sourceId === "old")).toMatchObject({ saved: true, job: { description: "Text" } });
+    expect(shown.find((r) => r.job.sourceId === "old")).toMatchObject({ saved: true });
     expect(Math.max(...shown.map((r) => r.job.description.length))).toBe(401);
   });
 });
