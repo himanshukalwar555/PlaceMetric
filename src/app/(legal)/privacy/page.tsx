@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy Policy" };
 export default function PrivacyPage() {
   return (
     <article>
-      <LegalHeader title="Privacy Policy" updated="11 December 2026">
+      <LegalHeader title="Privacy Policy" updated="26 December 2026">
         <p>
           PlaceMetric is a free career tool for students and working professionals, built and run by an individual developer as a portfolio project. This page explains what we store, who processes it, and how to delete it.
         </p>
@@ -30,16 +30,34 @@ export default function PrivacyPage() {
 
       <LegalSection title="AI processing">
         <p>
-          Resume analysis, skill analysis, learning plans, mock interviews and job matching use AI models. Before any text is sent to an AI provider, we remove email addresses, phone numbers and postal addresses from it. Your account details, such as your email address and password, are never sent.
+          Resume analysis, skill analysis, career insights, job matching, project ideas, mock interviews and assessment questions use AI models. To write a result, we send the model the text it needs: your resume text, the job description or interview answers you enter, your target role, and for career insights also whether you are a student or working, your years of experience and, for students, your graduation year. For assessment questions we send only the subject and level.
         </p>
-        <p>The AI providers that may process this text are:</p>
+        <p>Before anything is sent, our server removes these details from the text:</p>
         <ul>
-          <li><strong>Groq</strong>, our main model provider.</li>
-          <li><strong>NVIDIA</strong> (NIM API), used when Groq is unavailable.</li>
-          <li><strong>Google</strong> (Gemini API), which turns text into search embeddings so we can find relevant learning resources, interview questions and jobs. Under Google&apos;s terms for the free Gemini API, Google may use content sent to it to improve its products.</li>
+          <li>your name, which is replaced with a placeholder and put back in the result on our server;</li>
+          <li>email addresses, phone numbers and postal addresses;</li>
+          <li>links to LinkedIn, GitHub and other profiles, and to personal websites;</li>
+          <li>dates of birth, and the names of parents, guardians and other relatives;</li>
+          <li>ID numbers, such as Aadhaar, PAN and passport numbers;</li>
+          <li>whole resume sections such as &ldquo;Personal Details&rdquo; and &ldquo;Declaration&rdquo;.</li>
         </ul>
         <p>
-          If no provider is available, PlaceMetric uses its own offline analysis engine, and nothing is sent to an AI provider.
+          The rest of the text is sent, including your education, employers, projects, skills and the name of a city on its own. The removal is automatic and follows rules, so a detail written in an unusual way can be missed. Leave out of your resume and answers anything you don&apos;t want processed. Your account email address and password are never sent.
+        </p>
+        <p>The text goes to these AI providers:</p>
+        <ul>
+          <li>
+            <strong>Groq</strong> is our main provider. By default it does not keep the text we send or the answers it returns. It may log them for up to 30 days, or longer if the law requires it, to fix errors or investigate suspected abuse, and it stores such data in the United States. Its agreement does not allow it to train AI models on them unless we give permission, and we have not. See <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Your Data in GroqCloud</a> and the <a href="https://console.groq.com/docs/legal/services-agreement" target="_blank" rel="noopener noreferrer">Groq Services Agreement</a>.
+          </li>
+          <li>
+            <strong>NVIDIA</strong> (NIM API) is our fallback, used only when Groq is unavailable or gives no usable answer. We use its free trial service. Its terms say that it generally does not store the text or answers after a session ends, but also that it collects them, without identifying specific users, to improve its products and services, including AI models. It may also log and store them to monitor for security, fraud and abuse. So text sent to NVIDIA may be used to train AI models. See the <a href="https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf" target="_blank" rel="noopener noreferrer">NVIDIA API Trial Terms of Service</a> and the <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">NVIDIA Privacy Policy</a>.
+          </li>
+        </ul>
+        <p>
+          If neither gives a usable answer, PlaceMetric uses its own offline analysis engine, which runs on our server and sends nothing to an AI provider.
+        </p>
+        <p>
+          For each AI request, we keep a record of how it went: your account ID, the feature, the prompt version, the provider and model, whether it worked, how long it took, its size in tokens, and how many details of each kind were removed. The record never contains the text we sent or the answer. We keep these records for 90 days, or until you delete your account if that is sooner. The results themselves are saved in your account, as described under What we store.
         </p>
       </LegalSection>
 
@@ -51,7 +69,7 @@ export default function PrivacyPage() {
           <li><strong>Google</strong> handles sign-in if you choose Continue with Google.</li>
         </ul>
         <p>
-          Job listings come from Adzuna and JSearch. We send them search terms such as a role and a city, never your personal details. When you choose Apply, you go to the listing&apos;s own site, and that site&apos;s privacy policy applies.
+          Job listings come from JSearch and from the public job boards that companies run on Greenhouse, Lever and Ashby. We send JSearch only search terms, such as a role and a city, and send the job boards nothing about you. When you choose Apply, you go to the listing&apos;s own site, and that site&apos;s privacy policy applies.
         </p>
       </LegalSection>
 
@@ -65,7 +83,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it, and deleting your account">
         <p>
-          We keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes, reports, interview transcripts, assessments, certificates, saved jobs and support messages. It can&apos;t be undone.
+          Except for the AI request records described above, which we keep for 90 days, we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes, reports, interview transcripts, assessments, certificates, saved jobs and support messages. It can&apos;t be undone.
         </p>
         <p>
           Deleted data may remain in our database provider&apos;s short-term backups for a limited time, after which it is overwritten.

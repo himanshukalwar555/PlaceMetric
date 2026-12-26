@@ -6,7 +6,7 @@ export const metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   return (
     <article>
-      <LegalHeader title="Terms of Service" updated="11 December 2026">
+      <LegalHeader title="Terms of Service" updated="26 December 2026">
         <p>
           These terms apply when you use PlaceMetric. By creating an account, you agree to them and to our <Link className="font-medium text-brand hover:underline" href="/privacy">Privacy Policy</Link>.
         </p>
@@ -52,7 +52,7 @@ export default function TermsPage() {
 
       <LegalSection title="Job listings">
         <p>
-          Job listings come from third-party sources (Adzuna and JSearch). We don&apos;t employ anyone, recruit for employers or check every listing. Before you apply, make sure the employer is real. Never pay anyone to apply for a job.
+          Job listings come from third-party sources (JSearch, and company job boards on Greenhouse, Lever and Ashby). We don&apos;t employ anyone, recruit for employers or check every listing. Before you apply, make sure the employer is real. Never pay anyone to apply for a job.
         </p>
       </LegalSection>
 

@@ -166,11 +166,11 @@ Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore
 1. `verify` (typecheck, lint, tests, build, migrations in sync) and `docker` pass.
 2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
-4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks `/api/health`. With nothing pending, it goes out without approval.
+4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and an AI provider in use. With nothing pending, it goes out without approval.
 
 GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`. Environment `production` with a required reviewer.
 
-Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`. The app refuses to start if any is missing or malformed. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
+Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`, and at least one AI provider key (`GROQ_API_KEY`, `NVIDIA_API_KEY`). The app refuses to start if a required variable is missing or any is malformed; without a provider key it runs on the offline engine, and the smoke test fails. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
 
 ## Security notes
 
@@ -181,7 +181,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Rate limits (AI and support):** per user, in Postgres (`app_rate_limit`), so every serverless instance shares them. AI 10 requests a minute and 50 a day, support 3 messages a minute. Each check is one atomic upsert. Over the limit, the response is a 429 with `Retry-After` and a message that says how long to wait. A window starts at the first request in it, so a short burst across two windows can reach twice the limit.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
 - **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. The candidate's name, emails, phone numbers, postal addresses, dates of birth, relatives' names, ID numbers (Aadhaar, PAN, passport and others) and links to profiles and personal sites become placeholders such as `[CANDIDATE]` and `[EMAIL]`. Sections such as "Personal Details" and "Declaration" are left out of the resume, and a city on its own is kept. Only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based and reads English labels, so an unusually written detail can still get through.
-- **AI providers:** provider keys are only ever used on the server. Production has none yet, so it runs on the offline engine, and the deploy's smoke test fails if `/api/health` reports anything else.
+- **AI providers:** provider keys are only ever used on the server. The deploy's smoke test fails if `/api/health` reports `offline`, which means that production has no provider in use.
 - **Logs:** AI failures are logged as a status and a short code, and failed queries without their values, because the full messages can quote a resume.
 - **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.

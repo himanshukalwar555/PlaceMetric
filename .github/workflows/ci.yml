@@ -101,5 +101,6 @@ jobs:
           body=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$PRODUCTION_URL/api/health")
           echo "$body"
           echo "$body" | grep -q '"db":"up"'
-          # Production has no AI provider keys yet, so it must report the offline engine.
-          echo "$body" | grep -q '"ai":"offline"' || { echo "Production reports an AI provider other than the offline engine."; exit 1; }
+          # "ai" lists the providers in use, such as "groq,nim". "offline" means the keys are missing, every provider
+          # is switched off, or every configured model is gone.
+          echo "$body" | grep -Eq '"ai":"(groq|nim)' || { echo "Production has no AI provider in use."; exit 1; }
