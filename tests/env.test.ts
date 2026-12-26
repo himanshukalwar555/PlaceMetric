@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_NIM_MODEL, parseEnv, REQUIRED_IN_PRODUCTION, senderAddress } from "@/lib/env-schema";
+import { DEFAULT_GROQ_FALLBACK_MODEL, DEFAULT_NIM_MODEL, parseEnv, REQUIRED_IN_PRODUCTION, senderAddress } from "@/lib/env-schema";
 
 const valid = {
   NODE_ENV: "production",
@@ -89,12 +89,14 @@ describe("environment validation", () => {
 
   describe("AI providers", () => {
     it("defaults to the chain, a model for each provider and the per-user limits, also where a line is left blank", () => {
-      const r = parseEnv({ ...valid, GROQ_MODEL: "", NIM_MODEL: " ", NIM_BASE_URL: "" });
+      const r = parseEnv({ ...valid, GROQ_MODEL: "", GROQ_FALLBACK_MODEL: "", NIM_MODEL: " ", NIM_BASE_URL: "", NIM_IN_PRODUCTION: "" });
       expect(r.ok).toBe(true);
       if (!r.ok) return;
       expect(r.env.AI_PROVIDER).toBe("auto");
       expect(r.env.GROQ_MODEL).toBe("openai/gpt-oss-120b");
+      expect(r.env.GROQ_FALLBACK_MODEL).toBe(DEFAULT_GROQ_FALLBACK_MODEL);
       expect(r.env.NIM_MODEL).toBe(DEFAULT_NIM_MODEL);
+      expect(r.env.NIM_IN_PRODUCTION).toBe("false");
       expect(r.env.NIM_BASE_URL).toBe("https://integrate.api.nvidia.com/v1");
       expect(r.env.AI_DISABLED_PROVIDERS).toEqual([]);
       expect(r.env.AI_RATE_LIMIT_PER_MINUTE).toBe(10);
@@ -107,9 +109,11 @@ describe("environment validation", () => {
     });
 
     it("normalises AI_DISABLED_PROVIDERS and rejects unknown names", () => {
-      const r = parseEnv({ ...valid, AI_DISABLED_PROVIDERS: " Groq , nim " });
-      expect(r.ok && r.env.AI_DISABLED_PROVIDERS).toEqual(["groq", "nim"]);
-      expect(issuesFor({ AI_DISABLED_PROVIDERS: "groq,openai" }).some((i) => i.startsWith("AI_DISABLED_PROVIDERS ") && i.includes("openai"))).toBe(true);
+      const r = parseEnv({ ...valid, AI_DISABLED_PROVIDERS: " Groq-Primary , nim " });
+      expect(r.ok && r.env.AI_DISABLED_PROVIDERS).toEqual(["groq-primary", "nim"]);
+      expect(issuesFor({ AI_DISABLED_PROVIDERS: "groq-primary,openai" }).some((i) => i.startsWith("AI_DISABLED_PROVIDERS ") && i.includes("openai"))).toBe(true);
+      // The old name, which could mean either Groq model.
+      expect(issuesFor({ AI_DISABLED_PROVIDERS: "groq" }).some((i) => i.includes("groq-primary, groq-secondary, nim"))).toBe(true);
     });
 
     it("flags keys pasted into the wrong variable", () => {

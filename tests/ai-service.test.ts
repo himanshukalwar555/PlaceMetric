@@ -21,7 +21,7 @@ const PERSONAL = ["priya", "sharma", "98765", "example.com", "linkedin.com/in"];
 const NOBODY = "00000000-0000-4000-8000-000000000000";
 const ANALYSIS = { ...analyzeResumeHeuristically(RESUME), headline: "Strong start, [CANDIDATE_1]" };
 
-type Name = "groq" | "nim";
+type Name = "groq-primary" | "groq-secondary" | "nim";
 type Body = {
   model: string;
   messages: { role: string; content: string }[];
@@ -58,9 +58,10 @@ let printed: string[];
 function answer(replies: Partial<Record<Name, Reply | Reply[]>>) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const req = new Request(input, init);
-    const to = ({ "api.groq.com": "groq", "integrate.api.nvidia.com": "nim" } as const)[new URL(req.url).hostname];
-    if (!to) throw new Error(`Unexpected request to ${req.url}`);
     const body = (await req.json()) as Body;
+    const known: Record<string, Name> = { "api.groq.com openai/gpt-oss-120b": "groq-primary", "api.groq.com vendor/second": "groq-secondary", "integrate.api.nvidia.com vendor/nim-model": "nim" };
+    const to = known[`${new URL(req.url).hostname} ${body.model}`];
+    if (!to) throw new Error(`Unexpected request to ${req.url} for ${body.model}`);
     const reply = [replies[to] ?? []].flat()[sent.filter((s) => s.to === to).length];
     sent.push({ to, body });
     if (!reply) throw new Error(`${to} was asked more often than expected`);
@@ -83,10 +84,11 @@ function skipWaiting() {
   });
 }
 
-/** Fresh modules, so the chain is built from these variables. The database is kept: it lives on globalThis. */
+const NIM = { NVIDIA_API_KEY: "nvapi-test" };
+/** Fresh modules, so the chain is built from these variables. As in production, NIM is not part of it. The database is kept: it lives on globalThis. */
 async function load(vars: Record<string, string> = {}) {
   vi.resetModules();
-  const all = { GROQ_API_KEY: "gsk_test", NVIDIA_API_KEY: "nvapi-test", NIM_MODEL: "vendor/nim-model", GROQ_MODEL: "", NIM_BASE_URL: "", AI_PROVIDER: "", AI_DISABLED_PROVIDERS: "", ...vars };
+  const all = { GROQ_API_KEY: "gsk_test", NVIDIA_API_KEY: "", NIM_MODEL: "vendor/nim-model", GROQ_MODEL: "", GROQ_FALLBACK_MODEL: "vendor/second", NIM_BASE_URL: "", AI_PROVIDER: "", AI_DISABLED_PROVIDERS: "", ...vars };
   for (const [name, value] of Object.entries(all)) vi.stubEnv(name, value);
   return import("@/lib/ai/service");
 }
@@ -116,22 +118,33 @@ afterEach(() => {
 // Fresh module imports are slow when the whole suite runs in parallel.
 describe("AI service", { timeout: 30_000 }, () => {
   it("asks each provider in its own way, with no personal details", async () => {
-    const { analyzeResume } = await load();
-    answer({ groq: status(503), nim: completion(ANALYSIS) });
+    const { analyzeResume } = await load(NIM);
+    answer({ "groq-primary": status(503), "groq-secondary": status(429), nim: completion(ANALYSIS) });
     const { result, provider } = await analyzeResume(RESUME, me());
     expect(provider).toBe("nim");
     expect(result.headline).toBe("Strong start, Priya");
 
-    const [groq, nim] = sent.map((s) => s.body);
-    expect(sent.map((s) => s.to)).toEqual(["groq", "nim"]);
-    expect(groq).toMatchObject({ model: "openai/gpt-oss-120b", reasoning_effort: "low", response_format: { type: "json_schema", json_schema: { strict: true } } });
-    expect(groq).not.toHaveProperty("max_tokens");
+    const [first, second, nim] = sent.map((s) => s.body);
+    expect(sent.map((s) => s.to)).toEqual(["groq-primary", "groq-secondary", "nim"]);
+    expect(first).toMatchObject({ model: "openai/gpt-oss-120b", reasoning_effort: "low", response_format: { type: "json_schema", json_schema: { strict: true } } });
+    expect(first).not.toHaveProperty("max_tokens");
+    expect(second).toMatchObject({ model: "vendor/second", response_format: { type: "json_schema", json_schema: { strict: true } } });
     expect(nim).toMatchObject({ model: "vendor/nim-model", max_tokens: 8192, chat_template_kwargs: { enable_thinking: false }, response_format: { type: "json_schema" } });
-    // NIM holds the model to the schema without showing it, so it is in the prompt as well.
-    expect(groq!.messages[0]!.content).not.toContain("JSON Schema");
-    expect(nim!.messages[0]!.content).toContain(JSON.stringify(nim!.response_format!.json_schema.schema));
+    // Groq shows the schema to gpt-oss. Other models are only held to it, so it is in the prompt as well.
+    expect(first!.messages[0]!.content).not.toContain("JSON Schema");
+    for (const body of [second, nim]) expect(body!.messages[0]!.content).toContain(JSON.stringify(body!.response_format!.json_schema.schema));
 
     for (const { body } of sent) expect(JSON.stringify(body)).toContain("Ledgerbird");
+  });
+
+  it("asks the second Groq model when the first is at its rate limit, and records which one answered", async () => {
+    const { analyzeResume } = await load();
+    answer({ "groq-primary": status(429), "groq-secondary": completion(ANALYSIS) });
+    expect((await analyzeResume(RESUME, me())).provider).toBe("groq-secondary");
+    expect((await rows()).map((r) => [r.provider, r.model, r.status]).sort()).toEqual([
+      ["groq-primary", "openai/gpt-oss-120b", "rate_limited"],
+      ["groq-secondary", "vendor/second", "ok"],
+    ]);
   });
 
   type Service = Awaited<ReturnType<typeof load>>;
@@ -146,10 +159,10 @@ describe("AI service", { timeout: 30_000 }, () => {
     ["ideas", (s) => s.generateIdeas(RESUME, typed, "beginner", me())],
     ["interview feedback", (s) => s.interviewFeedback(typed, "technical", talk, me())],
   ])("sends no personal details for %s, neither in the prompt nor in the schema", async (_, ask) => {
-    const service = await load();
-    answer({ groq: status(503), nim: status(503) });
+    const service = await load(NIM);
+    answer({ "groq-primary": status(503), "groq-secondary": status(503), nim: status(503) });
     expect((await ask(service)).provider).toBe("offline");
-    expect(sent.map((s) => s.to)).toEqual(["groq", "nim"]);
+    expect(sent.map((s) => s.to)).toEqual(["groq-primary", "groq-secondary", "nim"]);
     for (const { body } of sent) {
       expect(body.response_format!.json_schema.schema).toHaveProperty("properties");
       const text = JSON.stringify(body).toLowerCase();
@@ -158,13 +171,13 @@ describe("AI service", { timeout: 30_000 }, () => {
   });
 
   it("gives up on silent providers after 45 seconds and answers with the offline engine", async () => {
-    const { analyzeResume } = await load();
-    answer({ groq: silent, nim: silent });
+    const { analyzeResume } = await load(NIM);
+    answer({ "groq-primary": silent, "groq-secondary": silent, nim: silent });
     skipWaiting();
     expect(await analyzeResume(RESUME, me())).toEqual({ result: analyzeResumeHeuristically(RESUME), provider: "offline" });
-    expect(await summary()).toEqual(["groq 1 timeout timeout", "nim 1 timeout timeout", "offline 1 ok"]);
-    // NIM alone may take 30 seconds, but only 25 were left.
-    expect(Object.fromEntries((await rows()).map((r) => [r.provider, r.latencyMs]))).toEqual({ groq: 20_000, nim: 25_000, offline: 0 });
+    expect(await summary()).toEqual(["groq-primary 1 timeout timeout", "groq-secondary 1 timeout timeout", "nim 1 timeout timeout", "offline 1 ok"]);
+    // NIM alone may take 30 seconds, but only 5 were left.
+    expect(Object.fromEntries((await rows()).map((r) => [r.provider, r.latencyMs]))).toEqual({ "groq-primary": 20_000, "groq-secondary": 20_000, nim: 5_000, offline: 0 });
   });
 
   it("puts the options of a quiz in order only after the repair, which sees them as the model sent them", async () => {
@@ -172,16 +185,16 @@ describe("AI service", { timeout: 30_000 }, () => {
     const good = quizDraft();
     const bad = quizDraft();
     bad.questions[2]!.wrong[1] = "All of the above";
-    answer({ groq: [completion(bad), completion(good)] });
+    answer({ "groq-primary": [completion(bad), completion(good)] });
     const { questions, provider } = await generateQuiz("SQL", "beginner", me());
 
     expect(sent[1]!.body.messages.at(-2)).toMatchObject({ role: "assistant", content: JSON.stringify(bad) });
     const request = sent[1]!.body.messages.at(-1)!.content;
     expect(request).toContain("- questions.2: The options are shown in random order, so none may refer to the others");
     expect(request).toContain("everything else unchanged");
-    expect(await summary()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 ok"]);
+    expect(await summary()).toEqual(["groq-primary 1 invalid_output schema_mismatch", "groq-primary 2 ok"]);
 
-    expect(provider).toBe("groq");
+    expect(provider).toBe("groq-primary");
     questions!.forEach((q, i) => {
       const { correct, wrong, question, explanation } = good.questions[i]!;
       expect(q).toEqual({ question, explanation, answer: q.options.indexOf(correct), options: expect.any(Array) });
@@ -192,22 +205,22 @@ describe("AI service", { timeout: 30_000 }, () => {
   it("puts career paths in order itself instead of asking again", async () => {
     const { careerInsights } = await load();
     const insights = careerInsightsHeuristically(RESUME, "Backend Engineer");
-    answer({ groq: completion({ ...insights, paths: insights.paths.toReversed().map((p, i) => ({ ...p, fit: 60 + 10 * i })) }) });
+    answer({ "groq-primary": completion({ ...insights, paths: insights.paths.toReversed().map((p, i) => ({ ...p, fit: 60 + 10 * i })) }) });
     expect((await careerInsights(RESUME, null, me())).result.paths.map((p) => p.fit)).toEqual([80, 70, 60]);
-    expect(await summary()).toEqual(["groq 1 ok"]);
+    expect(await summary()).toEqual(["groq-primary 1 ok"]);
   });
 
   it("records every attempt at a request, without the prompt or the output", async () => {
     const { analyzeResume } = await load();
-    answer({ groq: [completion({ ...ANALYSIS, overallScore: 700 }), status(429)], nim: completion(ANALYSIS) });
+    answer({ "groq-primary": [completion({ ...ANALYSIS, overallScore: 700 }), status(429)], "groq-secondary": completion(ANALYSIS) });
     await analyzeResume(RESUME, me());
-    expect(await summary()).toEqual(["groq 1 invalid_output schema_mismatch", "groq 2 rate_limited http_429", "nim 1 ok"]);
+    expect(await summary()).toEqual(["groq-primary 1 invalid_output schema_mismatch", "groq-primary 2 rate_limited http_429", "groq-secondary 1 ok"]);
 
     const saved = await rows();
     expect(new Set(saved.map((r) => r.requestId)).size).toBe(1);
-    expect(saved.find((r) => r.provider === "nim")).toEqual({
+    expect(saved.find((r) => r.provider === "groq-secondary")).toEqual({
       id: expect.any(String), userId, requestId: expect.any(String), createdAt: expect.any(Date), latencyMs: expect.any(Number),
-      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 3, provider: "nim", model: "vendor/nim-model", attempt: 1, status: "ok", errorCode: null,
+      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 3, provider: "groq-secondary", model: "vendor/second", attempt: 1, status: "ok", errorCode: null,
       inputTokens: 100, outputTokens: 20,
       redactions: { name: expect.any(Number), email: 1, phone: 1, address: 0, linkedin: 1, github: 0, link: 0, birthDate: 0, relative: 0, idNumber: 0, personal: 0 },
     });
@@ -226,9 +239,9 @@ describe("AI service", { timeout: 30_000 }, () => {
 
   it("answers with the offline engine when every provider fails, and records that too", async () => {
     const { analyzeResume } = await load();
-    answer({ groq: status(500), nim: status(410) });
+    answer({ "groq-primary": status(500), "groq-secondary": status(410) });
     expect(await analyzeResume(RESUME, me())).toEqual({ result: analyzeResumeHeuristically(RESUME), provider: "offline" });
-    expect(await summary()).toEqual(["groq 1 error http_500", "nim 1 model_gone http_410", "offline 1 ok"]);
+    expect(await summary()).toEqual(["groq-primary 1 error http_500", "groq-secondary 1 model_gone http_410", "offline 1 ok"]);
     expect((await rows()).find((r) => r.provider === "offline")).toMatchObject({ model: null, redactions: null, inputTokens: null, outputTokens: null });
     expect(printed.filter((l) => l.includes("ai_model_gone"))).toHaveLength(1);
   });
@@ -236,7 +249,7 @@ describe("AI service", { timeout: 30_000 }, () => {
   it.each([
     ["is forced", { AI_PROVIDER: "offline" }],
     ["has no keys", { GROQ_API_KEY: "", NVIDIA_API_KEY: "", NIM_MODEL: "" }],
-    ["has every provider switched off", { AI_DISABLED_PROVIDERS: "groq,nim" }],
+    ["has every provider switched off", { AI_DISABLED_PROVIDERS: "groq-primary,groq-secondary" }],
   ])("sends nothing when the offline engine %s", async (_, vars) => {
     const service = await load(vars as Record<string, string>);
     answer({});
@@ -247,10 +260,10 @@ describe("AI service", { timeout: 30_000 }, () => {
   });
 
   it("skips a provider that is switched off, with its key still set", async () => {
-    const { analyzeResume, configuredChain } = await load({ AI_DISABLED_PROVIDERS: "groq" });
-    answer({ nim: completion(ANALYSIS) });
-    expect((await analyzeResume(RESUME, me())).provider).toBe("nim");
-    expect(configuredChain).toBe("nim");
+    const { analyzeResume, configuredChain } = await load({ AI_DISABLED_PROVIDERS: "groq-primary" });
+    answer({ "groq-secondary": completion(ANALYSIS) });
+    expect((await analyzeResume(RESUME, me())).provider).toBe("groq-secondary");
+    expect(configuredChain).toBe("groq-secondary");
   });
 
   it("sends nothing when redaction fails", async () => {
@@ -265,8 +278,8 @@ describe("AI service", { timeout: 30_000 }, () => {
 
   it("still answers when an attempt cannot be recorded", async () => {
     const { analyzeResume } = await load();
-    answer({ groq: completion(ANALYSIS) });
-    expect((await analyzeResume(RESUME, { id: NOBODY, name: "Priya Sharma" })).provider).toBe("groq");
+    answer({ "groq-primary": completion(ANALYSIS) });
+    expect((await analyzeResume(RESUME, { id: NOBODY, name: "Priya Sharma" })).provider).toBe("groq-primary");
     const line = printed.find((l) => l.includes("ai_call_not_recorded"));
     expect(line).toContain('"code":"23503"');
     expect(line).not.toContain(NOBODY);
@@ -294,25 +307,26 @@ describe("AI service", { timeout: 30_000 }, () => {
 
     it("leaves out a provider while its model is gone", async () => {
       const { analyzeResume } = await load();
-      expect(await health()).toBe("groq,nim");
+      expect(await health()).toBe("groq-primary,groq-secondary");
 
-      answer({ groq: [status(500), status(500), status(500), status(500)], nim: [status(410), status(503), completion(ANALYSIS)] });
+      answer({ "groq-primary": [status(500), status(500), status(500), status(500)], "groq-secondary": [status(410), status(503), completion(ANALYSIS)] });
       await analyzeResume(RESUME, me());
-      expect(await health()).toBe("groq");
+      expect(await health()).toBe("groq-primary");
       // An outage says nothing about the model, so it is still gone.
       await analyzeResume(RESUME, me());
-      expect(await health()).toBe("groq");
+      expect(await health()).toBe("groq-primary");
       await analyzeResume(RESUME, me());
-      expect(await health()).toBe("groq,nim");
+      expect(await health()).toBe("groq-primary,groq-secondary");
     });
 
     it("looks only at the model that is set now", async () => {
-      const { analyzeResume } = await load({ GROQ_API_KEY: "" });
-      answer({ nim: status(404) });
+      const only = { AI_DISABLED_PROVIDERS: "groq-primary" };
+      const { analyzeResume } = await load(only);
+      answer({ "groq-secondary": status(404) });
       await analyzeResume(RESUME, me());
       expect(await health()).toBe("offline");
-      await load({ GROQ_API_KEY: "", NIM_MODEL: "vendor/next-model" });
-      expect(await health()).toBe("nim");
+      await load({ ...only, GROQ_FALLBACK_MODEL: "vendor/next-model" });
+      expect(await health()).toBe("groq-secondary");
     });
   });
 
@@ -328,24 +342,24 @@ describe("AI service", { timeout: 30_000 }, () => {
 
     it("streams from the first provider that answers, and saves the same text", async () => {
       const service = await load();
-      answer({ groq: status(429), nim: chunks("\n\nGood, [CANDI", "DATE_1].", "\n\nNext question: why?") });
+      answer({ "groq-primary": status(429), "groq-secondary": chunks("\n\nGood, [CANDI", "DATE_1].", "\n\nNext question: why?") });
       const { shown, saved } = await turn(service, readAll);
       expect(shown).toBe("Good, Priya.\n\nNext question: why?");
       expect(saved).toBe(shown);
-      expect(sent[1]!.body).toMatchObject({ stream: true, chat_template_kwargs: { enable_thinking: false } });
+      expect(sent[1]!.body).toMatchObject({ stream: true, model: "vendor/second" });
       expect(sent[1]!.body.messages[0]!.content).not.toContain("JSON Schema");
       expect(JSON.stringify(sent).toLowerCase()).not.toContain("sharma");
-      expect(await summary()).toEqual(["groq 1 rate_limited http_429", "nim 1 ok"]);
-      expect((await rows()).find((r) => r.provider === "nim")).toMatchObject({ task: "interview_turn", inputTokens: 100, outputTokens: 20 });
+      expect(await summary()).toEqual(["groq-primary 1 rate_limited http_429", "groq-secondary 1 ok"]);
+      expect((await rows()).find((r) => r.provider === "groq-secondary")).toMatchObject({ task: "interview_turn", inputTokens: 100, outputTokens: 20 });
     });
 
     it("falls back to the offline interviewer", async () => {
       const service = await load();
-      answer({ groq: status(500), nim: status(500) });
+      answer({ "groq-primary": status(500), "groq-secondary": status(500) });
       const { shown, saved } = await turn(service, readAll);
       expect(shown).toContain("Next question:");
       expect(saved).toBe(shown);
-      expect(await summary()).toEqual(["groq 1 error http_500", "nim 1 error http_500", "offline 1 ok"]);
+      expect(await summary()).toEqual(["groq-primary 1 error http_500", "groq-secondary 1 error http_500", "offline 1 ok"]);
     });
 
     it("ends with an error when the reply cannot be saved, without quoting the interview", async () => {
@@ -358,20 +372,20 @@ describe("AI service", { timeout: 30_000 }, () => {
 
     it("is finished and saved when the reader leaves", async () => {
       const service = await load();
-      answer({ groq: chunks("One ", "two ", "three") });
+      answer({ "groq-primary": chunks("One ", "two ", "three") });
       const { saved } = await turn(service, async (s) => {
         await s.cancel();
         return "";
       });
       expect(saved).toBe("One two three");
-      await vi.waitFor(async () => expect(await summary()).toEqual(["groq 1 ok"]));
+      await vi.waitFor(async () => expect(await summary()).toEqual(["groq-primary 1 ok"]));
     });
   });
 
   it("puts the name back in feedback too", async () => {
     const { interviewFeedback } = await load();
     const history = [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content: "I built it for 40 users." }];
-    answer({ groq: completion({ ...interviewFeedbackHeuristically(history), summary: "[CANDIDATE] answered well." }) });
+    answer({ "groq-primary": completion({ ...interviewFeedbackHeuristically(history), summary: "[CANDIDATE] answered well." }) });
     expect((await interviewFeedback("Backend Engineer", "technical", history, me())).result.summary).toBe("Priya Sharma answered well.");
   });
 });

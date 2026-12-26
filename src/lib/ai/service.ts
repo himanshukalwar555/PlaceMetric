@@ -39,7 +39,7 @@ import {
 const providers = providerChain(env);
 const chainName = (chain: readonly Provider[]) => chain.map((p) => p.name).join(",") || "offline";
 
-/** The providers this server is set up to try, such as "groq,nim", or "offline" when there are none. */
+/** The providers this server is set up to try, such as "groq-primary,groq-secondary", or "offline" when there are none. */
 export const configuredChain = chainName(providers);
 
 /** The same without a provider whose model is gone, for the health check. */

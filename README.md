@@ -25,7 +25,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 - **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector enabled for planned semantic search; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
-- **AI:** Vercel AI SDK v7 with a fallback chain of Groq (`openai/gpt-oss-120b`), NVIDIA NIM and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
+- **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `qwen/qwen3.8-27b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
 - **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations and deploys to Vercel, multi-stage Docker image with a health check
 
 ## Architecture
@@ -43,20 +43,22 @@ Browser
      (from features/*)    │                       requireApiUser(), Zod input, AI rate limit
                           ├▶ Drizzle
                           └▶ lib/ai/service.ts, which tries in order:
-                               1. Groq         ┐  redact() → versioned prompt → model
-                               2. NVIDIA NIM   ┘  → Zod check → name put back
+                               1. Groq, first model    ┐  redact() → versioned prompt → model
+                               2. Groq, second model   ┘  → Zod check → name put back
                                3. lib/analysis    offline engine, same type of result
                              and records each attempt in llm_calls, without its content
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 ```
 
-The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. Groq needs `GROQ_API_KEY`; NIM needs `NVIDIA_API_KEY`. With neither, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the providers in use, such as `"ai":"groq,nim"`, or `"offline"`.
+The numbers are the fallback order: each step is used only if the one before it is unavailable or gives no usable output. The second model helps when the first one is at its limit, because Groq counts rate limits per model. Without `GROQ_API_KEY`, every AI feature runs on the offline engine and no user text is sent to an AI provider. `/api/health` reports the models in use, such as `"ai":"groq-primary,groq-secondary"`, or `"offline"`, and `llm_calls` records which one answered.
+
+NVIDIA NIM can be added as a last step in local development by setting `NVIDIA_API_KEY`, for tests with invented data. Its trial terms allow neither personal data nor production use, so a production server ignores that key unless `NIM_IN_PRODUCTION` is `true`.
 
 **Key design decisions**
 
 - **The product works without an AI provider.** `lib/analysis` is a deterministic engine: a taxonomy of about 90 skills, 10 role profiles, ATS heuristics and question banks. Unit tests hold its output to the Zod schemas a model's has to fit. Quizzes are the exception: each question is checked, but two of the banks have 6 questions instead of 8. The engine's measurements also go into the resume and skill-gap prompts, so that model scores stay consistent between runs.
-- **Graceful degradation.** Each provider gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. The schemas also hold the instructions that code can check, such as one score for each resume section or 8 questions in a quiz, so ignoring one leads to the repair. After any other failure the next provider is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes provider only while none of it has been shown.
+- **Graceful degradation.** Each model in the chain gets one request, plus one repair if its output does not fit the schema: the output goes back with the list of problems. The schemas also hold the instructions that code can check, such as one score for each resume section or 8 questions in a quiz, so ignoring one leads to the repair. After any other failure the next model is asked at once. All attempts share 45 seconds: then the one still running is stopped and the offline engine answers, so an AI outage lowers quality instead of breaking pages. A streamed interview reply changes model only while none of it has been shown.
 - **Retired models.** Providers drop models without much notice. A 404 or 410 is logged as `ai_model_gone` and never retried, `/api/health` leaves that provider out, and `npm run doctor` fails if a configured model is no longer listed. `npm run ai:probe` compares replacements on the app's own prompts and schemas.
 - **AI calls recorded without their content.** `llm_calls` has a row for every attempt: task, prompt version, provider, model, status, latency, tokens and how many details were redacted. It has no column for any part of a prompt or an answer.
 - **Redaction enforced by types.** Everything a prompt is built from goes through `redact()` first. Model calls are built only from a `RedactedPrompt`, which nothing else in the code can create. [Security notes](#security-notes) lists what is removed.
@@ -98,10 +100,11 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `RESEND_API_KEY` | prod | Sends verification and password-reset emails. |
 | `EMAIL_FROM` | prod | Sender, e.g. `PlaceMetric <onboarding@resend.dev>`; that sender only delivers to your own Resend address until you verify a domain. |
 | `ADMIN_EMAILS` | no | Comma-separated emails given the admin role. |
-| `AI_PROVIDER` | no | `auto` (default) runs the provider chain (Groq, then NVIDIA NIM, then the offline engine); `offline` forces the engine. |
-| `AI_DISABLED_PROVIDERS` | no | Comma-separated providers to skip without removing keys: `groq`, `nim`. |
-| `GROQ_API_KEY` / `GROQ_MODEL` | no | Groq key and model (default `openai/gpt-oss-120b`). |
-| `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
+| `AI_PROVIDER` | no | `auto` (default) runs the provider chain (two Groq models, then the offline engine); `offline` forces the engine. |
+| `AI_DISABLED_PROVIDERS` | no | Comma-separated steps of the chain to skip without removing keys: `groq-primary`, `groq-secondary`, `nim`. |
+| `GROQ_API_KEY` / `GROQ_MODEL` / `GROQ_FALLBACK_MODEL` | no | Groq key, first model (default `openai/gpt-oss-120b`) and second model (default `qwen/qwen3.8-27b`). |
+| `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | Local tests with invented data only. NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
+| `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
@@ -119,7 +122,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
-| `npm run ai:probe` | Compare NVIDIA NIM models on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
+| `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
 
 ## Project structure
 
@@ -166,11 +169,11 @@ Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore
 1. `verify` (typecheck, lint, tests, build, migrations in sync) and `docker` pass.
 2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
-4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and an AI provider in use. With nothing pending, it goes out without approval.
+4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and a Groq model in use. With nothing pending, it goes out without approval.
 
 GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`. Environment `production` with a required reviewer.
 
-Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`, and at least one AI provider key (`GROQ_API_KEY`, `NVIDIA_API_KEY`). The app refuses to start if a required variable is missing or any is malformed; without a provider key it runs on the offline engine, and the smoke test fails. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
+Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`, and `GROQ_API_KEY`. The app refuses to start if a required variable is missing or any is malformed; without `GROQ_API_KEY` it runs on the offline engine, and the smoke test fails. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
 
 ## Security notes
 
@@ -181,7 +184,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 - **Rate limits (AI and support):** per user, in Postgres (`app_rate_limit`), so every serverless instance shares them. AI 10 requests a minute and 50 a day, support 3 messages a minute. Each check is one atomic upsert. Over the limit, the response is a 429 with `Retry-After` and a message that says how long to wait. A window starts at the first request in it, so a short burst across two windows can reach twice the limit.
 - **No enumeration:** sign-up with an existing address gives the same response as a new one; the owner of that address gets an email explaining how to sign in.
 - **Personal details:** before any AI call, everything the prompt is built from goes through `src/lib/ai/redact`. The candidate's name, emails, phone numbers, postal addresses, dates of birth, relatives' names, ID numbers (Aadhaar, PAN, passport and others) and links to profiles and personal sites become placeholders such as `[CANDIDATE]` and `[EMAIL]`. Sections such as "Personal Details" and "Declaration" are left out of the resume, and a city on its own is kept. Only the name is put back, on the server. Model calls are built from a `RedactedPrompt`, a type only `redact()` can make. Detection is rule-based and reads English labels, so an unusually written detail can still get through.
-- **AI providers:** provider keys are only ever used on the server. The deploy's smoke test fails if `/api/health` reports `offline`, which means that production has no provider in use.
+- **AI providers:** provider keys are only ever used on the server. The deploy's smoke test fails if `/api/health` reports `offline`, which means that production has no model in use. Zero Data Retention is on in the Groq account.
 - **Logs:** AI failures are logged as a status and a short code, and failed queries without their values, because the full messages can quote a resume.
 - **Uploads:** 5 MB cap, type and PDF magic-byte checks, text-only extraction. PDFs are discarded after extraction; resume text is clipped before prompting and wrapped in delimiters.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy, set in `next.config.ts`.

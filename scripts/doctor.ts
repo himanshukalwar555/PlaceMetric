@@ -13,7 +13,7 @@
 import { loadEnvConfig } from "@next/env";
 import pg from "pg";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
-import { DEFAULT_NIM_MODEL, formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
+import { DEFAULT_GROQ_FALLBACK_MODEL, DEFAULT_GROQ_MODEL, DEFAULT_NIM_MODEL, formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -216,7 +216,10 @@ function disabled(provider: string) {
 
 async function checkGroq() {
   const key = e.GROQ_API_KEY?.trim();
-  const model = e.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+  const models = [
+    { name: "GROQ_MODEL", provider: "groq-primary", id: e.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL },
+    { name: "GROQ_FALLBACK_MODEL", provider: "groq-secondary", id: e.GROQ_FALLBACK_MODEL?.trim() || DEFAULT_GROQ_FALLBACK_MODEL },
+  ];
   if (!key) {
     report("WARN", "Groq", "GROQ_API_KEY is not set, so the chain skips Groq", "create a key at console.groq.com/keys");
     return;
@@ -224,8 +227,11 @@ async function checkGroq() {
   try {
     const r = await listModels("https://api.groq.com/openai/v1/models", key);
     if ("ids" in r) {
-      if (r.ids.includes(model)) report("PASS", "Groq", `key valid; model ${model} available${disabled("groq") ? " (disabled by AI_DISABLED_PROVIDERS)" : ""}`);
-      else report("FAIL", "Groq", `key valid, but model ${model} is not in the model list`, `set GROQ_MODEL to one of the listed models (console.groq.com/docs/models)`);
+      for (const { name, provider, id } of models) {
+        if (r.ids.includes(id)) report("PASS", name, `key valid; ${id} available${disabled(provider) ? ` (${provider} disabled by AI_DISABLED_PROVIDERS)` : ""}`);
+        else report("FAIL", name, `key valid, but ${id} is not in the model list`, `set ${name} to one of the listed models (console.groq.com/docs/models)`);
+      }
+      if (models[0]!.id === models[1]!.id) report("WARN", "GROQ_FALLBACK_MODEL", "is the same as GROQ_MODEL, so the chain has no second Groq model", "set another model; rate limits are per model");
     } else {
       report("FAIL", "Groq", `rejected (${r.status}): ${r.message}`, r.status === 401 ? "create a new key at console.groq.com/keys and paste it without spaces" : undefined);
     }
@@ -239,7 +245,7 @@ async function checkNim() {
   const model = e.NIM_MODEL?.trim() || DEFAULT_NIM_MODEL;
   const base = (e.NIM_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1").replace(/\/$/, "");
   if (!key) {
-    report("WARN", "NVIDIA NIM", "NVIDIA_API_KEY is not set, so the chain skips NIM", "create a key at build.nvidia.com");
+    report("SKIP", "NVIDIA NIM", "NVIDIA_API_KEY not set (needed only for local tests with invented data; off in production)");
     return;
   }
   let ids: string[];

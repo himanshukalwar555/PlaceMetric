@@ -44,20 +44,14 @@ export default function PrivacyPage() {
         <p>
           The rest of the text is sent, including your education, employers, projects, skills and the name of a city on its own. The removal is automatic and follows rules, so a detail written in an unusual way can be missed. Leave out of your resume and answers anything you don&apos;t want processed. Your account email address and password are never sent.
         </p>
-        <p>The text goes to these AI providers:</p>
-        <ul>
-          <li>
-            <strong>Groq</strong> is our main provider. By default it does not keep the text we send or the answers it returns. It may log them for up to 30 days, or longer if the law requires it, to fix errors or investigate suspected abuse, and it stores such data in the United States. Its agreement does not allow it to train AI models on them unless we give permission, and we have not. See <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Your Data in GroqCloud</a> and the <a href="https://console.groq.com/docs/legal/services-agreement" target="_blank" rel="noopener noreferrer">Groq Services Agreement</a>.
-          </li>
-          <li>
-            <strong>NVIDIA</strong> (NIM API) is our fallback, used only when Groq is unavailable or gives no usable answer. We use its free trial service. Its terms say that it generally does not store the text or answers after a session ends, but also that it collects them, without identifying specific users, to improve its products and services, including AI models. It may also log and store them to monitor for security, fraud and abuse. So text sent to NVIDIA may be used to train AI models. See the <a href="https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf" target="_blank" rel="noopener noreferrer">NVIDIA API Trial Terms of Service</a> and the <a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/" target="_blank" rel="noopener noreferrer">NVIDIA Privacy Policy</a>.
-          </li>
-        </ul>
         <p>
-          If neither gives a usable answer, PlaceMetric uses its own offline analysis engine, which runs on our server and sends nothing to an AI provider.
+          The text goes to one AI provider, <strong>Groq</strong>, which runs the two models we use. We have turned on Groq&apos;s Zero Data Retention setting, so Groq does not keep the text we send or the answers it returns. It does record usage details, such as the number of requests and tokens, which do not include either. Groq&apos;s agreement does not allow it to train AI models on the text or the answers unless we give permission, and we have not. See <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Your Data in GroqCloud</a> and the <a href="https://console.groq.com/docs/legal/services-agreement" target="_blank" rel="noopener noreferrer">Groq Services Agreement</a>.
         </p>
         <p>
-          For each AI request, we keep a record of how it went: your account ID, the feature, the prompt version, the provider and model, whether it worked, how long it took, its size in tokens, and how many details of each kind were removed. The record never contains the text we sent or the answer. We keep these records for 90 days, or until you delete your account if that is sooner. The results themselves are saved in your account, as described under What we store.
+          If Groq gives no usable answer, PlaceMetric uses its own offline analysis engine, which runs on our server and sends nothing to an AI provider.
+        </p>
+        <p>
+          For each AI request, we keep a record of how it went: your account ID, the feature, the prompt version, the AI model, whether it worked, how long it took, its size in tokens, and how many details of each kind were removed. The record never contains the text we sent or the answer. We keep these records for 90 days, or until you delete your account if that is sooner. The results themselves are saved in your account, as described under What we store.
         </p>
       </LegalSection>
 

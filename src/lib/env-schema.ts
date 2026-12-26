@@ -11,6 +11,9 @@ const text = z
   .optional()
   .transform((v) => (v && v.trim() ? v.trim() : undefined));
 
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+/** Chosen with npm run ai:probe on 2026-12-26. */
+export const DEFAULT_GROQ_FALLBACK_MODEL = "qwen/qwen3.8-27b";
 /** Chosen with npm run ai:probe on 2026-12-25. NVIDIA retires models: doctor fails once this one is no longer listed. */
 export const DEFAULT_NIM_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 
@@ -31,15 +34,20 @@ const raw = z.object({
   EMAIL_FROM: text,
   ADMIN_EMAILS: text,
 
-  // "offline" forces the built-in engine; "auto" runs the provider chain (Groq, then NIM, then offline).
+  // "offline" forces the built-in engine; "auto" runs the provider chain (two Groq models, then offline).
   AI_PROVIDER: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.enum(["auto", "offline"]).default("auto")),
-  // Comma-separated providers to skip without removing their keys, such as "groq" or "groq,nim".
+  // Comma-separated providers to skip without removing their keys, such as "groq-primary" or "groq-primary,groq-secondary".
   AI_DISABLED_PROVIDERS: text,
   GROQ_API_KEY: text,
-  GROQ_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("openai/gpt-oss-120b")),
+  GROQ_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_GROQ_MODEL)),
+  // Asked when GROQ_MODEL gives no usable answer. Groq's rate limits are per model, so it has its own.
+  GROQ_FALLBACK_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_GROQ_FALLBACK_MODEL)),
+  // For local tests with invented data only: NVIDIA's trial terms allow neither production use nor personal data.
   NVIDIA_API_KEY: text,
   NIM_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_NIM_MODEL)),
   NIM_BASE_URL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default("https://integrate.api.nvidia.com/v1")),
+  // In production NIM stays off, even with a key, unless this is "true".
+  NIM_IN_PRODUCTION: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim().toLowerCase() : undefined), z.enum(["true", "false"]).default("false")),
   AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50),
 
@@ -47,7 +55,8 @@ const raw = z.object({
   JSEARCH_API_KEY: text,
 });
 
-export const AI_PROVIDERS = ["groq", "nim"] as const;
+/** The places in the chain, in order. The two Groq ones differ only in the model. */
+export const AI_PROVIDERS = ["groq-primary", "groq-secondary", "nim"] as const;
 export type AIProviderName = (typeof AI_PROVIDERS)[number];
 
 /** Variables the deployed app cannot run without. */

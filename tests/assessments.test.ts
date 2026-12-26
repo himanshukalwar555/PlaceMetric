@@ -138,7 +138,7 @@ describe("assessments", { timeout: 30_000 }, () => {
     const content = JSON.stringify(quizDraft());
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] }));
     const { row } = await expectNoKey(await (await start("SQL")).text());
-    expect(row.provider).toBe("groq");
+    expect(row.provider).toBe("groq-primary");
     row.questions.forEach((q, i) => expect(q.options[q.answer]).toBe(`Right ${i + 1}`));
   });
 
@@ -192,7 +192,7 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
     expect(await mine()).toEqual([]);
     // Nothing answered, so no answer of the offline engine is recorded either.
     const calls = await db.select().from(schema.llmCalls).where(eq(schema.llmCalls.userId, session.user.id));
-    expect(calls.map((c) => c.provider)).toEqual(["groq"]);
+    expect(calls.map((c) => c.provider)).toEqual(["groq-primary", "groq-secondary"]);
 
     expect((await start("SQL")).status).toBe(201);
     const [row] = await mine();
@@ -234,7 +234,7 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
     expect(skill).toBe("Kubernetes");
     expect(String(asked.mock.calls[0]![1]!.body)).toContain("knowledge of Kubernetes,");
     const row = await stored(id);
-    expect(row).toMatchObject({ skill: "Kubernetes", provider: "groq" });
+    expect(row).toMatchObject({ skill: "Kubernetes", provider: "groq-primary" });
     expect(await (await submit(id, row.questions.map((q) => q.answer))).json()).toMatchObject({ subject: "Kubernetes", level: "Beginner", source: "ai", certificate: { title: "Kubernetes — Beginner" } });
   });
 
@@ -244,7 +244,7 @@ describe("the subject of an assessment", { timeout: 60_000 }, () => {
     const asked = groq(() => completion(JSON.stringify(quizDraft())));
     const { id } = await (await start("SQL", level)).json();
     expect(String(asked.mock.calls[0]![1]!.body)).toContain(`assessing ${level}-level knowledge of SQL,`);
-    expect(await stored(id)).toMatchObject({ level, provider: "groq" });
+    expect(await stored(id)).toMatchObject({ level, provider: "groq-primary" });
   });
 
   it("needs a level for a model, and none for a bank", async () => {

@@ -1,12 +1,13 @@
 /**
  * npm run ai:probe                    compare the models in src/lib/ai/nim-candidates.ts
  * npm run ai:probe -- <model id>...   test these NVIDIA NIM models instead
- * npm run ai:probe -- groq --runs 1   test GROQ_MODEL (its free plan allows only 100 requests a day)
+ * npm run ai:probe -- groq --runs 1   test GROQ_MODEL (Groq's free plan allows 100 requests a day for each model)
+ * npm run ai:probe -- groq:<model id>...   test these Groq models, at the pace of the free plan: 10 runs take about 25 minutes
  * npm run ai:probe -- --only quiz     ask only for these outputs (names separated by commas)
  *
  * Asks each model for every structured output of the app, 10 times each (--runs changes that), with invented resumes.
  * The prompts, redaction, schemas and settings are the app's own, and so is the one repair of an output that does not
- * fit. It changes no setting: put the chosen id in NIM_MODEL yourself. The rule: when a model answers, at least 95% of
+ * fit. It changes no setting: put the chosen id in NIM_MODEL or GROQ_FALLBACK_MODEL yourself. The rule: when a model answers, at least 95% of
  * its outputs are valid, on every schema; then the highest valid rate, then the lowest p95 latency. Server errors and
  * timeouts are shown next to it but do not count against the outputs. The outputs are saved in .data/ai-probe for
  * reading.
@@ -27,6 +28,9 @@ const TIMEOUT_MS = 60_000;
 const PASS = 0.95;
 /** NIM's free plan allows about 40 requests a minute for the whole account. */
 const GAP_MS = 1_700;
+/** Groq's free plan allows 10 requests and 8,000 tokens a minute for each model. Tokens are kept a little under that. */
+const GROQ_GAP_MS = 6_500;
+const GROQ_TOKENS_PER_MS = 7_500 / 60_000;
 /** Requests at the same time, shared by the models. */
 const WORKERS = 8;
 
@@ -41,6 +45,8 @@ type Result = {
   /** What had to be repaired. */
   repaired?: Repair;
   followed?: boolean;
+  /** Requests refused for a rate limit. The probe waits and asks again, but the app goes on to the next model at once. */
+  refused: number;
   /** Both requests together, and whether the app would have stopped waiting. */
   latencyMs: number;
   late: boolean;
@@ -49,14 +55,31 @@ type Result = {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-let nextStart = 0;
-async function pace() {
-  const wait = nextStart - Date.now();
-  nextStart = Math.max(Date.now(), nextStart) + GAP_MS;
-  if (wait > 0) await sleep(wait);
+/** One for each limit: all NIM models share theirs, each Groq model has its own. */
+class Pace {
+  private next = 0;
+  constructor(private readonly gapMs: number) {}
+  async wait() {
+    const wait = this.next - Date.now();
+    this.next = Math.max(Date.now(), this.next) + this.gapMs;
+    if (wait > 0) await sleep(wait);
+  }
+  /** The tokens of a request are known only after it, so the next one waits for them. */
+  spend(tokens: number) {
+    this.next = Math.max(this.next, Date.now() + tokens / GROQ_TOKENS_PER_MS);
+  }
 }
+const nimPace = new Pace(GAP_MS);
 
 let done = 0;
+/** Written after every run, because a day's requests to Groq are too few to lose. */
+const allResults: Result[] = [];
+const folder = path.join(process.cwd(), ".data", "ai-probe");
+const file = path.join(folder, `${new Date().toISOString().slice(0, 23).replace(/[:T.]/g, "-")}.json`);
+function save() {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(file, JSON.stringify(allResults, null, 1));
+}
 
 /** Nearest rank, so p95 of 10 runs is the slowest. */
 const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.max(0, Math.ceil(values.length * p) - 1)];
@@ -68,15 +91,20 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
   // One run of every task before the next run, so a model that does not answer is found out early.
   const queue = Array.from({ length: runs }, (_, run) => tasks.map((t) => ({ ...t, run }))).flat();
   const results: Result[] = [];
+  const groq = provider.name !== "nim";
+  const pace = groq ? new Pace(GROQ_GAP_MS) : nimPace;
   let silent = 0;
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const { prompt, schema, followed } = job.build(job.run);
+      let refused = 0;
       const send = async (repair?: Repair) => {
         for (let tries = 0; ; tries++) {
-          await pace();
+          await pace.wait();
           const answer = await ask(provider, prompt, schema, { timeoutMs: TIMEOUT_MS, repair });
-          // Our own pace is not the model's fault.
+          if (groq) pace.spend((answer.usage?.inputTokens ?? 0) + (answer.usage?.outputTokens ?? 0));
+          if (answer.status === "rate_limited") refused++;
+          // Our own pace says nothing about the outputs.
           if (answer.status !== "rate_limited" || tries === 5) return answer;
           await sleep(20_000);
         }
@@ -87,7 +115,7 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
       const requests = repaired ? [first, answer] : [first];
       const latencyMs = sum(requests.map((r) => r.latencyMs));
       done++;
-      results.push({
+      const result: Result = {
         model: provider.modelId,
         task: job.task,
         run: job.run,
@@ -96,11 +124,15 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
         output: answer.status === "ok" ? answer.output : answer.repair,
         repaired,
         followed: answer.status === "ok" ? (followed?.(answer.output) ?? true) : undefined,
+        refused,
         latencyMs,
         late: latencyMs > CHAIN_DEADLINE_MS || requests.some((r) => r.latencyMs > provider.timeoutMs),
         inputTokens: sum(requests.map((r) => r.usage?.inputTokens)),
         outputTokens: sum(requests.map((r) => r.usage?.outputTokens)),
-      });
+      };
+      results.push(result);
+      allResults.push(result);
+      save();
       silent = answer.status === "ok" || answer.status === "invalid_output" ? 0 : silent + 1;
       if (queue.length && answer.status !== "ok" && (answer.status === "model_gone" || silent >= 2 * workers)) {
         console.log(`${provider.modelId}: stopped early, no answer to the last ${silent} requests (${answer.code})`);
@@ -133,6 +165,7 @@ function summarise(rows: Result[]) {
     "valid / answered": share(valid(rows), answered, answered.filter((r) => r.status !== "ok")),
     "after a repair": `${valid(rows).filter((r) => r.repaired).length}/${valid(rows).length}`,
     "errors and timeouts / runs": share(failed, rows, failed),
+    "refused for the rate limit": String(sum(rows.map((r) => r.refused))),
     p50: seconds(percentile(latency, 0.5)),
     p95: seconds(percentile(latency, 0.95)),
     "too late": `${answered.filter((r) => r.late).length}/${answered.length}`,
@@ -166,9 +199,9 @@ async function main() {
   const models = args.length ? args : [...NIM_CANDIDATES];
 
   const providers = models.map((model) => {
-    if (model === "groq") {
+    if (model === "groq" || model.startsWith("groq:")) {
       if (!env.GROQ_API_KEY) throw new Error("GROQ_API_KEY is not set");
-      return groqProvider(env.GROQ_API_KEY, env.GROQ_MODEL);
+      return groqProvider("groq-primary", env.GROQ_API_KEY, model.slice("groq:".length) || env.GROQ_MODEL);
     }
     if (!env.NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY is not set");
     return nimProvider(env.NVIDIA_API_KEY, model, env.NIM_BASE_URL);
@@ -177,7 +210,7 @@ async function main() {
   const started = new Date();
   console.log(`${runs} runs of ${only.join(", ")} on ${models.join(", ")}\n`);
   const progress = setInterval(() => console.log(`${done} of ${models.length * runs * tasks.length} runs done`), 60_000);
-  const all = await Promise.all(providers.map((p) => probe(p, tasks, runs, p.name === "groq" ? 1 : Math.ceil(WORKERS / providers.length))));
+  const all = await Promise.all(providers.map((p) => probe(p, tasks, runs, p.name !== "nim" ? 1 : Math.ceil(WORKERS / providers.length))));
   clearInterval(progress);
 
   const overview = all.map((results, i) => {
@@ -192,10 +225,6 @@ async function main() {
   console.log("\nAll models");
   table(overview);
 
-  const folder = path.join(process.cwd(), ".data", "ai-probe");
-  mkdirSync(folder, { recursive: true });
-  const file = path.join(folder, `${started.toISOString().slice(0, 23).replace(/[:T.]/g, "-")}.json`);
-  writeFileSync(file, JSON.stringify(all.flat(), null, 1));
   console.log(`\nTook ${Math.round((Date.now() - started.getTime()) / 1000)} s. Outputs: ${file}`);
 }
 
