@@ -1,7 +1,8 @@
 "use client";
-import { Bookmark, BookmarkCheck, MapPin } from "lucide-react";
+import { Bookmark, BookmarkCheck, ExternalLink, MapPin } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Badge, Panel, Select } from "@/components/ui/primitives";
 import { api } from "@/lib/client";
 import { salaryLabel } from "@/lib/jobs/salary";
@@ -11,6 +12,8 @@ export type JobCard = {
   id: string; title: string; company: string; location: string; type: string; mode: string | null;
   salaryMinLpa: number | null; salaryMaxLpa: number | null; salaryIsEstimate: boolean; description: string;
   postedAt: string; fit: number | null; matched: string[]; missing: string[]; saved: boolean;
+  /** Where to apply, always https. Demo jobs have none. */
+  redirectUrl: string | null; publisher: string;
 };
 
 const TYPE = { full_time: "Full-time", internship: "Internship", contract: "Contract" } as Record<string, string>;
@@ -71,6 +74,14 @@ export function JobList({ jobs: initial, hasResume }: { jobs: JobCard[]; hasResu
                 {j.matched.map((s) => <Badge key={s} tone="good">{s}</Badge>)}
                 {j.missing.map((s) => <Badge key={s} tone="outline">{s}</Badge>)}
               </div>
+              {j.redirectUrl && (
+                <Button asChild size="sm" variant="secondary" className="mt-4 h-auto min-h-8 max-w-full whitespace-normal py-1.5">
+                  <a href={j.redirectUrl} target="_blank" rel="noopener noreferrer">
+                    <span className="min-w-0 break-words">Apply on {j.publisher || j.company}<span className="sr-only">: {j.title} (opens in a new tab)</span></span>
+                    <ExternalLink aria-hidden />
+                  </a>
+                </Button>
+              )}
             </Panel>
           </li>
         ))}
