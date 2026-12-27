@@ -119,8 +119,16 @@ export const interviewReplyRequest = z.object({
 // ── Career Intelligence ─────────────────────────────────
 /** The pages an action may link to. The career page links to whatever the model wrote, so nothing else is valid. */
 export const actionPages = ["/resume", "/skills", "/learning", "/interview", "/jobs", "/assessments", "/ideas"] as const;
+
+const PAY = /\b(?:salar(?:y|ies)|pay|ctc|compensation|packages?|earn(?:s|ings?)?)\b/i;
+const RUPEE_AMOUNT = /(?:₹|\b(?:[Rr]s|INR|inr)\b\.?) ?\d|\d ?(?:L|[Ll]akhs?|[Cc]r|[Cc]rores?)\b/;
+/** "₹6–16 LPA", "salaries start at 6 lakhs". An amount that is not pay, such as "saved ₹11 lakh a month", is fine. */
+const statesPay = (text: string) => /\d ?\+? ?LPA\b/i.test(text) || (PAY.test(text) && RUPEE_AMOUNT.test(text));
+/** We have no source for salaries, so a figure here would be the model's guess shown as a fact. */
+const noPay = z.string().refine((s) => !statesPay(s), "We have no source for salaries, so leave out every salary or pay figure");
+
 export const careerInsightsSchema = z.object({
-  summary: z.string().describe("2-3 sentences on where this person stands in the market"),
+  summary: noPay.describe("2-3 sentences on where this person stands in the market"),
   marketPosition: score.describe("How competitive the profile is for its best-fit paths"),
   paths: z
     .array(
@@ -128,16 +136,15 @@ export const careerInsightsSchema = z.object({
         title: z.string(),
         fit: score,
         demand: z.enum(["very_high", "high", "moderate", "low"]),
-        salaryRangeLpa: z.object({ entry: z.number(), mid: z.number(), senior: z.number() }).describe("Indicative India CTC in lakhs per annum"),
-        growthOutlook: z.string(),
-        why: z.string().describe("Why this path fits the person specifically"),
+        growthOutlook: noPay,
+        why: noPay.describe("Why this path fits the person specifically"),
         nextSkills: z.array(z.string()).max(4),
       }),
     )
     .length(3)
     .overwrite((paths) => [...paths].sort((a, b) => b.fit - a.fit)),
   trendingSkills: z.array(z.object({ name: z.string(), momentum: z.enum(["rising", "steady", "cooling"]), haveIt: z.boolean() })).max(8),
-  actions: z.array(z.object({ title: z.string(), detail: z.string(), href: z.enum(actionPages) })).max(4),
+  actions: z.array(z.object({ title: noPay, detail: noPay, href: z.enum(actionPages) })).max(4),
 });
 export type CareerInsights = z.infer<typeof careerInsightsSchema>;
 

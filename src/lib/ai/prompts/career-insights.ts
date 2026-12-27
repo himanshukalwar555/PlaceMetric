@@ -25,13 +25,14 @@ function toInsightsProfile(p: ProfileLike | null) {
 
 export const careerInsightsPrompt: Prompt<{ resumeText: string; profile: ProfileLike | null }> = {
   id: "career-insights",
-  version: 3,
+  version: 4,
   build: ({ resumeText, profile }) =>
     ask(`Produce career intelligence for this person.
 Profile: ${JSON.stringify(toInsightsProfile(profile))}
-Indicative Indian market data to stay consistent with (CTC, LPA): ${JSON.stringify(MARKET)}
+Indian market view to stay consistent with: ${JSON.stringify(MARKET)}
 Trending skills: ${JSON.stringify(TRENDING)}
 Recommend 3 paths ranked by fit. action hrefs must be one of /resume /skills /learning /interview /jobs /assessments /ideas.
+Do not state any salary or pay figure: we have no source for them.
 
 <resume>
 ${clip(resumeText, 10_000)}

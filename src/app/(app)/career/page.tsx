@@ -21,12 +21,12 @@ export default async function CareerPage() {
     <>
       <PageHeader
         title="Career Intelligence"
-        description="The career paths your profile fits best, with indicative salaries and the skills that would move you forward."
+        description="The career paths your profile fits best, and the skills that would move you forward."
         action={<RunButton url="/api/insights" label={insights ? "Refresh insights" : "Generate insights"} busyLabel="Analysing your profile…" success="Insights updated" variant={insights && !stale ? "secondary" : "primary"} />}
       />
       {stale && <p className="mb-4 rounded-md border border-fair/30 bg-fair/8 px-4 py-2.5 text-sm">You&apos;ve uploaded a newer resume since these insights were generated. Refresh to update them.</p>}
       {!i ? (
-        <Panel className="p-6 text-muted">Generate insights to see your best-fit career paths, salary ranges and trending skills.</Panel>
+        <Panel className="p-6 text-muted">Generate insights to see your best-fit career paths and trending skills.</Panel>
       ) : (
         <div className="space-y-6">
           <Panel className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
@@ -50,14 +50,6 @@ export default async function CareerPage() {
                     <Meter value={p.fit} className="mt-3" label={`${p.title} fit`} />
                     <Badge tone={DEMAND[p.demand].tone} className="mt-4">{DEMAND[p.demand].label}</Badge>
                     <p className="mt-3 text-sm text-muted">{p.why}</p>
-                    <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-sunken p-3 text-center">
-                      {(["entry", "mid", "senior"] as const).map((k) => (
-                        <div key={k}>
-                          <dt className="text-xs capitalize text-muted">{k}</dt>
-                          <dd className="font-semibold">₹{p.salaryRangeLpa[k]}L</dd>
-                        </div>
-                      ))}
-                    </dl>
                     <p className="mt-3 text-sm">{p.growthOutlook}</p>
                     {p.nextSkills.length > 0 && (
                       <div className="mt-4">
@@ -69,7 +61,6 @@ export default async function CareerPage() {
                 </Panel>
               ))}
             </div>
-            <p className="mt-2 text-xs text-muted">Salaries are indicative annual CTC ranges in India (₹ lakhs), not offers.</p>
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">

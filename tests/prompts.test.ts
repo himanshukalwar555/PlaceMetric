@@ -132,6 +132,8 @@ const RECORDED: Record<string, string> = {
   "quiz@4": "a42d87418bb6d392",
   // The limits of the lists, and a sample bullet with placeholders.
   "ideas@4": "766b94f91a70872e",
+  // No salary figures: they had no source.
+  "career-insights@4": "f773473ffab08680",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 

@@ -7,7 +7,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | Area | What it does |
 |---|---|
 | **Dashboard** | Resume score trend, setup checklist, learning progress, top job matches |
-| **Career Intelligence** | Best-fit career paths with fit %, demand, indicative India CTC (LPA), trending skills, next actions |
+| **Career Intelligence** | Best-fit career paths with fit %, demand, trending skills, next actions |
 | **Skill Analysis** | Readiness score for a target role, competency radar, matched vs. missing skills ranked by importance |
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
 | **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
@@ -215,4 +215,4 @@ The same run closes listings not seen for 14 days and deletes them after 45, exc
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
 - [x] First run of the job sync against the production database
 - [x] Email verification and password reset (Resend)
-- [ ] Review `lib/analysis/market.ts` salary ranges against your own placement data
+- [ ] Replace the general view of demand and trending skills in `lib/analysis/market.ts` with figures from our own job listings

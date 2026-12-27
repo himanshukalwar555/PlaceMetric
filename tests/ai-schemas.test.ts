@@ -70,6 +70,11 @@ describe("rules for outputs", () => {
     ["a roadmap of 5 phases", "skillGap", { roadmap: Array(5).fill(roadmap[0]) }, "roadmap: Too big: expected array to have <=4 items"],
     ["a blank cover letter opener", "jobMatch", { coverLetterOpener: " \n" }, "coverLetterOpener: Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume"],
     ["4 career paths", "careerInsights", { paths: [...paths, paths[0]] }, "paths: Too big: expected array to have exactly 3 items"],
+    ...(["why", "growthOutlook"] as const).map((field) => [
+      `a salary in ${field}`, "careerInsights", { paths: changed(paths, { [field]: "Strong demand at ₹6–16 LPA." }) },
+      `paths.0.${field}: We have no source for salaries, so leave out every salary or pay figure`,
+    ]),
+    ["a salary in the summary", "careerInsights", { summary: "Freshers earn about 6 lakhs." }, "summary: We have no source for salaries, so leave out every salary or pay figure"],
     ["an answer without a review", "interviewFeedback", { answerReviews: answerReviews.slice(1) }, "answerReviews: Too small: expected array to have >=2 items"],
     ["more reviews than answers", "interviewFeedback", { answerReviews: [...answerReviews, answerReviews[0]] }, "answerReviews: Too big: expected array to have <=2 items"],
     ["2 ideas", "ideas", { ideas: ideas.slice(1) }, "ideas: Too small: expected array to have exactly 3 items"],
@@ -100,6 +105,13 @@ describe("rules for outputs", () => {
     const [first, second, ...rest] = questions;
     const quiz = { questions: [{ ...first!, wrong: ["A", "A", "B"] }, { ...second!, explanation: "Option A." }, ...rest.slice(1)] };
     expect(problems("quiz", quiz).map((p) => p.split(":")[0])).toEqual(["questions.0", "questions.1.explanation", "questions"]);
+  });
+
+  it.each([
+    ["8 LPA", false], ["10+ lpa to start", false], ["Salaries start at ₹5L", false], ["A CTC of Rs. 12,00,000", false], ["Pay of 1.2 crore", false],
+    ["You saved ₹11 lakh a month through a basket analysis", true], ["Salaries grow with experience", true], ["You built a payment API for 5 lakh users", true], ["Published 3 npm packages", true],
+  ])("career insights saying %j are accepted: %s", (summary, accepted) => {
+    expect(problems("careerInsights", { ...good.careerInsights, summary }).length === 0).toBe(accepted);
   });
 
   it("puts career paths in order of fit without sending them back", () => {

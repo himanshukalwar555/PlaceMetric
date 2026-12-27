@@ -1,6 +1,6 @@
 /**
- * Indicative market data (India, CTC in LPA). Used to ground AI output and in offline mode.
- * Values are deliberately broad ranges; refresh from your own placement data in production.
+ * A general view of demand for our roles and skills in India. Used to ground AI output and in offline mode.
+ * It has no salaries on purpose: we have no source for them. The only pay the app shows is what a job listing states.
  */
 import { QUIZ_QUESTIONS } from "../ai/schemas";
 import { shuffle } from "./quiz";
@@ -9,17 +9,17 @@ import { clamp } from "../utils";
 import type { Subject } from "./subjects";
 import { extractSkills, ROLES, SKILLS } from "./taxonomy";
 
-export const MARKET: Record<string, { demand: CareerInsights["paths"][number]["demand"]; salary: { entry: number; mid: number; senior: number }; outlook: string }> = {
-  "Frontend Engineer": { demand: "high", salary: { entry: 5, mid: 14, senior: 30 }, outlook: "Steady demand; teams favour TypeScript, React and performance skills." },
-  "Backend Engineer": { demand: "very_high", salary: { entry: 6, mid: 16, senior: 35 }, outlook: "Consistently the largest share of engineering openings." },
-  "Full-Stack Engineer": { demand: "very_high", salary: { entry: 5.5, mid: 15, senior: 32 }, outlook: "Startups hire full-stack first; strong for early-career candidates." },
-  "Data Scientist": { demand: "high", salary: { entry: 7, mid: 18, senior: 38 }, outlook: "Shifting toward applied ML and GenAI; statistics depth matters." },
-  "Data Analyst": { demand: "high", salary: { entry: 4.5, mid: 10, senior: 20 }, outlook: "Broad demand across industries; SQL and BI tools are the entry ticket." },
-  "Machine Learning Engineer": { demand: "very_high", salary: { entry: 9, mid: 22, senior: 45 }, outlook: "Fastest-growing path, driven by LLM products and MLOps." },
-  "DevOps Engineer": { demand: "high", salary: { entry: 6, mid: 16, senior: 34 }, outlook: "Cloud and platform roles keep growing with Kubernetes adoption." },
-  "Product Manager": { demand: "moderate", salary: { entry: 10, mid: 24, senior: 45 }, outlook: "Competitive entry; APM programs and technical background help." },
-  "Product Designer": { demand: "moderate", salary: { entry: 5, mid: 14, senior: 28 }, outlook: "Portfolio quality decides offers more than credentials." },
-  "Mobile Developer": { demand: "moderate", salary: { entry: 5, mid: 13, senior: 28 }, outlook: "Cross-platform (Flutter, React Native) leads new openings." },
+export const MARKET: Record<string, { demand: CareerInsights["paths"][number]["demand"]; outlook: string }> = {
+  "Frontend Engineer": { demand: "high", outlook: "Steady demand; teams favour TypeScript, React and performance skills." },
+  "Backend Engineer": { demand: "very_high", outlook: "Consistently the largest share of engineering openings." },
+  "Full-Stack Engineer": { demand: "very_high", outlook: "Startups hire full-stack first; strong for early-career candidates." },
+  "Data Scientist": { demand: "high", outlook: "Shifting toward applied ML and GenAI; statistics depth matters." },
+  "Data Analyst": { demand: "high", outlook: "Broad demand across industries; SQL and BI tools are the entry ticket." },
+  "Machine Learning Engineer": { demand: "very_high", outlook: "Fastest-growing path, driven by LLM products and MLOps." },
+  "DevOps Engineer": { demand: "high", outlook: "Cloud and platform roles keep growing with Kubernetes adoption." },
+  "Product Manager": { demand: "moderate", outlook: "Competitive entry; APM programs and technical background help." },
+  "Product Designer": { demand: "moderate", outlook: "Portfolio quality decides offers more than credentials." },
+  "Mobile Developer": { demand: "moderate", outlook: "Cross-platform (Flutter, React Native) leads new openings." },
 };
 
 export const TRENDING: { name: string; momentum: "rising" | "steady" | "cooling" }[] = [
@@ -48,7 +48,6 @@ export function careerInsightsHeuristically(resumeText: string, targetRole?: str
       title: r.title,
       fit,
       demand: m.demand,
-      salaryRangeLpa: m.salary,
       growthOutlook: m.outlook,
       why: matched.length ? `You already have ${matched.slice(0, 3).join(", ")}, which employers screen for first.` : `Closest match to your current skills; the core skills are learnable in a few months.`,
       nextSkills: [...r.critical, ...r.important].filter((s) => !have.has(s)).slice(0, 4),
@@ -59,7 +58,7 @@ export function careerInsightsHeuristically(resumeText: string, targetRole?: str
   return {
     summary: have.size
       ? `Your strongest fit is ${paths[0]!.title} (${paths[0]!.fit}% skill match). ${paths[0]!.nextSkills.length ? `Adding ${paths[0]!.nextSkills.slice(0, 2).join(" and ")} would make you competitive for most openings.` : "You cover the core skills; focus on proof through projects."}`
-      : "Upload your resume so we can map your skills to career paths and salary ranges.",
+      : "Upload your resume so we can map your skills to career paths.",
     marketPosition: position,
     paths,
     trendingSkills: TRENDING.map((t) => ({ ...t, haveIt: have.has(t.name) })),
