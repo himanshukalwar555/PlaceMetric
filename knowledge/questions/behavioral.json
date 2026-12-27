@@ -1,0 +1,111 @@
+[
+  {
+    "id": "q-behavioral-disagreement",
+    "role": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Communication"
+    ],
+    "question": "Tell me about a time when you disagreed with somebody in your team. What did you do?",
+    "strong": [
+      "One real case, told briefly: what it was about and why it mattered",
+      "Explains the view of the other person fairly",
+      "What you did yourself: asked, showed data, tried both, or accepted the decision and helped",
+      "How it ended, and what you would do again or differently"
+    ],
+    "mistakes": [
+      "Saying that you never disagree with anybody",
+      "Making the other person look foolish"
+    ],
+    "followUp": "What would the other person say about it if I asked them?"
+  },
+  {
+    "id": "q-behavioral-mistake",
+    "role": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "Tell me about a mistake you made that affected other people.",
+    "strong": [
+      "A real mistake with a real effect, and your own part in it stated plainly",
+      "How you noticed it, whom you told and how soon",
+      "What you did to repair it",
+      "What you changed so that it does not happen again"
+    ],
+    "mistakes": [
+      "Choosing a strength in disguise, such as working too hard",
+      "Explaining at length why others were to blame"
+    ],
+    "followUp": "How do you know that the change you made works?"
+  },
+  {
+    "id": "q-behavioral-learn-fast",
+    "role": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about something you had to learn in a very short time.",
+    "strong": [
+      "Why it was needed and how much time there was",
+      "How you decided what to learn first and what to leave out",
+      "Where you got help, and when you asked for it",
+      "What you could do at the end that you could not do before"
+    ],
+    "mistakes": [
+      "Listing courses without saying what you did with them",
+      "Leaving out the result"
+    ],
+    "followUp": "What did you leave out, and did that cause trouble later?"
+  },
+  {
+    "id": "q-behavioral-no-authority",
+    "role": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Leadership",
+      "Collaboration"
+    ],
+    "question": "Tell me about a time when you got a group to do something although you were not in charge.",
+    "strong": [
+      "What the group needed, and why nobody was doing it",
+      "The first step you took yourself, before asking others",
+      "How you won over somebody who did not want to",
+      "The result, with credit to the others"
+    ],
+    "mistakes": [
+      "Describing a title you had instead of what you did",
+      "Telling it as if you had done everything alone"
+    ],
+    "followUp": "What did you do about the person who did not take part?"
+  },
+  {
+    "id": "q-behavioral-too-much-work",
+    "role": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "Tell me about a time when you had more work than you could finish. How did you handle it?",
+    "strong": [
+      "How you found out what was urgent and what was important, and for whom",
+      "That you spoke up early, and offered a choice instead of only a problem",
+      "What was moved, made smaller or dropped, and who agreed to it",
+      "How it ended, and what you plan differently now"
+    ],
+    "mistakes": [
+      "Saying that you simply worked through the night, as if that were a plan",
+      "Missing the deadline and telling people only afterwards"
+    ],
+    "followUp": "What would you do if your manager had said that everything is equally important?"
+  }
+]

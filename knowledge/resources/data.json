@@ -1,0 +1,190 @@
+[
+  {
+    "id": "res-exceljet-functions",
+    "title": "Excel functions",
+    "by": "Exceljet",
+    "url": "https://exceljet.net/functions",
+    "kind": "docs",
+    "cost": "part",
+    "level": "beginner",
+    "skills": [
+      "Excel"
+    ],
+    "summary": "A list of Excel functions with a short explanation and an example for each. Learn the lookup, conditional and text functions first. The reference is free, the video courses are not."
+  },
+  {
+    "id": "res-excel-pivottable",
+    "title": "Create a PivotTable to analyze worksheet data",
+    "by": "Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/excel/get-started/create-a-pivottable-to-analyze-worksheet-data",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Excel"
+    ],
+    "summary": "Step by step from a plain table to a summary by month, product or region. Analyst tests often ask for one, so practise on a sheet with a few thousand rows."
+  },
+  {
+    "id": "res-wilke-dataviz",
+    "title": "Fundamentals of Data Visualization",
+    "by": "Claus O. Wilke",
+    "url": "https://clauswilke.com/dataviz/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization"
+    ],
+    "summary": "A book about choosing and drawing charts that show the data honestly, with good and bad versions side by side. It uses no code, so it helps whether you work in Excel, Power BI or Python."
+  },
+  {
+    "id": "res-data-to-viz",
+    "title": "From Data to Viz",
+    "by": "Yan Holtz and Conor Healy",
+    "url": "https://www.data-to-viz.com/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization"
+    ],
+    "summary": "Start from the kind of data you have, and a decision tree leads you to the charts that fit it. The page on common mistakes is worth reading before you hand in any dashboard."
+  },
+  {
+    "id": "res-swd-exercises",
+    "title": "Storytelling with data: exercises",
+    "by": "storytelling with data",
+    "url": "https://community.storytellingwithdata.com/exercises",
+    "kind": "practice",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Data Visualization",
+      "Communication"
+    ],
+    "summary": "Small tasks in which you improve a confusing chart or turn numbers into a message, with solutions from other people to compare. Good training for explaining a result to somebody who has one minute."
+  },
+  {
+    "id": "res-openintro-statistics",
+    "title": "OpenIntro Statistics",
+    "by": "OpenIntro",
+    "url": "https://www.openintro.org/book/os/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "summary": "A first-year university textbook with many exercises, free as a PDF. It covers summarising data, probability, hypothesis tests and regression. Work through the chapters on inference slowly, because they come up in interviews."
+  },
+  {
+    "id": "res-khan-statistics",
+    "title": "Statistics and probability",
+    "by": "Khan Academy",
+    "url": "https://www.khanacademy.org/math/statistics-probability",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "summary": "Short videos with practice questions after each one, from averages to significance tests. Pick this one if a textbook puts you off, or to refresh a single topic before a test."
+  },
+  {
+    "id": "res-seeing-theory",
+    "title": "Seeing Theory",
+    "by": "Brown University",
+    "url": "https://seeing-theory.brown.edu/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "summary": "Interactive drawings of ideas from probability and statistics: you drag, roll and sample, and watch the result change. It will not replace a course, but it makes sampling and confidence intervals easy to picture."
+  },
+  {
+    "id": "res-pandas-tutorials",
+    "title": "pandas: getting started tutorials",
+    "by": "pandas",
+    "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Pandas",
+      "Python"
+    ],
+    "summary": "Ten short lessons, each on one question such as how to select rows, combine tables or summarise by group. Do them with a data set of your own open next to them."
+  },
+  {
+    "id": "res-python-for-data-analysis",
+    "title": "Python for Data Analysis",
+    "by": "Wes McKinney",
+    "url": "https://wesmckinney.com/book/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Pandas",
+      "Python",
+      "NumPy"
+    ],
+    "summary": "Written by the person who created pandas, and free to read online. It shows how to load, clean, reshape and summarise data. Use it as a reference once you know basic Python."
+  },
+  {
+    "id": "res-kaggle-pandas",
+    "title": "Pandas",
+    "by": "Kaggle Learn",
+    "url": "https://www.kaggle.com/learn/pandas",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Pandas"
+    ],
+    "summary": "A course of a few hours in which you write code in the browser from the first lesson. It covers selecting, grouping, sorting and missing values. You need a free Kaggle account for the exercises."
+  },
+  {
+    "id": "res-power-bi-training",
+    "title": "Training for Power BI",
+    "by": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Power BI",
+      "Data Visualization"
+    ],
+    "summary": "Microsoft's own lessons, from connecting to data to building a report and writing measures in DAX. The desktop program is free but runs only on Windows."
+  },
+  {
+    "id": "res-tableau-training",
+    "title": "Free training videos",
+    "by": "Tableau",
+    "url": "https://www.tableau.com/learn/training",
+    "kind": "video",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Tableau",
+      "Data Visualization"
+    ],
+    "summary": "Short videos that take you from connecting a file to an interactive dashboard. Publish your practice work on Tableau Public, which is free, so that you can link to it on your resume."
+  },
+  {
+    "id": "res-google-technical-writing",
+    "title": "Technical Writing",
+    "by": "Google",
+    "url": "https://developers.google.com/tech-writing",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "summary": "Short lessons on writing sentences that a busy reader understands the first time. It is made for engineers, but the advice on short sentences, lists and knowing your reader helps with any report or email at work."
+  }
+]

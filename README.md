@@ -129,6 +129,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 | `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
 | `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
+| `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
 
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
@@ -159,6 +160,7 @@ src/
     email/             sending through Resend, React Email templates
     jobs/              filters, search and tracker, links to job sites, salary labels; the sync: boards.ts (companies),
                        sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup), snapshot.ts (weekly market counts)
+    knowledge/         format and coverage rules of the knowledge base, reading its files
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages
@@ -167,8 +169,9 @@ src/
     limits.ts          AI and support limits per user, counted in Postgres
   instrumentation.ts   validates the environment when the server starts
   middleware.ts        sends visitors without a session cookie to /login
+knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-jobs, verify-boards
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync
 ```

@@ -11,7 +11,7 @@ const priority = z.enum(["high", "medium", "low"]);
 const PAY = /\b(?:salar(?:y|ies)|pay|ctc|compensation|packages?|earn(?:s|ings?)?)\b/i;
 const RUPEE_AMOUNT = /(?:₹|\b(?:[Rr]s|INR|inr)\b\.?) ?\d|\d ?(?:L|[Ll]akhs?|[Cc]r|[Cc]rores?)\b/;
 /** "₹6–16 LPA", "salaries start at 6 lakhs". An amount that is not pay, such as "saved ₹11 lakh a month", is fine. */
-const statesPay = (text: string) => /\d ?\+? ?LPA\b/i.test(text) || (PAY.test(text) && RUPEE_AMOUNT.test(text));
+export const statesPay = (text: string) => /\d ?\+? ?LPA\b/i.test(text) || (PAY.test(text) && RUPEE_AMOUNT.test(text));
 /**
  * Goes around every output: we have no source for salaries, so a figure would be the model's guess shown as a fact.
  * It covers all text in the output, except under the keys in `quotes`, which repeat the person's own words.

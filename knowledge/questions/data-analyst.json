@@ -1,0 +1,508 @@
+[
+  {
+    "id": "q-analyst-where-having",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL"
+    ],
+    "question": "What is the difference between where and having?",
+    "strong": [
+      "where picks rows before they are grouped, having picks groups after the totals are worked out",
+      "So \"cities with more than 100 orders\" needs having, and \"orders from 2026\" needs where",
+      "Filtering rows early with where also means less work for the database"
+    ],
+    "mistakes": [
+      "Saying that they are the same, or that having is only a newer form",
+      "Putting a total such as sum(amount) into the where clause"
+    ],
+    "followUp": "Write a query for the cities with more than 100 delivered orders in 2026."
+  },
+  {
+    "id": "q-analyst-join-duplicates",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL"
+    ],
+    "question": "You join orders to payments, and total sales suddenly double. What happened?",
+    "strong": [
+      "Some orders have several payments, so each of those orders appears several times after the join",
+      "Check it by counting rows and distinct order ids before and after the join",
+      "Add up the payments per order first, then join one row to one row",
+      "Always know what one row of each table stands for"
+    ],
+    "mistakes": [
+      "Hiding it with distinct, which can also remove real rows that happen to look alike",
+      "Looking only at whether the query runs, not at whether the total makes sense"
+    ],
+    "followUp": "How would you check a total before you send it to somebody?"
+  },
+  {
+    "id": "q-analyst-window-rank",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL"
+    ],
+    "question": "How do you find the three best-selling products in every city?",
+    "strong": [
+      "Works out sales by city and product, then ranks them with a window function, partitioned by city",
+      "The filter on rank goes into an outer query, because window functions run after where",
+      "Knows the difference between row_number, rank and dense_rank when two products sell the same"
+    ],
+    "mistakes": [
+      "Using limit 3, which gives three rows in total and not three for each city",
+      "Not asking what to do with ties"
+    ],
+    "followUp": "Show for each product how its sales changed compared with the month before."
+  },
+  {
+    "id": "q-analyst-sql-nulls",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL"
+    ],
+    "question": "A column has empty values. How do they change your counts and averages?",
+    "strong": [
+      "count(column) skips nulls, count(*) counts every row",
+      "avg skips them too, so the average covers only the people who answered",
+      "Nothing equals null, not even null, so you need \"is null\"",
+      "Asks why the value is missing: unknown, not applicable or lost are three different things"
+    ],
+    "mistakes": [
+      "Replacing nulls with zero without thinking, which pulls the average down",
+      "Writing \"= null\" in a filter"
+    ],
+    "followUp": "Half of the customers have no age. Can you still report the average age?"
+  },
+  {
+    "id": "q-analyst-retention-query",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "advanced",
+    "skills": [
+      "SQL"
+    ],
+    "question": "How would you work out how many new customers of each month come back in the month after?",
+    "strong": [
+      "Finds the first order of each customer, and with it the month they belong to",
+      "Joins their later orders and counts distinct customers in the next month",
+      "Divides by the size of the group, and shows both numbers, because small groups jump around",
+      "Leaves out the newest month, whose next month is not over yet"
+    ],
+    "mistakes": [
+      "Counting orders instead of customers",
+      "Comparing a finished month with one that is still running"
+    ],
+    "followUp": "The rate falls for the newest groups. Which harmless reasons do you check first?"
+  },
+  {
+    "id": "q-analyst-excel-lookup",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Excel"
+    ],
+    "question": "You have a sheet of orders with product codes and another with product names. How do you bring the names into the first sheet?",
+    "strong": [
+      "XLOOKUP, or INDEX with MATCH, or VLOOKUP with an exact match",
+      "Locks the range with dollar signs before copying the formula down",
+      "Checks the codes that find nothing: extra spaces, or numbers stored as text, are the usual cause"
+    ],
+    "mistakes": [
+      "Leaving out the exact match in VLOOKUP, which can return a wrong name with no warning",
+      "Hiding every error with IFERROR and never looking at what failed"
+    ],
+    "followUp": "The sheet has 300,000 rows and has become very slow. What do you do?"
+  },
+  {
+    "id": "q-analyst-excel-pivot",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Excel"
+    ],
+    "question": "A manager sends you a sheet with a year of sales and wants totals by region and month. How do you do it?",
+    "strong": [
+      "First checks the data: one row per sale, real dates, one spelling for each region, no totals in between",
+      "Builds a pivot table with regions as rows and months as columns",
+      "Compares the grand total with the sum of the original sheet",
+      "Turns the source into a table, so that new rows are included after a refresh"
+    ],
+    "mistakes": [
+      "Typing the totals by hand, or writing one formula for each cell",
+      "Not noticing that \"Bangalore\" and \"Bengaluru\" are counted as two regions"
+    ],
+    "followUp": "Next month there is a new file. How do you avoid doing it all again?"
+  },
+  {
+    "id": "q-analyst-excel-clean",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Excel"
+    ],
+    "question": "You get a file in which the same customers are written in different ways and dates have mixed formats. How do you clean it?",
+    "strong": [
+      "Keeps the original untouched and works on a copy",
+      "Trims spaces and evens out upper and lower case first, then looks for duplicates on a key such as phone or email",
+      "For dates such as 03/04/2026, finds out whether the day or the month comes first instead of guessing",
+      "Writes down each step, or uses Power Query, so that it can be repeated and explained"
+    ],
+    "mistakes": [
+      "Using \"remove duplicates\" at once, before the spellings are the same",
+      "Changing the only copy of the file"
+    ],
+    "followUp": "Two rows have the same name and different phone numbers. Is it one customer or two?"
+  },
+  {
+    "id": "q-analyst-chart-choice",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization"
+    ],
+    "question": "Which chart would you use for sales over two years, for sales by region, and for the link between price and quantity?",
+    "strong": [
+      "A line for change over time, bars for comparing regions, a scatter plot for two quantities",
+      "Sorts the bars by size, unless the categories have an order of their own",
+      "Says what the reader should see, and picks the chart that makes it visible"
+    ],
+    "mistakes": [
+      "Using a pie chart with ten slices",
+      "Naming a chart without saying which question it answers"
+    ],
+    "followUp": "Now show sales over time for 15 regions. One line for each is hard to read. What do you do?"
+  },
+  {
+    "id": "q-analyst-misleading-chart",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization"
+    ],
+    "question": "Somebody shows you a bar chart in which sales seem to have tripled. What do you check before you believe it?",
+    "strong": [
+      "Whether the bars start at zero: if not, a small difference looks huge",
+      "Whether both periods are equally long and count the same things",
+      "The numbers themselves, and how many cases are behind them",
+      "Whether two axes were scaled so that two lines seem to move together"
+    ],
+    "mistakes": [
+      "Trusting the picture without reading the axis",
+      "Saying that every axis must start at zero: for lines a shorter range can be right"
+    ],
+    "followUp": "Your manager wants the chart to look more impressive. What do you say?"
+  },
+  {
+    "id": "q-analyst-dashboard-review",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Data Visualization",
+      "Power BI"
+    ],
+    "question": "A dashboard has 25 charts, and nobody uses it. How do you improve it?",
+    "strong": [
+      "Asks the people it was made for which decisions they make, and how often",
+      "Puts the two or three numbers that matter at the top, with a comparison such as last month or the target",
+      "Removes or moves the rest, and lets people click for detail",
+      "Looks at the usage again after a few weeks"
+    ],
+    "mistakes": [
+      "Changing colours and layout before asking anybody",
+      "Adding more filters so that everybody can find something"
+    ],
+    "followUp": "Two departments want different definitions of \"active customer\" on the same dashboard. What do you do?"
+  },
+  {
+    "id": "q-analyst-mean-median",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "The average order is ₹1,900, but the median is ₹600. What does that tell you, and which one do you report?",
+    "strong": [
+      "Most orders are small, and a few very large ones pull the average up",
+      "The median describes a typical order; the average is right when you need the total, such as for revenue",
+      "Looks at the spread with a histogram, and at whether the large orders are real"
+    ],
+    "mistakes": [
+      "Always choosing the average because people know it",
+      "Deleting the large orders as outliers without looking at them"
+    ],
+    "followUp": "The average went up this month and the median did not. What may have happened?"
+  },
+  {
+    "id": "q-analyst-ab-test",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "A new checkout page was tested for three days and sold 4% more. The team wants to release it. What do you say?",
+    "strong": [
+      "Asks how many people saw each page, and whether 4% is more than chance would give",
+      "The length should be fixed before the start, and cover full weeks, because weekends differ",
+      "Stopping as soon as the result looks good finds winners that are not real",
+      "Checks that nothing else got worse, such as returns"
+    ],
+    "mistakes": [
+      "Judging only by whether the p-value is under 0.05",
+      "Reading \"not significant\" as proof that there is no difference"
+    ],
+    "followUp": "The result is not significant, but the team loves the new page. What do you recommend?"
+  },
+  {
+    "id": "q-analyst-correlation",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "Customers who use our app buy twice as much as others. Should we push everybody to use the app?",
+    "strong": [
+      "It does not follow: people who already buy a lot may be the ones who install the app",
+      "Compares the same customers before and after they installed it, or similar customers with and without it",
+      "The cleanest answer is a test in which a random half is invited to install it"
+    ],
+    "mistakes": [
+      "Saying \"correlation is not causation\" and stopping there",
+      "Taking the difference as the gain to expect"
+    ],
+    "followUp": "You cannot run a test. What is the best evidence you can still get?"
+  },
+  {
+    "id": "q-analyst-sampling",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "We asked customers in an email whether they are happy, and 90% said yes. How far do you trust that?",
+    "strong": [
+      "Only some people answered, and they may be happier, or angrier, than the rest",
+      "People who left or gave no email address were never asked",
+      "A larger number of answers does not repair a group that is chosen in a one-sided way",
+      "Compares those who answered with all customers, and looks at what people do as well as what they say"
+    ],
+    "mistakes": [
+      "Only asking how many people answered",
+      "Correcting the number with a formula while ignoring who is missing"
+    ],
+    "followUp": "How would you ask next time to get a fairer picture?"
+  },
+  {
+    "id": "q-analyst-pandas-clean",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Python",
+      "Pandas"
+    ],
+    "question": "You load a CSV file into pandas. What do you look at before you calculate anything?",
+    "strong": [
+      "Number of rows and columns, the first rows, and the type of each column with info()",
+      "Missing values and duplicate rows, and what one row stands for",
+      "Numbers or dates that were read as text, and values that cannot be right, such as a negative age",
+      "Compares a total with a number that somebody already trusts"
+    ],
+    "mistakes": [
+      "Calling dropna() at once, which can remove most of the data",
+      "Starting with charts and finding the problems at the end"
+    ],
+    "followUp": "The amount column was read as text. What are the likely reasons, and how do you repair it?"
+  },
+  {
+    "id": "q-analyst-pandas-or-sql",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Python",
+      "SQL"
+    ],
+    "question": "When do you use SQL, when Excel and when Python for a piece of analysis?",
+    "strong": [
+      "SQL to filter and add up where the data is, instead of moving millions of rows",
+      "Excel for a small, one-off job, or when others have to work on the file themselves",
+      "Python when it repeats, when it is large, or when it needs statistics or many steps that must be written down",
+      "Often together: SQL to fetch, Python to work on it, a sheet or a dashboard to share"
+    ],
+    "mistakes": [
+      "Naming a favourite tool for everything",
+      "Pulling a whole table into Python to work out one sum"
+    ],
+    "followUp": "A weekly Excel report takes you three hours. How do you decide whether to automate it?"
+  },
+  {
+    "id": "q-analyst-power-bi-measure",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Power BI"
+    ],
+    "question": "In Power BI, when do you create a calculated column and when a measure?",
+    "strong": [
+      "A column is worked out for each row when the data is loaded, and is stored",
+      "A measure is worked out when the report is viewed, for whatever the reader has filtered",
+      "Percentages and averages belong in a measure, because adding up the percentages of rows is wrong",
+      "A column is right when you want to filter or group by the value"
+    ],
+    "mistakes": [
+      "Making columns for everything, which makes the file large",
+      "Averaging averages"
+    ],
+    "followUp": "Your profit percentage is right for each product and wrong in the total row. Why?"
+  },
+  {
+    "id": "q-analyst-explain-manager",
+    "role": "Data Analyst",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Explain to a sales manager with two minutes to spare what you found in an analysis of falling sales.",
+    "strong": [
+      "Starts with the finding and what it means for the manager, not with the method",
+      "One number that carries the point, compared with something familiar",
+      "Says how sure you are and what you do not know",
+      "Ends with a suggestion or a clear question"
+    ],
+    "mistakes": [
+      "Telling the story in the order in which you worked",
+      "Using words such as p-value or left join with somebody who did not ask"
+    ],
+    "followUp": "The manager says: \"I do not believe that, my region is doing fine.\" What do you answer?"
+  },
+  {
+    "id": "q-analyst-case-orders-drop",
+    "role": "Data Analyst",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Statistics",
+      "Communication"
+    ],
+    "question": "Orders on a food delivery app fell by 10% last week. How do you find out why?",
+    "strong": [
+      "Checks the number first: a tracking problem, a late data load, a holiday or a festival",
+      "Splits it by city, by new and old customers, by phone type and by hour, to see where it fell",
+      "Follows the steps from opening the app to paying, and finds the one that got worse",
+      "Lists possible causes and tests each against the data before naming one"
+    ],
+    "mistakes": [
+      "Jumping to a cause such as a competitor's offer without looking",
+      "Comparing with only one other week"
+    ],
+    "followUp": "It fell only on Android and only at the payment step. What do you do next, and whom do you call?"
+  },
+  {
+    "id": "q-analyst-design-metric",
+    "role": "Data Analyst",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Statistics",
+      "Data Visualization"
+    ],
+    "question": "Which numbers would you follow to know whether an online course platform is doing well?",
+    "strong": [
+      "Asks what the company wants most now: growth, learning results or income",
+      "Chooses one main number close to the real value, such as learners who finish a lesson each week",
+      "Adds a few that explain it, and one that warns when it is pushed too hard, such as refunds",
+      "Defines each exactly: who counts, in which period"
+    ],
+    "mistakes": [
+      "Listing twenty numbers with no order",
+      "Choosing one that can only go up, such as all sign-ups since the start"
+    ],
+    "followUp": "The main number goes up, but fewer people finish their course. How can that be?"
+  },
+  {
+    "id": "q-analyst-design-dashboard",
+    "role": "Data Analyst",
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization",
+      "Tableau"
+    ],
+    "question": "Design a dashboard for the manager of 20 shops who looks at it for one minute each morning.",
+    "strong": [
+      "Starts from what the manager can do with it: call a shop, move stock, change a shift",
+      "Shows yesterday against the same weekday before, and the shops that need attention first",
+      "Works on a phone, and says when the data was last updated",
+      "Leaves details one click away"
+    ],
+    "mistakes": [
+      "Showing every number that exists",
+      "Using only red and green, which some people cannot tell apart"
+    ],
+    "followUp": "The manager asks for live numbers instead of yesterday's. Is that worth it?"
+  },
+  {
+    "id": "q-analyst-design-tracking",
+    "role": "Data Analyst",
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "SQL",
+      "Statistics"
+    ],
+    "question": "A new feature lets people share a shopping list. What do you want to record so that you can judge it later?",
+    "strong": [
+      "Writes down the questions first: do people find it, use it again, and buy more because of it",
+      "Records a few clear events, such as list created, shared, opened by somebody else, with time and user id",
+      "Decides before the release what would count as a success",
+      "Records no more about people than needed, and never the content of the list without a reason"
+    ],
+    "mistakes": [
+      "Recording every click and hoping to find something later",
+      "Thinking about it only after the release, when there is nothing to compare with"
+    ],
+    "followUp": "People who share lists buy more. How would you find out whether sharing is the reason?"
+  },
+  {
+    "id": "q-analyst-design-report-pipeline",
+    "role": "Data Analyst",
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "SQL",
+      "Python"
+    ],
+    "question": "Every Monday you put together a report by hand from three systems, and it is sometimes wrong. How would you rebuild it?",
+    "strong": [
+      "Finds out who reads it and what for, and drops what nobody needs",
+      "Loads the three sources on a schedule and does the cleaning in code that is kept in Git",
+      "Adds checks that stop the report when a file is missing or a total is far from usual",
+      "Can be run again for an old week with the same result"
+    ],
+    "mistakes": [
+      "Automating the old steps one by one, mistakes included",
+      "Sending the report even when a source did not arrive"
+    ],
+    "followUp": "One system changes a column name without telling you. What should happen on Monday?"
+  }
+]

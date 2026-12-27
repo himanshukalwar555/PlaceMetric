@@ -1,0 +1,122 @@
+[
+  {
+    "id": "res-mdn-http-overview",
+    "title": "Overview of HTTP",
+    "by": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "REST APIs"
+    ],
+    "summary": "Explains what a browser and a server say to each other: requests, responses, headers and status codes. Read it before you build your first API, because the rest of backend work assumes it."
+  },
+  {
+    "id": "res-azure-api-design",
+    "title": "Web API design best practices",
+    "by": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "REST APIs"
+    ],
+    "summary": "A long guide to naming resources, choosing methods and status codes, paging through lists and changing an API without breaking its users. The advice holds for any language or cloud. Keep it open while you design a project."
+  },
+  {
+    "id": "res-owasp-rest-security",
+    "title": "REST Security Cheat Sheet",
+    "by": "OWASP",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Security",
+      "REST APIs"
+    ],
+    "summary": "A checklist for an API that strangers can reach: HTTPS, access control on every endpoint, checking input and error messages that give nothing away. Go through it once with your own project open."
+  },
+  {
+    "id": "res-system-design-primer",
+    "title": "The System Design Primer",
+    "by": "Donne Martin, on GitHub",
+    "url": "https://github.com/donnemartin/system-design-primer",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "System Design"
+    ],
+    "summary": "Covers the building blocks of large systems, such as caches, load balancers, queues and database replicas, and then works through common interview designs. Read the building blocks first and try each design yourself before you look at the solution."
+  },
+  {
+    "id": "res-google-sre-book",
+    "title": "Site Reliability Engineering",
+    "by": "Google",
+    "url": "https://sre.google/sre-book/table-of-contents/",
+    "kind": "book",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "Observability"
+    ],
+    "summary": "How Google keeps its services running: how reliable a service needs to be, what to alert on, and how to learn from outages. Too much to read in one go. The chapters on service level objectives and monitoring are a good start."
+  },
+  {
+    "id": "res-fowler-microservices",
+    "title": "Microservices",
+    "by": "Martin Fowler and James Lewis",
+    "url": "https://martinfowler.com/articles/microservices.html",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Microservices",
+      "System Design"
+    ],
+    "summary": "The article that made the term popular. It describes what sets this style apart from one large application, and what it costs. Read it to be able to say when splitting a system is a bad idea."
+  },
+  {
+    "id": "res-microservices-patterns",
+    "title": "A pattern language for microservices",
+    "by": "Chris Richardson",
+    "url": "https://microservices.io/patterns/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "Microservices"
+    ],
+    "summary": "A catalogue of problems that appear once a system is split, such as one change that touches two databases, with a known solution and its drawbacks for each. Look things up in it instead of reading it from start to end."
+  },
+  {
+    "id": "res-practical-test-pyramid",
+    "title": "The Practical Test Pyramid",
+    "by": "Ham Vocke, on martinfowler.com",
+    "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Unit Testing"
+    ],
+    "summary": "Shows which tests to write many of and which to keep few, with a small Spring Boot service as the example. Useful in any language when you are unsure whether something needs a unit test or a wider one."
+  },
+  {
+    "id": "res-docker-learn",
+    "title": "Learn Docker",
+    "by": "Docker",
+    "url": "https://docs.docker.com/learn/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Docker"
+    ],
+    "summary": "Docker's own starting point, from what a container is to building an image and running an app together with its database. Follow it on your own machine and finish by putting one of your projects in a container."
+  }
+]

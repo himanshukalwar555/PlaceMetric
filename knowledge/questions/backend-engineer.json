@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q-backend-put-post-patch",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "REST APIs"
+    ],
+    "question": "What is the difference between POST, PUT and PATCH, and why does it matter if a request is sent twice?",
+    "strong": [
+      "POST usually creates something new, PUT replaces the whole resource and PATCH changes a part of it",
+      "PUT is idempotent: sending it twice leaves the same result as sending it once",
+      "POST is not, so a retry can create two orders unless the server recognises it",
+      "A key that the client sends with each request lets the server spot the repeat"
+    ],
+    "mistakes": [
+      "Saying that PUT creates and POST updates, without mentioning what happens on a retry",
+      "Calling PATCH always idempotent: it depends on the change, for example \"add 1\" is not"
+    ],
+    "followUp": "A phone loses its connection just after it sent a payment. What should the app and the server do?"
+  },
+  {
+    "id": "q-backend-status-codes",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "REST APIs"
+    ],
+    "question": "Which status codes would you return when a request has a missing field, when the user is not signed in, and when the user is signed in but not allowed?",
+    "strong": [
+      "400 or 422 for a missing or invalid field, with a message that names the field",
+      "401 when we do not know who is asking, 403 when we know and the answer is no",
+      "404 instead of 403 can be right when even the existence of the thing is private",
+      "The body has the same shape for every error, so that clients can handle it in one place"
+    ],
+    "mistakes": [
+      "Returning 200 with an error message inside, which hides failures from clients and monitoring",
+      "Mixing up 401 and 403"
+    ],
+    "followUp": "Your service depends on another one that is down. What do you return, and what does the client do with it?"
+  },
+  {
+    "id": "q-backend-pagination",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "REST APIs",
+      "SQL"
+    ],
+    "question": "An endpoint returns all orders of a shop, and some shops now have a million. How do you page through them?",
+    "strong": [
+      "Never return everything: set a default page size and a maximum",
+      "Offset paging is simple, but the database still walks through all skipped rows, so late pages are slow",
+      "Cursor paging asks for the rows after the last one seen, and stays fast with an index on the sort columns",
+      "New orders do not shift a cursor, while with offset the reader can see a row twice or miss one"
+    ],
+    "mistakes": [
+      "Loading all rows and cutting the list in the application",
+      "Sorting by a column with equal values and no second column to break the tie"
+    ],
+    "followUp": "The client also wants to show \"page 7 of 312\". What does that cost you?"
+  },
+  {
+    "id": "q-backend-api-versioning",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "REST APIs"
+    ],
+    "question": "You have to change the format of a field that mobile apps already read. How do you release that?",
+    "strong": [
+      "Old versions of the app stay installed for months, so the old format has to keep working",
+      "Adding a new field next to the old one is safe; renaming or removing one is not",
+      "If a break cannot be avoided, offer a new version of the API and announce when the old one ends",
+      "Measure who still calls the old one before you switch it off"
+    ],
+    "mistakes": [
+      "Changing the field and telling the app team to update quickly",
+      "Making a new version of the whole API for every small addition"
+    ],
+    "followUp": "How would you find out which clients still use the old field?"
+  },
+  {
+    "id": "q-backend-join-types",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL"
+    ],
+    "question": "You have tables of customers and orders. How do you list the customers who never ordered anything?",
+    "strong": [
+      "A left join from customers to orders keeps customers with no match, and \"where orders.id is null\" picks them",
+      "\"not exists\" with a subquery says the same and is often the clearest",
+      "An inner join cannot work, because it drops exactly the rows you want"
+    ],
+    "mistakes": [
+      "Using \"not in\" with a column that can be null: then no rows come back at all",
+      "Putting a condition on orders in the where clause, which turns the left join into an inner one"
+    ],
+    "followUp": "Now list the customers with no order in the last 90 days, including those who never ordered."
+  },
+  {
+    "id": "q-backend-slow-query",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL",
+      "PostgreSQL"
+    ],
+    "question": "A page that was fast last year now takes six seconds. The table behind it has grown to ten million rows. What do you do?",
+    "strong": [
+      "Measure first: find the slow query in the logs instead of guessing",
+      "Read the plan with explain analyze and look for a scan of the whole table or a wrong row estimate",
+      "Add an index that fits the filter and the sort order, and check that the plan really uses it",
+      "Look at the code too: one query per row in a loop is slow with any index"
+    ],
+    "mistakes": [
+      "Adding a cache or a bigger server before knowing what is slow",
+      "Adding an index on every column, which slows down all writes"
+    ],
+    "followUp": "The index exists, but the database does not use it. What could be the reason?"
+  },
+  {
+    "id": "q-backend-index-cost",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL",
+      "PostgreSQL"
+    ],
+    "question": "What does a B-tree index do, and why do we not simply index every column?",
+    "strong": [
+      "It keeps the values sorted, so the database finds a value or a range in a few steps instead of reading the table",
+      "Every insert, and many updates, have to change the indexes as well, and they take up space and memory",
+      "An index on (city, created_at) helps a filter on city, or on both, but hardly one on created_at alone",
+      "On a small table, or when most rows match, reading the whole table is faster"
+    ],
+    "mistakes": [
+      "Saying that an index makes everything faster",
+      "Forgetting that the order of the columns matters"
+    ],
+    "followUp": "You search with \"where lower(email) = ...\". Does a normal index on email help?"
+  },
+  {
+    "id": "q-backend-transactions",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "PostgreSQL",
+      "SQL"
+    ],
+    "question": "Two people book the last seat at the same moment. How do you make sure that only one gets it?",
+    "strong": [
+      "Reading the count and then writing leaves a gap in which both see one seat",
+      "One statement can check and change together: update ... set seats = seats - 1 where seats > 0, then look at how many rows changed",
+      "Or lock the row with select ... for update inside a transaction",
+      "A constraint in the database, such as a unique seat per show, is the last line of defence"
+    ],
+    "mistakes": [
+      "Checking in the application code and trusting that requests come one after the other",
+      "Holding a lock while waiting for a payment, which blocks everybody else"
+    ],
+    "followUp": "Payment takes two minutes. How do you hold the seat for that long?"
+  },
+  {
+    "id": "q-backend-normalisation",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL"
+    ],
+    "question": "When would you split one table into two, and when would you keep the same data in two places on purpose?",
+    "strong": [
+      "Split when a fact is repeated in many rows, because one forgotten update leaves two truths",
+      "The address on an old invoice is a copy on purpose: it must not change when the customer moves",
+      "Copies can also make reads fast, for example a stored count, if you accept the work of keeping them right"
+    ],
+    "mistakes": [
+      "Reciting the normal forms with no example",
+      "Copying data for speed before measuring that a join is the problem"
+    ],
+    "followUp": "You store the number of comments on each post. How do you keep it correct?"
+  },
+  {
+    "id": "q-backend-postgres-json",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "PostgreSQL"
+    ],
+    "question": "PostgreSQL can store JSON in a column. When is that a good idea?",
+    "strong": [
+      "Good for data whose shape varies or that you only store and return, such as settings or an answer from another service",
+      "Fields that you filter, join or sum belong in real columns, with types and constraints",
+      "jsonb can be indexed, but the database knows less about the values, so its row estimates are worse"
+    ],
+    "mistakes": [
+      "Putting everything into one JSON column to avoid designing tables",
+      "Believing that JSON columns cannot be searched or indexed at all"
+    ],
+    "followUp": "A field in the JSON turns out to be in every report. How do you move it into its own column without downtime?"
+  },
+  {
+    "id": "q-backend-redis-cache",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Redis"
+    ],
+    "question": "You put a cache in front of a database query. What can go wrong?",
+    "strong": [
+      "The cached value is old after a change: choose an expiry time, or delete the key when the data changes",
+      "When a popular key expires, many requests hit the database at once; let one refill it and the others wait",
+      "The app must still work, more slowly, if the cache is down",
+      "Keys need everything that changes the answer, such as the user, or one person sees the data of another"
+    ],
+    "mistakes": [
+      "Caching without a word about how the data gets out of date",
+      "Using the cache as the only place where important data is stored"
+    ],
+    "followUp": "How would you choose the expiry time for a product price, and for a list of countries?"
+  },
+  {
+    "id": "q-backend-git-conflict",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Git"
+    ],
+    "question": "You pull the main branch into yours and Git reports a conflict. What happened, and what do you do?",
+    "strong": [
+      "Both sides changed the same lines, and Git cannot know which change is right",
+      "Read both changes and find out why each was made; ask the other person if it is not clear",
+      "Edit the file to what it should be, remove the markers, run the tests, then commit",
+      "Small branches that are merged often have fewer conflicts"
+    ],
+    "mistakes": [
+      "Always taking your own side, which silently throws away the work of somebody else",
+      "Fixing the text without running the code again"
+    ],
+    "followUp": "What is the difference between merging main into your branch and rebasing your branch on main?"
+  },
+  {
+    "id": "q-backend-git-undo",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Git"
+    ],
+    "question": "A commit on the shared main branch broke production. How do you take it back?",
+    "strong": [
+      "git revert makes a new commit that undoes the change, so nobody's history breaks",
+      "reset with a force push rewrites a history that others already have",
+      "First get production working again, then look for the cause on a branch",
+      "If the commit changed the database, undoing the code alone may not be enough"
+    ],
+    "mistakes": [
+      "Force-pushing to main",
+      "Repairing it in a hurry on main while users wait"
+    ],
+    "followUp": "Somebody committed a password last week. Is a revert enough?"
+  },
+  {
+    "id": "q-backend-unit-tests",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Unit Testing"
+    ],
+    "question": "How do you decide what to test in a function that works out the price of an order?",
+    "strong": [
+      "Normal cases, and the edges: an empty order, a quantity of zero, the exact amount at which a discount starts",
+      "Test the result that callers see, not the steps inside, so that the code can be rewritten freely",
+      "Keep the clock, the network and the database out of it, or pass them in, so that the test is fast and repeatable",
+      "Write a test for each bug before fixing it"
+    ],
+    "mistakes": [
+      "Aiming only for a coverage number",
+      "Replacing so much with mocks that the test checks nothing real"
+    ],
+    "followUp": "The price depends on whether it is a festival week. How do you test that?"
+  },
+  {
+    "id": "q-backend-docker-image",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Docker"
+    ],
+    "question": "Your Docker image is 1.5 GB and takes ten minutes to build. How do you improve it?",
+    "strong": [
+      "Start from a smaller base image, and use a second build stage so that compilers do not end up in the final image",
+      "Copy the list of dependencies and install them before copying the code, so that this layer is reused",
+      "Leave out what is not needed with a .dockerignore file",
+      "Never put secrets into a layer: they stay in the image even if a later step deletes them"
+    ],
+    "mistakes": [
+      "Deleting files in a later layer and expecting the image to shrink",
+      "Not knowing why the order of the lines changes the build time"
+    ],
+    "followUp": "The app works in the container on your machine and not on the server. What do you check first?"
+  },
+  {
+    "id": "q-backend-node-blocking",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Node.js"
+    ],
+    "question": "A Node.js server answers quickly until one user uploads a large file for processing. Then everybody waits. Why?",
+    "strong": [
+      "JavaScript runs on one thread, so a long calculation blocks every other request",
+      "Waiting for the network or a disk does not block, because Node.js goes on with other work meanwhile",
+      "Move heavy work to a worker thread, or to a queue that another process works through",
+      "Read large files as a stream instead of all at once into memory"
+    ],
+    "mistakes": [
+      "Saying that async makes a heavy calculation run in the background",
+      "Only adding more servers, each of which can be blocked in the same way"
+    ],
+    "followUp": "How would you notice this problem in production before users complain?"
+  },
+  {
+    "id": "q-backend-service-split",
+    "role": "Backend Engineer",
+    "mode": "technical",
+    "level": "advanced",
+    "skills": [
+      "Microservices",
+      "System Design"
+    ],
+    "question": "Your team wants to split its one large application into microservices. What do you ask before you agree?",
+    "strong": [
+      "Which problem it solves: teams that wait for each other, or one part that needs far more servers than the rest",
+      "Calls over a network can fail or be slow, and one change can no longer be a single database transaction",
+      "It needs automatic releases, tracing and monitoring first, or every bug takes longer to find",
+      "Clear modules inside one application often solve the same problem at a lower price"
+    ],
+    "mistakes": [
+      "Treating microservices as the modern choice that is always better",
+      "Splitting the code but letting all services share the same tables"
+    ],
+    "followUp": "Which part would you take out first, and why?"
+  },
+  {
+    "id": "q-backend-design-shortener",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "System Design",
+      "REST APIs"
+    ],
+    "question": "Design a service that turns long links into short ones.",
+    "strong": [
+      "Asks how many links and clicks there are, whether links expire and whether clicks are counted",
+      "One table from short key to address, with keys from a counter or random with a check for repeats",
+      "Reads are far more common than writes, so a cache in front of the lookup helps",
+      "Explains the choice between a permanent and a temporary redirect: browsers remember the permanent one, so clicks go uncounted"
+    ],
+    "mistakes": [
+      "Drawing ten boxes before asking a single question",
+      "Cutting a hash short without handling two links that get the same key"
+    ],
+    "followUp": "Somebody uses your service to hide links to harmful sites. What do you do?"
+  },
+  {
+    "id": "q-backend-design-booking",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "PostgreSQL"
+    ],
+    "question": "Design the booking of train or cinema seats, where thousands of people want the same seats at 10 o'clock.",
+    "strong": [
+      "A seat goes through states: free, held for a few minutes, sold; holds end by themselves",
+      "The database guarantees that a seat is sold once, whatever the application does",
+      "A waiting line in front protects the system at the peak and is fairer than errors",
+      "The list of free seats may be a few seconds old, but the booking itself may not"
+    ],
+    "mistakes": [
+      "Making everything perfectly up to date, including the seat map that everybody reloads",
+      "Forgetting people who close the page while they hold a seat"
+    ],
+    "followUp": "The payment succeeds, but your server crashes before it saves the booking. What happens to the money and the seat?"
+  },
+  {
+    "id": "q-backend-design-notifications",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design"
+    ],
+    "question": "Design a system that sends notifications by email, SMS and app for a shopping site.",
+    "strong": [
+      "The order service puts a message on a queue and goes on, so a slow email provider never blocks an order",
+      "Workers for each channel retry with growing pauses, and put aside what keeps failing",
+      "An id for each message prevents that a retry sends it twice",
+      "People can switch off kinds of messages, and offers can wait while a login code cannot"
+    ],
+    "mistakes": [
+      "Sending the email inside the request that places the order",
+      "Retrying forever, or with no protection against sending twice"
+    ],
+    "followUp": "A mistake would send one offer to every user five times. How do you stop it once it has started?"
+  },
+  {
+    "id": "q-backend-design-rate-limit",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Redis"
+    ],
+    "question": "Design a rate limit for a public API: each customer may send 100 requests a minute.",
+    "strong": [
+      "Counts per customer key, and per address only where there is no key, because many people can share one address",
+      "A fixed window is simple but allows a burst around its edge; a sliding window or a token bucket is smoother",
+      "With several servers the count has to be shared, for example in Redis, and raised in one atomic step",
+      "Answers 429 and says when to try again"
+    ],
+    "mistakes": [
+      "Counting in the memory of each server, so that the real limit grows with every server",
+      "Reading the count and then writing it in two steps"
+    ],
+    "followUp": "Redis is down. Do you let requests through or refuse them?"
+  },
+  {
+    "id": "q-backend-design-feed",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "Redis"
+    ],
+    "question": "Design the home feed of a social app, where people see new posts from those they follow.",
+    "strong": [
+      "Compares building the feed when it is read with writing each post into the feeds of all followers",
+      "Writing ahead makes reading fast, but a post by somebody with millions of followers means millions of writes",
+      "So mixes both: write ahead for most people, and add the posts of very popular ones when reading",
+      "Feeds store only ids of posts, so an edited or deleted post is right everywhere"
+    ],
+    "mistakes": [
+      "Choosing one way with no numbers and no weak points",
+      "Planning for a billion users when the question was about a new app"
+    ],
+    "followUp": "How does the design change if posts are ordered by interest instead of by time?"
+  },
+  {
+    "id": "q-backend-design-file-upload",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "REST APIs"
+    ],
+    "question": "Design the upload of videos of up to 2 GB from phones with a weak connection.",
+    "strong": [
+      "The phone uploads in parts, straight to file storage with a signed link, so the API servers never carry the data",
+      "After a break only the missing parts are sent again",
+      "Converting the video happens later through a queue, and the app shows the progress",
+      "Checks size, type and owner before giving out the link, and cleans up uploads that were never finished"
+    ],
+    "mistakes": [
+      "Sending the whole file through the API server in one request",
+      "Storing the videos in the main database"
+    ],
+    "followUp": "How do you keep a private video private when it is served from a content delivery network?"
+  },
+  {
+    "id": "q-backend-design-reports",
+    "role": "Backend Engineer",
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "SQL"
+    ],
+    "question": "Managers run heavy reports on the same database that serves your customers, and the shop becomes slow. What do you change?",
+    "strong": [
+      "Finds out first which reports are slow and how fresh their numbers need to be",
+      "Moves them to a read replica, and says that a replica can lag behind",
+      "Works out daily totals in advance when yesterday's numbers are enough",
+      "For more than that, copies the data to a separate database that is built for analysis"
+    ],
+    "mistakes": [
+      "Forbidding the reports, or only buying a larger server",
+      "Not asking how old the numbers may be"
+    ],
+    "followUp": "A report from the replica and a page from the main database show different totals. How do you explain it?"
+  }
+]
