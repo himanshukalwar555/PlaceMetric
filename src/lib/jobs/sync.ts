@@ -1,6 +1,6 @@
 /**
  * One sync: the company boards, then JSearch within its daily cap, then the cleanup. Each source has its own row in
- * `job_sync_runs`, and one that fails does not stop the others. Run by scripts/sync-jobs.ts, which makes sure that
+ * `job_sync_runs`, and one that fails does not stop the others. The first run of a week also takes the market snapshot. Run by scripts/sync-jobs.ts, which makes sure that
  * two never run at once.
  */
 import { and, eq, getTableColumns, gte, inArray, lt, ne, notExists, sql } from "drizzle-orm";
@@ -11,6 +11,7 @@ import { deleteOldCounters } from "../limits";
 import { LOCATION_OPTIONS } from "../profile/rules";
 import { BOARDS, BOARD_SOURCES, type Board } from "./boards";
 import { agreesWithPay, isAbroad, isPlaceholder, PLAUSIBLE_LPA, roleForTitle, type Listing } from "./normalise";
+import { takeSnapshot, type Snapshot } from "./snapshot";
 import { fetchBoard, searchJsearch, searchText, SourceError, type Search } from "./sources";
 
 type Source = Listing["source"];
@@ -166,7 +167,7 @@ export async function cleanUp(db: Database): Promise<Cleanup> {
 // ── The run ──────────────────────────────────────────────────────────────────
 
 export type SourceReport = { source: Source; queries: number; fetched: number; kept: number; inserted: number; updated: number; errors: string[] };
-export type SyncReport = { sources: SourceReport[]; recheck: { closed: number; salaries: number } | null; cleanup: Cleanup | null; errors: string[] };
+export type SyncReport = { sources: SourceReport[]; recheck: { closed: number; salaries: number } | null; cleanup: Cleanup | null; snapshot: Snapshot | null; errors: string[] };
 
 type Options = { fetch?: typeof fetch; jsearchKey?: string; boards?: Board[]; retryAfterMs?: number[] };
 
@@ -243,7 +244,7 @@ export async function syncJobs(db: Database, options: Options = {}): Promise<Syn
   // The database's clock, because `last_seen_at` uses it.
   const { rows } = (await db.execute(sql`select now() as now`)) as unknown as { rows: { now: string | Date }[] };
   const started = new Date(rows[0]!.now);
-  const result: SyncReport = { sources: [], recheck: null, cleanup: null, errors: [] };
+  const result: SyncReport = { sources: [], recheck: null, cleanup: null, snapshot: null, errors: [] };
   for (const source of BOARD_SOURCES) {
     const boards = (options.boards ?? BOARDS).filter((b) => b.source === source);
     result.sources.push(await record(db, source, async (report) => void Object.assign(report, await saveListings(db, await readBoards(boards, report, options)))));
@@ -255,6 +256,15 @@ export async function syncJobs(db: Database, options: Options = {}): Promise<Syn
     result.cleanup = await cleanUp(db);
   } catch (err) {
     result.errors.push(`cleanup: ${errorCode(err)}`);
+  }
+  // Only after a full cleanup, so that no listing is counted that should be closed; the next run tries again. A source that
+  // failed does not matter, because its listings stay open.
+  if (result.cleanup) {
+    try {
+      result.snapshot = await takeSnapshot(db);
+    } catch (err) {
+      result.errors.push(`snapshot: ${errorCode(err)}`);
+    }
   }
   result.errors.unshift(...result.sources.flatMap((s) => s.errors.map((e) => `${s.source}: ${e}`)));
   return result;

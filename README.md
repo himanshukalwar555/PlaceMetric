@@ -50,7 +50,7 @@ Browser
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 
-GitHub Actions, twice a day ──▶ scripts/sync-jobs.ts ──▶ jobs, job_sync_runs
+GitHub Actions, twice a day ──▶ scripts/sync-jobs.ts ──▶ jobs, job_sync_runs, market_snapshots
      company boards (Greenhouse, Lever, Ashby) and JSearch, then the cleanup
 ```
 
@@ -156,7 +156,7 @@ src/
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     email/             sending through Resend, React Email templates
     jobs/              filters, search and tracker, links to job sites, salary labels; the sync: boards.ts (companies),
-                       sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup)
+                       sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup), snapshot.ts (weekly market counts)
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages
@@ -186,7 +186,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 
 ### Job sync
 
-`.github/workflows/sync-jobs.yml` runs at 01:47 and 13:47 UTC, or by hand from the Actions tab (**Sync jobs** > **Run workflow**). Two runs never overlap. If a source, a single board or the cleanup fails, the rest still runs, and then the run ends red and names what failed.
+`.github/workflows/sync-jobs.yml` runs at 01:47 and 13:47 UTC, or by hand from the Actions tab (**Sync jobs** > **Run workflow**). Two runs never overlap. The first run of each week (from Monday, UTC) also counts the open listings by source, company, role, place and skill in `market_snapshots`, because closed listings are deleted later and a trend could not be rebuilt. If a source, a single board or the cleanup fails, the rest still runs, and then the run ends red and names what failed.
 
 The same run closes listings not seen for 14 days and deletes them after 45, except those in anyone's tracker. It also deletes AI call records older than 90 days and rate limit counters older than 2 days.
 

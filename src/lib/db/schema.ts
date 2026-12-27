@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
 import type { LOCATION_OPTIONS } from "../profile/rules";
@@ -291,6 +291,29 @@ export const jobSyncRuns = pgTable(
     error: text("error"),
   },
   (t) => [index("job_sync_runs_source_idx").on(t.source, t.startedAt)],
+);
+
+/**
+ * The open listings once a week, for charts over time: closed listings are deleted, so this history cannot be rebuilt.
+ * Counts are kept per source and company, because a board that we add or lose would otherwise look like a change in demand.
+ */
+export const marketSnapshots = pgTable(
+  "market_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The Monday that the week starts on, in UTC. */
+    week: date("week").notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).defaultNow().notNull(),
+    source: jobSource("source").notNull(),
+    company: varchar("company", { length: 200 }).notNull(),
+    role: varchar("role", { length: 120 }).notNull(),
+    /** As in `jobs`: null for a place that we do not cover. */
+    city: varchar("city", { length: 40 }).$type<(typeof LOCATION_OPTIONS)[number]>(),
+    openings: integer("openings").notNull(),
+    /** How many of the openings name each skill. */
+    skills: jsonb("skills").$type<Record<string, number>>().notNull(),
+  },
+  (t) => [unique("market_snapshots_unique").on(t.week, t.source, t.company, t.role, t.city).nullsNotDistinct()],
 );
 
 export const applicationStatus = pgEnum("application_status", ["saved", "applied", "interviewing", "offer", "rejected"]);

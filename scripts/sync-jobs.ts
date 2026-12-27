@@ -1,7 +1,7 @@
 /**
  * npm run jobs:sync              dry run: read the company boards and show what would be kept, and the JSearch
  *                                searches that are next; writes nothing and spends no JSearch request
- * npm run jobs:sync -- --apply   sync DATABASE_URL_DIRECT: update the listings, then clean up
+ * npm run jobs:sync -- --apply   sync DATABASE_URL_DIRECT: update the listings, clean up, and once a week take the market snapshot
  *
  * GitHub Actions runs it twice a day (.github/workflows/sync-jobs.yml). It exits with 1 if any source failed.
  */
@@ -62,10 +62,11 @@ async function main() {
     }
     const lock = await client.query<{ ok: boolean }>("select pg_try_advisory_lock($1) as ok", [LOCK]);
     if (!lock.rows[0]?.ok) throw new Error("Another sync is running.");
-    const { sources, recheck, cleanup, errors } = await syncJobs(db, { jsearchKey: process.env.JSEARCH_API_KEY?.trim() });
+    const { sources, recheck, cleanup, snapshot, errors } = await syncJobs(db, { jsearchKey: process.env.JSEARCH_API_KEY?.trim() });
     const done = cleanup ? `Cleanup: ${cleanup.closed} listings closed, ${cleanup.deleted} deleted, ${cleanup.llmCalls} AI call records and ${cleanup.counters} rate limit counters deleted.` : "Cleanup did not finish.";
     const checked = recheck ? `Recheck: ${recheck.closed} listings closed and ${recheck.salaries} salaries removed under the current rules.` : "Recheck did not finish.";
-    print(sources, [checked, done], errors);
+    const market = !snapshot ? "Market snapshot was not taken." : snapshot.rows ? `Market snapshot for the week of ${snapshot.week}: ${snapshot.openings} openings in ${snapshot.rows} rows.` : `Market snapshot for the week of ${snapshot.week}: nothing to add.`;
+    print(sources, [checked, done, market], errors);
     return !errors.length;
   } finally {
     await client.end();
