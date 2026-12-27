@@ -67,6 +67,29 @@ jobs:
       - run: npm run db:migrate -- --apply
         env: { DATABASE_URL_DIRECT: "${{ secrets.DATABASE_URL_DIRECT }}" }
 
+  # Copies /knowledge into Neon and embeds new and changed texts. Needs the tables, so it waits for migrate if that
+  # ran. The deploy does not wait for it: without vectors, search uses keywords. If it fails, run it again.
+  knowledge:
+    needs: [verify, migrations-check, migrate]
+    if: >-
+      always() &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' &&
+      needs.migrations-check.result == 'success' &&
+      (needs.migrate.result == 'success' || needs.migrate.result == 'skipped' && needs.migrations-check.outputs.pending == '0')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run knowledge:sync -- --apply
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
   # Deploys after verify and docker pass, and after migrate if it ran. With nothing
   # pending, migrate is skipped and the deploy goes out without approval.
   deploy:

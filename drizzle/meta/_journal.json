@@ -99,6 +99,13 @@
       "when": 1798346558238,
       "tag": "0013_age_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798365054615,
+      "tag": "0014_knowledge_base",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar, vector } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
+import type { Guide, Question, Resource } from "../knowledge/schema";
 import type { LOCATION_OPTIONS } from "../profile/rules";
 
 const timestamps = {
@@ -457,6 +458,57 @@ export const llmCalls = pgTable(
     index("llm_calls_user_idx").on(t.userId, t.createdAt),
     index("llm_calls_created_idx").on(t.createdAt),
     index("llm_calls_model_idx").on(t.model, t.createdAt),
+  ],
+);
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/** Length of the vectors of `EMBEDDING_MODEL`. Another length needs a migration. */
+export const EMBEDDING_DIMENSIONS = 1024;
+
+export const knowledgeKind = pgEnum("knowledge_kind", ["resource", "question", "guide"]);
+
+/**
+ * The knowledge base. The files in /knowledge are the original and `npm run knowledge:sync` copies them here, so
+ * nothing else writes to these two tables. Ids are the permanent ones from the files.
+ */
+export const knowledgeItems = pgTable("knowledge_items", {
+  id: varchar("id", { length: 120 }).primaryKey(),
+  kind: knowledgeKind("kind").notNull(),
+  title: text("title").notNull(),
+  /** Only resources have one. */
+  url: text("url"),
+  /** The whole entry of the file. */
+  data: jsonb("data").$type<Resource | Question | Guide>().notNull(),
+  updatedAt,
+});
+
+/** What search finds and reports cite: a resource or a question as a whole, a role guide by section. */
+export const knowledgeChunks = pgTable(
+  "knowledge_chunks",
+  {
+    /** The id of the item, or of the section of a guide. */
+    id: varchar("id", { length: 120 }).primaryKey(),
+    itemId: varchar("item_id", { length: 120 }).notNull().references(() => knowledgeItems.id, { onDelete: "cascade" }),
+    /** Titles of the roles it is for. Null: every role (resources, behavioural questions). */
+    roles: text("roles").array(),
+    /** Names from the taxonomy, matched as they are: full-text search cannot tell C, C++ and C# apart. */
+    skills: text("skills").array().notNull(),
+    title: text("title").notNull(),
+    text: text("text").notNull(),
+    /** Of title and text. Another hash means that the vector is out of date. */
+    hash: varchar("hash", { length: 64 }).notNull(),
+    search: tsvector("search").notNull().generatedAlwaysAs(sql`setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', text), 'B')`),
+    /** Null until it is embedded: keyword search finds the chunk all the same. */
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    /** Vectors of different models cannot be compared. */
+    embeddingModel: varchar("embedding_model", { length: 120 }),
+  },
+  (t) => [
+    index("knowledge_chunks_item_idx").on(t.itemId),
+    index("knowledge_chunks_search_idx").using("gin", t.search),
+    index("knowledge_chunks_embedding_idx").using("hnsw", t.embedding.op("vector_cosine_ops")),
+    check("knowledge_chunks_embedding_model", sql`(${t.embedding} is null) = (${t.embeddingModel} is null)`),
   ],
 );
 

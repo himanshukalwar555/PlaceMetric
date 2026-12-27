@@ -22,7 +22,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 
 - **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Node.js 22+
 - **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts, Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
-- **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector enabled for planned semantic search; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
+- **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector for the search over the knowledge base; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
 - **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
@@ -110,7 +110,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | Local tests with invented data only. NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
 | `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
-| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Checked by doctor; the app does not use them yet. |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Used by `npm run knowledge:sync` and checked by doctor; no page of the app uses them yet. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM, Cloudflare Workers AI; JSearch with `--jsearch`), printing pass or fail with the likely fix.
@@ -130,6 +130,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
 | `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
 | `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
+| `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
 
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
@@ -160,7 +161,7 @@ src/
     email/             sending through Resend, React Email templates
     jobs/              filters, search and tracker, links to job sites, salary labels; the sync: boards.ts (companies),
                        sources.ts (APIs), normalise.ts (role, place, pay), sync.ts (saving, cap, cleanup), snapshot.ts (weekly market counts)
-    knowledge/         format and coverage rules of the knowledge base, reading its files
+    knowledge/         format and coverage rules of the knowledge base, reading its files, copying them to Postgres, hybrid search
     profile/           onboarding and profile: rules, form values, data access
     resume/            text extraction from PDF, .txt and .md uploads
     data.ts            read queries used by pages
@@ -171,7 +172,7 @@ src/
   middleware.ts        sends visitors without a session cookie to /login
 knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, sync-jobs, verify-boards
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync
 ```
@@ -184,8 +185,9 @@ Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore
 2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
 4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and a Groq model in use. With nothing pending, it goes out without approval.
+5. `knowledge` runs `npm run knowledge:sync -- --apply` next to the deploy, after `migrate`. It embeds only new and changed texts. If Cloudflare does not answer, the texts are saved without vectors and the job ends red; run it again to fill them in.
 
-GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`, `JSEARCH_API_KEY`. Environment `production` with a required reviewer.
+GitHub repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL_DIRECT`, `JSEARCH_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`. Environment `production` with a required reviewer.
 
 Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `BETTER_AUTH_URL` (the production URL), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`, and `GROQ_API_KEY`. The app refuses to start if a required variable is missing or any is malformed; without `GROQ_API_KEY` it runs on the offline engine, and the smoke test fails. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as a Google redirect URI.
 
