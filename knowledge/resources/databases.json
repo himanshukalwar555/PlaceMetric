@@ -13,20 +13,6 @@
     "summary": "Short lessons with an exercise after each one, all in the browser and with nothing to install. The quickest way from no SQL at all to filtering, joining and grouping tables."
   },
   {
-    "id": "res-select-star-sql",
-    "title": "Select Star SQL",
-    "by": "Zi Chong Kao",
-    "url": "https://selectstarsql.com/",
-    "kind": "book",
-    "cost": "free",
-    "level": "beginner",
-    "skills": [
-      "SQL",
-      "Analytics"
-    ],
-    "summary": "An interactive book that teaches SQL by asking real questions of one public data set. Good if you want to learn how to turn a question into a query, and not only the syntax. The data set is about executions in Texas, so the subject is heavy."
-  },
-  {
     "id": "res-thoughtspot-sql",
     "title": "SQL Tutorial",
     "by": "ThoughtSpot (formerly Mode)",
@@ -95,5 +81,32 @@
       "Redis"
     ],
     "summary": "Goes through what Redis can store besides plain text, such as hashes, sets and sorted sets, and what each is good for. Read it before you use Redis as a cache, a counter or a queue."
+  },
+  {
+    "id": "res-mysql-tutorial",
+    "title": "MySQL Tutorial",
+    "by": "MySQL",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "MySQL",
+      "SQL"
+    ],
+    "summary": "The introduction in the official manual: connecting, creating a database, loading data and writing queries. Useful when your college or company uses MySQL, because some functions differ from other databases."
+  },
+  {
+    "id": "res-mongodb-university",
+    "title": "MongoDB University",
+    "by": "MongoDB",
+    "url": "https://learn.mongodb.com/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "MongoDB"
+    ],
+    "summary": "Free courses by the makers of MongoDB, with labs in the browser. Start with the ones on basic queries and data modelling, and compare each design with how you would do it in tables."
   }
 ]

@@ -1,0 +1,423 @@
+[
+  {
+    "id": "res-javascript-info",
+    "title": "The Modern JavaScript Tutorial",
+    "by": "javascript.info",
+    "url": "https://javascript.info/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "JavaScript"
+    ],
+    "summary": "A complete tutorial from variables to promises and the browser, in small chapters with tasks. If you use only one source for JavaScript, this is a good choice. The parts on closures and async code come up in interviews."
+  },
+  {
+    "id": "res-mdn-js-guide",
+    "title": "JavaScript Guide",
+    "by": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "JavaScript"
+    ],
+    "summary": "An overview of the language for people who can already program a little. It is close to the MDN reference, so you learn where to look things up later. Good for filling gaps, less so for a first contact with programming."
+  },
+  {
+    "id": "res-eloquent-javascript",
+    "title": "Eloquent JavaScript",
+    "by": "Marijn Haverbeke",
+    "url": "https://eloquentjavascript.net/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "JavaScript",
+      "Node.js"
+    ],
+    "summary": "A book about programming as much as about JavaScript, with exercises and a few larger projects. It asks more of you than most tutorials. Take it as a second step, when the syntax no longer gets in your way."
+  },
+  {
+    "id": "res-typescript-handbook",
+    "title": "The TypeScript Handbook",
+    "by": "TypeScript",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "TypeScript"
+    ],
+    "summary": "The official explanation of types, unions, generics and narrowing. Read the first chapters in order and keep the rest for reference. You should be comfortable with JavaScript first."
+  },
+  {
+    "id": "res-beginners-typescript",
+    "title": "Beginner's TypeScript Tutorial",
+    "by": "Matt Pocock, Total TypeScript",
+    "url": "https://www.totaltypescript.com/tutorials/beginners-typescript",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "TypeScript"
+    ],
+    "summary": "Short exercises in your own editor: you get code with a type error and have to fix it before you see the solution. It teaches the few parts of TypeScript that you use every day."
+  },
+  {
+    "id": "res-type-challenges",
+    "title": "Type Challenges",
+    "by": "type-challenges, on GitHub",
+    "url": "https://github.com/type-challenges/type-challenges",
+    "kind": "practice",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "TypeScript"
+    ],
+    "summary": "Puzzles that you solve with types alone, from easy to extreme. The easy and medium ones make generics feel natural. Few jobs need the hard ones, so treat those as fun."
+  },
+  {
+    "id": "res-react-learn",
+    "title": "React: Quick Start and Learn",
+    "by": "React",
+    "url": "https://react.dev/learn",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "React",
+      "JavaScript"
+    ],
+    "summary": "The official course, with examples that you can change on the page. It covers components, state and effects in the way React is written today, while many older tutorials still teach classes. Do the challenges at the end of each page."
+  },
+  {
+    "id": "res-react-tic-tac-toe",
+    "title": "Tutorial: Tic-Tac-Toe",
+    "by": "React",
+    "url": "https://react.dev/learn/tutorial-tic-tac-toe",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "React"
+    ],
+    "summary": "Build a small game step by step and end with a list of past moves that you can jump back to. An afternoon of work that shows why state belongs in the parent component."
+  },
+  {
+    "id": "res-react-no-effect",
+    "title": "You Might Not Need an Effect",
+    "by": "React",
+    "url": "https://react.dev/learn/you-might-not-need-an-effect",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "React"
+    ],
+    "summary": "Goes through common uses of useEffect that are better written without it, with the code before and after. Read it once you have built something, and look for the same patterns in your own project."
+  },
+  {
+    "id": "res-full-stack-open",
+    "title": "Full Stack Open",
+    "by": "University of Helsinki",
+    "url": "https://fullstackopen.com/en/",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "React",
+      "Node.js",
+      "MongoDB",
+      "TypeScript",
+      "GraphQL"
+    ],
+    "summary": "A long, demanding course that builds real applications with React and Node.js, including tests. It expects some programming experience. One of the few free courses that covers both sides of a web app in depth."
+  },
+  {
+    "id": "res-odin-project",
+    "title": "The Odin Project",
+    "by": "The Odin Project",
+    "url": "https://www.theodinproject.com/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git"
+    ],
+    "summary": "A free path from the first web page to full applications. It sends you to good reading and then makes you build projects on your own machine instead of in a browser editor. Suits people who need a clear order of things to learn."
+  },
+  {
+    "id": "res-mdn-html",
+    "title": "Structuring content with HTML",
+    "by": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "HTML"
+    ],
+    "summary": "Teaches headings, links, lists, tables and forms, and which element to use for what. Choosing the right element is the cheapest way to make a page accessible, so it is worth learning properly."
+  },
+  {
+    "id": "res-web-dev-html",
+    "title": "Learn HTML",
+    "by": "web.dev",
+    "url": "https://web.dev/learn/html",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "HTML",
+      "Accessibility"
+    ],
+    "summary": "A course on HTML in short modules, with questions at the end of each. It goes further than most beginner material on forms, images and what the browser does for you without any JavaScript."
+  },
+  {
+    "id": "res-web-dev-css",
+    "title": "Learn CSS",
+    "by": "web.dev",
+    "url": "https://web.dev/learn/css",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "CSS"
+    ],
+    "summary": "Covers the box model, specificity, flexbox, grid and more, one short module at a time. A good way to replace guessing with knowing why an element sits where it does."
+  },
+  {
+    "id": "res-mdn-css-basics",
+    "title": "CSS styling basics",
+    "by": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "CSS"
+    ],
+    "summary": "The first steps in CSS: selectors, the cascade, sizes, colours and fixing styles that do not apply. It has small tasks that test your skills, so you notice what you have not understood yet."
+  },
+  {
+    "id": "res-flexbox-froggy",
+    "title": "Flexbox Froggy",
+    "by": "Codepip",
+    "url": "https://flexboxfroggy.com/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "CSS"
+    ],
+    "summary": "A game of 24 levels in which you place frogs with flexbox properties. It takes less than an hour, and afterwards you remember what justify-content and align-items do."
+  },
+  {
+    "id": "res-grid-garden",
+    "title": "Grid Garden",
+    "by": "Codepip",
+    "url": "https://cssgridgarden.com/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "CSS"
+    ],
+    "summary": "The same idea as Flexbox Froggy for CSS grid: you water a garden by writing grid rules. Do it right after a lesson on grid, while the terms are fresh."
+  },
+  {
+    "id": "res-nextjs-learn",
+    "title": "Learn Next.js",
+    "by": "Vercel",
+    "url": "https://nextjs.org/learn",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Next.js",
+      "React",
+      "PostgreSQL"
+    ],
+    "summary": "Build a dashboard with pages, a database, forms and sign-in, and put it online. It shows how code that runs on the server and code in the browser fit together. Know the basics of React before you start."
+  },
+  {
+    "id": "res-web-dev-performance",
+    "title": "Learn Performance",
+    "by": "web.dev",
+    "url": "https://web.dev/learn/performance",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Web Performance"
+    ],
+    "summary": "Explains why pages feel slow and what helps: smaller images, less JavaScript, loading things in the right order. Measure one of your own projects before and after, because that makes a good story in an interview."
+  },
+  {
+    "id": "res-web-vitals",
+    "title": "Web Vitals",
+    "by": "web.dev",
+    "url": "https://web.dev/articles/vitals",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Web Performance"
+    ],
+    "summary": "Describes the three measurements that Google uses for how a page feels: how fast the main content appears, how quickly it reacts and how much it jumps around. The terms come up whenever a team talks about speed."
+  },
+  {
+    "id": "res-web-dev-accessibility",
+    "title": "Learn Accessibility",
+    "by": "web.dev",
+    "url": "https://web.dev/learn/accessibility",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Accessibility",
+      "HTML"
+    ],
+    "summary": "A course on building pages that work with a keyboard and a screen reader, and for people who see colours differently. It covers design as well as code, so designers can use it too."
+  },
+  {
+    "id": "res-wcag-quickref",
+    "title": "How to Meet WCAG (Quick Reference)",
+    "by": "W3C",
+    "url": "https://www.w3.org/WAI/WCAG22/quickref/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "Accessibility"
+    ],
+    "summary": "The official accessibility rules as a list that you can filter, each with ways to meet it. Hard to read from start to end, but this is where you settle a question about contrast or focus."
+  },
+  {
+    "id": "res-a11y-checklist",
+    "title": "Accessibility checklist",
+    "by": "The A11Y Project",
+    "url": "https://www.a11yproject.com/checklist/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Accessibility"
+    ],
+    "summary": "A plain list of things to check on a page, grouped by topic. Go through it with one of your projects; most people find several problems in the first ten minutes."
+  },
+  {
+    "id": "res-react-testing-library",
+    "title": "React Testing Library",
+    "by": "Testing Library",
+    "url": "https://testing-library.com/docs/react-testing-library/intro/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Unit Testing",
+      "React"
+    ],
+    "summary": "Shows how to test a component the way a person uses it: find a button by its text, click it, check what appears. Read the page on which queries to prefer, because it also improves your HTML."
+  },
+  {
+    "id": "res-vitest-guide",
+    "title": "Vitest: Getting Started",
+    "by": "Vitest",
+    "url": "https://vitest.dev/guide/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Unit Testing",
+      "JavaScript"
+    ],
+    "summary": "Set up a fast test runner in a JavaScript or TypeScript project and write the first test. The same style works in Jest, so what you learn carries over."
+  },
+  {
+    "id": "res-playwright-intro",
+    "title": "Playwright: Installation",
+    "by": "Playwright",
+    "url": "https://playwright.dev/docs/intro",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "End-to-end Testing"
+    ],
+    "summary": "The first steps with a tool that opens a real browser and clicks through your app. Start with one test for the most important path, such as signing up, and run it on every push."
+  },
+  {
+    "id": "res-tailwind-utilities",
+    "title": "Styling with utility classes",
+    "by": "Tailwind CSS",
+    "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Tailwind CSS",
+      "CSS"
+    ],
+    "summary": "Explains the idea behind Tailwind and when many small classes are easier to maintain than your own style sheet. Learn plain CSS first, because the classes are only short names for it."
+  },
+  {
+    "id": "res-redux-essentials",
+    "title": "Redux Essentials",
+    "by": "Redux",
+    "url": "https://redux.js.org/tutorials/essentials/part-1-overview-concepts",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Redux",
+      "React"
+    ],
+    "summary": "Build a small social app with Redux Toolkit, the way Redux is written today. Many React projects do not need Redux, but plenty of existing ones use it, so it helps to be able to read it."
+  },
+  {
+    "id": "res-graphql-learn",
+    "title": "Learn GraphQL",
+    "by": "GraphQL Foundation",
+    "url": "https://graphql.org/learn/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "GraphQL"
+    ],
+    "summary": "The official introduction to queries, types and schemas. Compare it with a REST API that you know: what gets easier for the client, and what gets harder for the server."
+  },
+  {
+    "id": "res-vue-tutorial",
+    "title": "Vue Tutorial",
+    "by": "Vue.js",
+    "url": "https://vuejs.org/tutorial/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Vue"
+    ],
+    "summary": "An interactive tutorial with the code next to the result, in small steps from a first component to loading data. A few hours are enough to be able to read a Vue project."
+  },
+  {
+    "id": "res-angular-tutorials",
+    "title": "Angular tutorials",
+    "by": "Angular",
+    "url": "https://angular.dev/tutorials",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Angular",
+      "TypeScript"
+    ],
+    "summary": "The official tutorials, some of them in the browser. Angular is common in large companies and brings its own way of doing most things, so follow the tutorial before you compare it with React."
+  }
+]

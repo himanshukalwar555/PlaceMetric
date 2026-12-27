@@ -1,0 +1,231 @@
+[
+  {
+    "id": "res-linux-command-line",
+    "title": "The Linux Command Line",
+    "by": "William Shotts",
+    "url": "https://linuxcommand.org/tlcl.php",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Linux"
+    ],
+    "summary": "A friendly book, free as a PDF, that starts with moving between folders and ends with writing shell scripts. Type every example instead of only reading it."
+  },
+  {
+    "id": "res-bandit",
+    "title": "Bandit",
+    "by": "OverTheWire",
+    "url": "https://overthewire.org/wargames/bandit/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Linux",
+      "Security"
+    ],
+    "summary": "A game in which each level hides the password for the next one, and you find it with Linux commands. A good way to get quick with files, pipes and permissions."
+  },
+  {
+    "id": "res-missing-semester",
+    "title": "The Missing Semester of Your CS Education",
+    "by": "MIT",
+    "url": "https://missing.csail.mit.edu/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Linux",
+      "Git"
+    ],
+    "summary": "Lectures on the tools that colleges expect you to pick up alone: the shell, an editor, Git, debugging. Each comes with exercises. Worth a few evenings before your first internship."
+  },
+  {
+    "id": "res-docker-curriculum",
+    "title": "A Docker Tutorial for Beginners",
+    "by": "Prakhar Srivastav",
+    "url": "https://docker-curriculum.com/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Docker",
+      "AWS"
+    ],
+    "summary": "Starts with running a ready-made image and goes on to a web app with several containers and putting it on AWS. Check the prices before you follow the cloud part, and delete what you created."
+  },
+  {
+    "id": "res-docker-best-practices",
+    "title": "Building best practices",
+    "by": "Docker",
+    "url": "https://docs.docker.com/build/building/best-practices/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Docker"
+    ],
+    "summary": "How to write a Dockerfile that builds quickly and gives a small, safe image. Read it with one of your own Dockerfiles open and change it as you go."
+  },
+  {
+    "id": "res-kubernetes-basics",
+    "title": "Learn Kubernetes Basics",
+    "by": "Kubernetes",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Kubernetes"
+    ],
+    "summary": "The official first tutorial: deploy an app on a small cluster on your computer, scale it and update it without a break. Do it after you are comfortable with Docker."
+  },
+  {
+    "id": "res-kubernetes-hard-way",
+    "title": "Kubernetes the Hard Way",
+    "by": "Kelsey Hightower, on GitHub",
+    "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+    "kind": "practice",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "Kubernetes",
+      "Linux"
+    ],
+    "summary": "Set up a cluster by hand, with no installer, to learn what each part does. Not how anybody should run one at work, but afterwards error messages make much more sense."
+  },
+  {
+    "id": "res-github-actions-quickstart",
+    "title": "Quickstart for GitHub Actions",
+    "by": "GitHub",
+    "url": "https://docs.github.com/en/actions/get-started/quickstart",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "CI/CD",
+      "Git"
+    ],
+    "summary": "Add a first workflow to a repository in a few minutes. Then extend it so that it runs your tests on every push, which is a small and visible improvement to any project."
+  },
+  {
+    "id": "res-fowler-ci",
+    "title": "Continuous Integration",
+    "by": "Martin Fowler",
+    "url": "https://martinfowler.com/articles/continuousIntegration.html",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "CI/CD",
+      "Unit Testing"
+    ],
+    "summary": "Explains why teams merge their work every day and what has to be in place for that. It is about habits and not about tools, which is what interviewers want to hear about."
+  },
+  {
+    "id": "res-aws-getting-started",
+    "title": "Getting started with AWS",
+    "by": "Amazon Web Services",
+    "url": "https://aws.amazon.com/getting-started/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "AWS"
+    ],
+    "summary": "Amazon's own entry page, with short tutorials for common tasks such as hosting a website. The reading is free, but the services can cost money: set a budget alert before you create anything."
+  },
+  {
+    "id": "res-aws-well-architected",
+    "title": "AWS Well-Architected Framework",
+    "by": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "AWS",
+      "System Design"
+    ],
+    "summary": "The questions that AWS asks about a system: is it reliable, secure, fast and worth its price? Long and dry, but the questions make a good checklist for a design interview."
+  },
+  {
+    "id": "res-terraform-aws",
+    "title": "Get started with Terraform on AWS",
+    "by": "HashiCorp",
+    "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Terraform",
+      "AWS"
+    ],
+    "summary": "Describe a server in a file, create it, change it and delete it again. You need an AWS account; remember the last step, because a forgotten server costs money."
+  },
+  {
+    "id": "res-prometheus-overview",
+    "title": "Prometheus: Overview",
+    "by": "Prometheus",
+    "url": "https://prometheus.io/docs/introduction/overview/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Observability"
+    ],
+    "summary": "What Prometheus is, how it collects numbers from your services and when it is the wrong tool. Follow it with the page on types of metrics, and measure one of your own apps."
+  },
+  {
+    "id": "res-grafana-fundamentals",
+    "title": "Grafana fundamentals",
+    "by": "Grafana Labs",
+    "url": "https://grafana.com/tutorials/grafana-fundamentals/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Observability"
+    ],
+    "summary": "A hands-on tutorial with a sample app: build a dashboard, look through logs and set an alert. It gives you the whole picture of monitoring in an hour or two."
+  },
+  {
+    "id": "res-observability-primer",
+    "title": "Observability primer",
+    "by": "OpenTelemetry",
+    "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Observability"
+    ],
+    "summary": "Explains logs, metrics and traces, and how a trace follows one request through several services. Short, and it gives you the right words for an interview."
+  },
+  {
+    "id": "res-azure-cloud-concepts",
+    "title": "Describe cloud concepts",
+    "by": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Azure"
+    ],
+    "summary": "The first part of the free material for the Azure Fundamentals exam: what the cloud is, who is responsible for what, and how it is paid for. Useful even if you later work with another provider."
+  },
+  {
+    "id": "res-google-cloud-start",
+    "title": "Get started with Google Cloud",
+    "by": "Google Cloud",
+    "url": "https://docs.cloud.google.com/docs/get-started",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "GCP"
+    ],
+    "summary": "The entry page of the Google Cloud documentation, with quick starts for the main services. If you already know AWS, look for the matching service for each one that you use."
+  }
+]

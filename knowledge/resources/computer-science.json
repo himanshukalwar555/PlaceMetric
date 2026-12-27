@@ -1,0 +1,126 @@
+[
+  {
+    "id": "res-cs50x",
+    "title": "CS50: Introduction to Computer Science",
+    "by": "Harvard University",
+    "url": "https://cs50.harvard.edu/x/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "C",
+      "Python",
+      "SQL"
+    ],
+    "summary": "A first course in computer science that starts with C and ends with a web app. It is hard work and explains what happens inside the machine. Good for people whose degree was in another subject."
+  },
+  {
+    "id": "res-cses-problems",
+    "title": "CSES Problem Set",
+    "by": "CSES",
+    "url": "https://cses.fi/problemset/",
+    "kind": "practice",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving",
+      "C++"
+    ],
+    "summary": "Several hundred programming problems, sorted by topic, with automatic checking. The introductory, sorting and dynamic programming sections are good preparation for coding rounds. No hints, so expect to be stuck at times."
+  },
+  {
+    "id": "res-visualgo",
+    "title": "VisuAlgo",
+    "by": "VisuAlgo",
+    "url": "https://visualgo.net/en",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "summary": "Shows sorting, trees, graphs and hash tables as moving pictures, with your own input. Use it when a textbook explanation does not stick, then write the same algorithm yourself."
+  },
+  {
+    "id": "res-neetcode-roadmap",
+    "title": "NeetCode Roadmap",
+    "by": "NeetCode",
+    "url": "https://neetcode.io/roadmap",
+    "kind": "practice",
+    "cost": "part",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving"
+    ],
+    "summary": "A map of coding interview topics in a sensible order, with problems and video explanations for each. The list and many videos are free, the courses are paid. Try each problem for half an hour before you watch."
+  },
+  {
+    "id": "res-tech-interview-handbook",
+    "title": "Tech Interview Handbook",
+    "by": "Yangshun Tay",
+    "url": "https://www.techinterviewhandbook.org/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "summary": "Covers the whole way through a software interview: resume, coding patterns, behavioural questions and what to ask at the end. Read the parts on how to talk while coding, which most practice sites leave out."
+  },
+  {
+    "id": "res-ostep",
+    "title": "Operating Systems: Three Easy Pieces",
+    "by": "Remzi and Andrea Arpaci-Dusseau",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Linux",
+      "C",
+      "Problem Solving"
+    ],
+    "summary": "A readable textbook on processes, memory, threads and files. The chapters on concurrency explain locks and deadlocks, which campus interviews like to ask about. Read those even if you skip the rest."
+  },
+  {
+    "id": "res-learn-cpp",
+    "title": "Learn C++",
+    "by": "learncpp.com",
+    "url": "https://www.learncpp.com/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "C++"
+    ],
+    "summary": "A long, careful tutorial that keeps up with modern C++. Useful if you solve coding problems in C++ and want to understand the language instead of copying a template."
+  },
+  {
+    "id": "res-csharp-tour",
+    "title": "A tour of C#",
+    "by": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "C#"
+    ],
+    "summary": "A quick look at the language with links to interactive lessons. C# and .NET are common at IT service companies and in business software, so it is a useful second language next to Java."
+  },
+  {
+    "id": "res-rust-book",
+    "title": "The Rust Programming Language",
+    "by": "The Rust project",
+    "url": "https://doc.rust-lang.org/book/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Rust"
+    ],
+    "summary": "The official book, from the first program to threads and a small web server. Rust makes you think about who owns a piece of memory, which teaches a lot even if you never use it at work."
+  }
+]

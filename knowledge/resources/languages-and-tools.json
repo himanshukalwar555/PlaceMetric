@@ -64,7 +64,7 @@
       "Python",
       "Unit Testing"
     ],
-    "summary": "A full course with lectures and graded problem sets, made for people who have never programmed. It includes a week on testing your own code. Plan about ten weeks next to college or a job."
+    "summary": "A full course with lectures and graded problem sets, made for people who have never programmed. It includes a week on testing your own code. Plan about ten weeks alongside college or a job."
   },
   {
     "id": "res-mooc-java",
@@ -90,6 +90,6 @@
     "skills": [
       "Go"
     ],
-    "summary": "The official tour in the browser, in which you change and run every example. It ends with goroutines and channels, which are why many teams choose Go. Easier if you already know one other language."
+    "summary": "The official tour in the browser, in which you change and run every example. It ends with goroutines and channels, the way Go does many things at once. Easier if you already know one other language."
   }
 ]

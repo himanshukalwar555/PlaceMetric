@@ -1,0 +1,302 @@
+[
+  {
+    "id": "q-cs-oop-basics",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Frontend Engineer",
+      "Mobile Developer",
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Java",
+      "Problem Solving"
+    ],
+    "question": "What are the four main ideas of object-oriented programming? Explain each with an example from something you built.",
+    "strong": [
+      "Encapsulation: an object keeps its data to itself, and others change it only through methods, such as deposit() on an account",
+      "Abstraction: the caller sees what something does and not how, such as a payment method with one pay() function",
+      "Inheritance: a class takes over the behaviour of another, which fits only when it really is a kind of it",
+      "Polymorphism: the same call does the right thing for each type, so no long chain of ifs is needed",
+      "Knows that composition, an object that contains others, is often better than inheritance"
+    ],
+    "mistakes": [
+      "Reciting definitions with cars and animals, and no example of your own",
+      "Mixing up abstraction and encapsulation"
+    ],
+    "followUp": "When did inheritance make your code worse, and what would you do instead?"
+  },
+  {
+    "id": "q-cs-interface-abstract",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Java",
+      "Kotlin"
+    ],
+    "question": "What is the difference between an interface and an abstract class, and between overloading and overriding?",
+    "strong": [
+      "An interface says what a class can do, and a class can have several; an abstract class also shares state, and in Java there can be only one",
+      "Overriding replaces a method of the parent in the child, and which one runs is decided while the program runs",
+      "Overloading is several methods with one name and different parameters, chosen when the code is compiled",
+      "Uses an interface to swap a real service for a fake one in tests"
+    ],
+    "mistakes": [
+      "Saying that interfaces can have no code at all: in Java they have had default methods since version 8",
+      "Swapping the two words overloading and overriding"
+    ],
+    "followUp": "You need to add a method to an interface that 30 classes implement. What do you do?"
+  },
+  {
+    "id": "q-cs-process-thread",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer",
+      "DevOps Engineer",
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Linux"
+    ],
+    "question": "What is the difference between a process and a thread?",
+    "strong": [
+      "A process has its own memory; the threads of one process share it",
+      "Threads are cheaper to start and can share data directly, but one can spoil the data of another",
+      "If a process crashes the others go on, while a crash in one thread can end the whole process",
+      "Gives an example: a browser uses processes to keep sites apart, a server uses threads for many requests"
+    ],
+    "mistakes": [
+      "Saying only that a thread is a lightweight process, with no word about memory",
+      "Believing that more threads always make a program faster"
+    ],
+    "followUp": "Two threads add 1 to the same counter a million times each, and the result is too low. Why?"
+  },
+  {
+    "id": "q-cs-deadlock",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer",
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving",
+      "System Design"
+    ],
+    "question": "What is a deadlock, and how do you prevent one?",
+    "strong": [
+      "Two threads each hold something that the other needs, and both wait forever",
+      "It needs four things together: only one can hold it, it is held while waiting, it cannot be taken away, and the waiting goes in a circle",
+      "Breaking one is enough: always take locks in the same order, or give up after a time limit",
+      "Databases have them too; they notice, stop one transaction, and the application tries it again"
+    ],
+    "mistakes": [
+      "Mixing it up with a program that is only slow, or with an endless loop",
+      "Naming the four conditions without a way to prevent one of them"
+    ],
+    "followUp": "A deadlock happens once a week in production. How do you find the two places in the code?"
+  },
+  {
+    "id": "q-cs-acid-isolation",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL",
+      "PostgreSQL"
+    ],
+    "question": "What does ACID promise, and what do isolation levels change?",
+    "strong": [
+      "Atomic: all or nothing. Consistent: the rules of the database still hold. Isolated: transactions do not disturb each other. Durable: what is saved survives a crash",
+      "Isolation has levels, because full isolation costs speed: read committed, repeatable read and serializable are the usual ones",
+      "Gives an example: under read committed, reading the same row twice in a transaction can give two answers",
+      "With stricter levels a transaction can fail, and the application has to run it again"
+    ],
+    "mistakes": [
+      "Explaining the four letters and stopping before isolation",
+      "Assuming that every database starts with the strictest level: PostgreSQL uses read committed"
+    ],
+    "followUp": "You move money between two accounts. Which level do you choose, or what do you do instead?"
+  },
+  {
+    "id": "q-cs-normal-forms",
+    "roles": [
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Data Scientist",
+      "Data Analyst"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL"
+    ],
+    "question": "One table holds order id, customer name, customer city, and a list of products in one column. Bring it to third normal form.",
+    "strong": [
+      "First normal form: one value in each cell, so every product of an order gets its own row",
+      "Second: what depends on only a part of the key moves out, such as the name of a product",
+      "Third: what depends on something other than the key moves out; the city belongs to the customer and not to the order",
+      "Ends with customers, orders, products and order items, joined by keys",
+      "Says why: a customer who moves is changed in one place"
+    ],
+    "mistakes": [
+      "Splitting tables without saying which column depends on what",
+      "Losing the link between an order and its products"
+    ],
+    "followUp": "The report on this data now needs four joins. Is that a problem?"
+  },
+  {
+    "id": "q-cs-hash-map",
+    "roles": [
+      "Frontend Engineer",
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer",
+      "Machine Learning Engineer",
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "How does a hash map find a value so quickly, and when is it slow?",
+    "strong": [
+      "A function turns the key into a position, so it looks in one place instead of going through everything",
+      "Two keys can land in the same place; it then keeps both there and compares the keys",
+      "On average a lookup takes the same time whatever the size; with many collisions it can become as slow as a list",
+      "Keys must not change while they are in the map, and equal keys must give the same hash"
+    ],
+    "mistakes": [
+      "Saying that a lookup always takes constant time",
+      "Expecting the entries to come back in sorted order"
+    ],
+    "followUp": "You need the keys in sorted order as well. What do you use?"
+  },
+  {
+    "id": "q-cs-big-o",
+    "roles": [
+      "Frontend Engineer",
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer",
+      "Machine Learning Engineer",
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "You look for pairs with the same value in a list of a million numbers, using two loops. How long will that take, and how do you improve it?",
+    "strong": [
+      "Two loops over n items are about n squared steps, here a trillion, which takes far too long",
+      "A set of the values already seen needs one pass, so about n steps, and pays with memory",
+      "Sorting first is n log n and needs little extra memory",
+      "Says that Big O describes how the time grows, so for ten items the simple version is fine"
+    ],
+    "mistakes": [
+      "Naming the Big O of the solution without saying what n is",
+      "Improving the code inside the loop and keeping both loops"
+    ],
+    "followUp": "The list no longer fits into memory. What now?"
+  },
+  {
+    "id": "q-cs-memory-leak",
+    "roles": [
+      "Frontend Engineer",
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "JavaScript",
+      "Problem Solving"
+    ],
+    "question": "A language with garbage collection cleans up memory by itself. How can a program still run out of memory?",
+    "strong": [
+      "The collector frees only what nothing points to any more; a forgotten reference keeps an object alive",
+      "Usual causes: a list or cache that only grows, listeners and timers that are never removed, a screen that something still holds on to",
+      "Finds it by comparing two snapshots of the memory and asking who still holds the objects that grew",
+      "Local variables disappear with the function call; objects on the heap stay as long as something refers to them"
+    ],
+    "mistakes": [
+      "Saying that leaks cannot happen with garbage collection",
+      "Restarting the program every night as the solution"
+    ],
+    "followUp": "How would you give a cache a limit, and what do you throw out first?"
+  },
+  {
+    "id": "q-cs-open-url",
+    "roles": [
+      "Frontend Engineer",
+      "Backend Engineer",
+      "Full-Stack Engineer",
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "REST APIs",
+      "Web Performance"
+    ],
+    "question": "You type a web address and press Enter. What happens until you see the page?",
+    "strong": [
+      "The browser looks for the address of the server: its own cache first, then DNS",
+      "It opens a connection and agrees on encryption, then sends an HTTP request",
+      "The request may pass a load balancer and a cache before the application answers with HTML",
+      "The browser reads the HTML, fetches styles, scripts and images, and draws the page",
+      "Goes deeper where you know most, and says where the time is usually lost"
+    ],
+    "mistakes": [
+      "Stopping at \"the server sends the page\"",
+      "Going so deep into the first step that the rest is missing"
+    ],
+    "followUp": "The page opens on your phone's network but not on the college network. How do you find out why?"
+  },
+  {
+    "id": "q-cs-tcp-udp",
+    "roles": [
+      "Backend Engineer",
+      "DevOps Engineer",
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Linux",
+      "Problem Solving"
+    ],
+    "question": "When would you use TCP and when UDP?",
+    "strong": [
+      "TCP makes sure that everything arrives, in order, and sends lost parts again; that costs time at the start and when parts get lost",
+      "UDP just sends, with no promise that anything arrives, so the application has to cope with loss",
+      "TCP for web pages, files and databases; UDP for calls and games, where a late packet is useless",
+      "Knows that newer versions of HTTP run on QUIC, which adds its own reliability on top of UDP"
+    ],
+    "mistakes": [
+      "Saying that UDP is simply faster and TCP simply better",
+      "Thinking that TCP protects the content: encryption is a separate layer"
+    ],
+    "followUp": "In a video call the picture freezes but the sound goes on. What could the app be doing?"
+  }
+]

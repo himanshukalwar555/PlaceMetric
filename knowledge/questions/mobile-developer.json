@@ -1,0 +1,580 @@
+[
+  {
+    "id": "q-mobile-lifecycle",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Android",
+      "iOS"
+    ],
+    "question": "A person fills in a form in your app, takes a phone call and comes back. What can happen to what they typed?",
+    "strong": [
+      "The app goes to the background, and the system may end it to free memory",
+      "So the screen saves what is needed to rebuild itself, and drafts go to storage",
+      "Rotating the phone can also rebuild the screen on Android",
+      "Tests it on purpose, with the developer option that throws away screens in the background"
+    ],
+    "mistakes": [
+      "Assuming that the app simply waits in memory",
+      "Saving everything only when the app is closed, a moment that may never be announced"
+    ],
+    "followUp": "Where do you save a text of a few words, and where a photo that was just taken?"
+  },
+  {
+    "id": "q-mobile-native-or-cross",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Flutter",
+      "React Native"
+    ],
+    "question": "When would you choose Flutter or React Native, and when a native app?",
+    "strong": [
+      "One code base for both systems saves time when the app is mostly screens and data",
+      "Native fits better for heavy use of the camera, widgets, a watch or the newest functions of the system",
+      "Asks what the team knows, because that often decides more than the technology",
+      "Flutter draws its own interface, React Native uses the native parts of each system"
+    ],
+    "mistakes": [
+      "Calling one of them always slow or always better",
+      "Promising that shared code needs no work for each system"
+    ],
+    "followUp": "Halfway through, you need a function that has no ready package. What do you do?"
+  },
+  {
+    "id": "q-mobile-flutter-widgets",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Flutter"
+    ],
+    "question": "What is the difference between a StatelessWidget and a StatefulWidget in Flutter?",
+    "strong": [
+      "A stateless one depends only on what it is given; a stateful one keeps values that change while it is on screen",
+      "Widgets are cheap descriptions that are built again often, while the state object stays",
+      "setState marks that part to be built again, so keep it small and low in the tree",
+      "State that several screens need belongs outside, in a provider or something similar"
+    ],
+    "mistakes": [
+      "Doing slow work or starting requests inside build",
+      "Making every widget stateful to be safe"
+    ],
+    "followUp": "Why does Flutter ask for const in front of some widgets?"
+  },
+  {
+    "id": "q-mobile-flutter-jank",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Flutter",
+      "Web Performance"
+    ],
+    "question": "A list in your Flutter app stutters while scrolling. How do you find the cause?",
+    "strong": [
+      "Measures in profile mode on a real phone, because debug mode is much slower",
+      "Uses a list that builds only the visible rows",
+      "Looks for large pictures, heavy work in build and rebuilding too much",
+      "Moves long calculations to an isolate, so that the screen can go on drawing"
+    ],
+    "mistakes": [
+      "Judging the speed in the debug build or the emulator",
+      "Loading all rows at once in a column that scrolls"
+    ],
+    "followUp": "It is smooth on your phone and stutters on a cheap one. What do you do with the pictures?"
+  },
+  {
+    "id": "q-mobile-rn-bridge",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "React Native"
+    ],
+    "question": "How does JavaScript in React Native show native buttons and lists, and what follows from that?",
+    "strong": [
+      "Your code describes the screen, and React Native creates the native parts for it",
+      "JavaScript runs in its own thread, so a long calculation there delays reactions to touches",
+      "Animations that run on the native side stay smooth even when JavaScript is busy",
+      "Knows that the new architecture calls native code directly instead of sending messages over a bridge"
+    ],
+    "mistakes": [
+      "Saying that it shows a web page inside the app",
+      "Blaming the framework for a slow list without measuring"
+    ],
+    "followUp": "Which part would you write natively, and how do you connect it?"
+  },
+  {
+    "id": "q-mobile-rn-list",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "React Native",
+      "React"
+    ],
+    "question": "You show 2,000 contacts in React Native. How do you keep the list smooth?",
+    "strong": [
+      "FlatList or a similar list draws only what is near the screen; ScrollView draws everything",
+      "Stable keys, light rows, and a fixed height if there is one",
+      "Pictures in the size in which they are shown",
+      "Measures in a release build"
+    ],
+    "mistakes": [
+      "Using map inside a ScrollView",
+      "Creating new functions and styles for every row and never checking whether it matters"
+    ],
+    "followUp": "A search field above the list lags while typing. Where do you look?"
+  },
+  {
+    "id": "q-mobile-android-components",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Android",
+      "Kotlin"
+    ],
+    "question": "Explain what an activity, a view model and a repository do in an Android app.",
+    "strong": [
+      "The activity hosts the screen and follows the life of the window; the system can destroy it",
+      "The view model keeps the state of the screen and survives a rotation",
+      "The repository decides whether data comes from the network or from the phone",
+      "This division lets you test the logic without a phone"
+    ],
+    "mistakes": [
+      "Putting requests and rules into the activity",
+      "Keeping a reference to the activity in the view model, which leaks memory"
+    ],
+    "followUp": "The system ends the whole process. Does the view model survive that?"
+  },
+  {
+    "id": "q-mobile-compose-state",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Android",
+      "Kotlin"
+    ],
+    "question": "How does Jetpack Compose know when to draw a part of the screen again?",
+    "strong": [
+      "Functions that read a state object run again when its value changes",
+      "remember keeps a value between these runs, rememberSaveable also after a rotation",
+      "State is moved up: the function shows it and reports events, and the caller decides",
+      "Functions must be able to run often and in any order, so side effects go into their own effects"
+    ],
+    "mistakes": [
+      "Changing an ordinary variable and expecting the screen to follow",
+      "Starting a request directly in the function that draws"
+    ],
+    "followUp": "Why can a list with unstable items be drawn again more often than needed?"
+  },
+  {
+    "id": "q-mobile-android-background",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Android"
+    ],
+    "question": "Your Android app should upload photos even after the person has left it. How do you do that?",
+    "strong": [
+      "WorkManager for work that has to happen but not at once: it waits for a connection and survives a restart",
+      "A foreground service with a visible notification for something the person is waiting for",
+      "The system limits background work to save battery, and some phone makers are stricter",
+      "An upload can go on or start again without storing a photo twice"
+    ],
+    "mistakes": [
+      "A thread that ends together with the app",
+      "Asking for permission to ignore battery saving without need"
+    ],
+    "followUp": "The upload works on your phone and not on another brand. How do you look into it?"
+  },
+  {
+    "id": "q-mobile-kotlin-null",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Kotlin"
+    ],
+    "question": "How does Kotlin protect you from null errors, and where can they still appear?",
+    "strong": [
+      "The type says whether a value can be null, and the compiler asks for a check",
+      "?. and ?: give short ways to go on or to use a default value",
+      "Values from Java code and answers from an API can still be null where nobody expects it",
+      "!! turns the protection off, so it needs a good reason"
+    ],
+    "mistakes": [
+      "Using !! to make the compiler quiet",
+      "Making every type nullable to be safe"
+    ],
+    "followUp": "An API leaves out a field that your class says is always there. What happens?"
+  },
+  {
+    "id": "q-mobile-kotlin-coroutines",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Kotlin",
+      "Android"
+    ],
+    "question": "What are coroutines, and why use them instead of threads?",
+    "strong": [
+      "Work that can pause without blocking a thread, so thousands of them are cheap",
+      "They belong to a scope: when the screen goes away, its work is cancelled",
+      "Chooses where to run: the main thread for the screen, others for storage and calculations",
+      "The code reads from top to bottom instead of in nested callbacks"
+    ],
+    "mistakes": [
+      "Starting work in a global scope that never ends",
+      "Believing that a suspend function automatically runs in the background"
+    ],
+    "followUp": "Two requests run in one scope and one fails. What happens to the other?"
+  },
+  {
+    "id": "q-mobile-swift-optionals",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Swift",
+      "iOS"
+    ],
+    "question": "What is an optional in Swift, and how do you use its value safely?",
+    "strong": [
+      "A type that says \"there may be nothing here\", which the compiler makes you handle",
+      "if let or guard let take the value out; guard leaves early and keeps the rest of the code flat",
+      "?? gives a default value",
+      "Forcing it with ! ends the app if there is nothing"
+    ],
+    "mistakes": [
+      "Using ! because \"it is always set\"",
+      "Not knowing the difference between a text that is empty and one that is missing"
+    ],
+    "followUp": "When is it acceptable to force the value?"
+  },
+  {
+    "id": "q-mobile-swift-arc",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Swift",
+      "iOS"
+    ],
+    "question": "How does Swift free memory, and what is a retain cycle?",
+    "strong": [
+      "It counts the references to each object and frees it when the count reaches zero",
+      "Two objects that hold each other never reach zero, so they stay forever",
+      "Typical case: a closure that an object keeps and that uses self; weak self breaks the circle",
+      "Finds it with the memory graph in Xcode, or by checking whether deinit is called"
+    ],
+    "mistakes": [
+      "Mixing it up with a garbage collector that finds circles by itself",
+      "Writing weak everywhere without knowing why"
+    ],
+    "followUp": "Structs do not have this problem in the same way. Why?"
+  },
+  {
+    "id": "q-mobile-swiftui-state",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "iOS",
+      "Swift"
+    ],
+    "question": "In SwiftUI, what are @State and @Binding for?",
+    "strong": [
+      "@State is a value that belongs to this view and is kept by SwiftUI between drawings",
+      "@Binding lets a child change a value that belongs to its parent",
+      "One owner for each piece of data; others get it passed or bound",
+      "Shared models live outside the view and tell it when they change"
+    ],
+    "mistakes": [
+      "Copying the same value into @State in several views",
+      "Changing the views directly instead of the data"
+    ],
+    "followUp": "A child view shows an old value after the parent changed it. What is the likely reason?"
+  },
+  {
+    "id": "q-mobile-offline-api",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "REST APIs",
+      "Android",
+      "iOS"
+    ],
+    "question": "Your app loads a list from an API. What do you do about slow, missing and broken connections?",
+    "strong": [
+      "Shows the saved list at once and refreshes it, with the time of the last update",
+      "Sets a time limit, tries again with growing pauses and only for requests that are safe to repeat",
+      "Tells apart: no connection, an error on the server, and a sign-in that has expired",
+      "Tests with a slow network, not only with none"
+    ],
+    "mistakes": [
+      "An endless spinner",
+      "Asking the phone whether it is online and trusting the answer"
+    ],
+    "followUp": "The person deletes an item offline. When do you tell the server, and what if that fails?"
+  },
+  {
+    "id": "q-mobile-secure-storage",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Security",
+      "Android",
+      "iOS"
+    ],
+    "question": "Where do you keep a login token and a secret key for a map service in a mobile app?",
+    "strong": [
+      "The token in the protected storage of the system: Keychain on iOS, keys from the Keystore on Android",
+      "Everything inside an app can be taken out by somebody who wants to, so real secrets stay on your server",
+      "A key that has to be in the app is limited to your app and to one service",
+      "Nothing personal in logs or in screenshots of the app switcher"
+    ],
+    "mistakes": [
+      "Hiding the key in the code and calling it safe",
+      "Storing a password"
+    ],
+    "followUp": "Somebody finds your map key and uses it. What do you do first?"
+  },
+  {
+    "id": "q-mobile-permissions",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Android",
+      "iOS"
+    ],
+    "question": "When and how do you ask for access to the camera or the location?",
+    "strong": [
+      "At the moment when it is needed, after the person tapped something that explains why",
+      "Asks for as little as possible: a rough location, or one photo instead of the whole library",
+      "The app still works in some way after a no, and shows the way to the settings"
+    ],
+    "mistakes": [
+      "Asking for everything at the first start",
+      "Asking again and again until the person gives in"
+    ],
+    "followUp": "The app store refuses your app because of a permission. What might be missing?"
+  },
+  {
+    "id": "q-mobile-git-release",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Git",
+      "CI/CD"
+    ],
+    "question": "How do you release a new version of an app when you cannot take it back?",
+    "strong": [
+      "Automatic tests and a build from Git, never from somebody's laptop",
+      "First to testers, then to a small share of users, while watching crashes",
+      "New functions behind a switch on the server, so that they can be turned off without an update",
+      "The server keeps supporting old versions, and can ask very old ones to update"
+    ],
+    "mistakes": [
+      "Releasing to everybody on a Friday evening",
+      "Changing the API as soon as the new version is out"
+    ],
+    "followUp": "Crashes go up at 5% of the rollout. What are your next steps?"
+  },
+  {
+    "id": "q-mobile-testing-mobile",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Unit Testing",
+      "Android",
+      "iOS"
+    ],
+    "question": "What do you test automatically in a mobile app, and what by hand?",
+    "strong": [
+      "Logic without the phone: prices, dates, what to do with an error",
+      "A few paths through the real app, such as signing in and the main task",
+      "By hand on real devices: an old phone, large text, dark mode, a bad network",
+      "Replaces the server with fixed answers, including broken ones"
+    ],
+    "mistakes": [
+      "Testing only in the emulator of the newest phone",
+      "Automating every screen and then ignoring the failures"
+    ],
+    "followUp": "You own two phones. How do you find problems on others?"
+  },
+  {
+    "id": "q-mobile-design-news-app",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Android",
+      "iOS",
+      "REST APIs"
+    ],
+    "question": "Design a news app that can be read on the metro without a connection.",
+    "strong": [
+      "Loads the articles and pictures ahead when there is Wi-Fi, and keeps them on the phone",
+      "Shows at once what is stored, then adds what is new without moving the text under the reader's eyes",
+      "Sets a limit for the storage and deletes old articles first, but not saved ones",
+      "Sends reading marks to the server later"
+    ],
+    "mistakes": [
+      "Loading every article only when it is opened",
+      "Filling the phone with pictures in full size"
+    ],
+    "followUp": "How do you decide which articles to load ahead?"
+  },
+  {
+    "id": "q-mobile-design-chat-app",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "Android",
+      "iOS"
+    ],
+    "question": "Design the phone side of a messaging app.",
+    "strong": [
+      "Every message is saved on the phone first with its own id, then sent, and shown as waiting, sent or delivered",
+      "An open connection while the app is used, push notifications otherwise",
+      "After a break it asks for everything since the last known message",
+      "Sorts by the order of the server, because the clocks of phones differ"
+    ],
+    "mistakes": [
+      "Trusting that each push notification arrives",
+      "Showing a message as sent before the server has it"
+    ],
+    "followUp": "The person uses the app on two phones. What becomes harder?"
+  },
+  {
+    "id": "q-mobile-design-delivery-tracking",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Android",
+      "iOS"
+    ],
+    "question": "Design the screen where a customer follows a delivery rider on a map.",
+    "strong": [
+      "The rider's phone sends its place every few seconds, less often when standing still, to save battery",
+      "The customer's app moves the marker smoothly between two points",
+      "Shows how old the position is when the signal is lost",
+      "Shares the place only during the delivery"
+    ],
+    "mistakes": [
+      "Sending the position as often as the phone allows",
+      "Asking the server every second even when the screen is closed"
+    ],
+    "followUp": "The marker jumps between two streets. What could you do?"
+  },
+  {
+    "id": "q-mobile-design-photo-upload",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Android",
+      "iOS"
+    ],
+    "question": "Design a function that backs up all photos of a phone.",
+    "strong": [
+      "Works in the background, on Wi-Fi and while charging unless the person decides otherwise",
+      "Remembers for each photo whether it is waiting, sent or failed, so it can go on after a restart",
+      "Recognises photos that are already there by their content",
+      "Deletes nothing on the phone before the server has confirmed the photo"
+    ],
+    "mistakes": [
+      "Reading all photos into memory",
+      "Starting from the beginning after every interruption"
+    ],
+    "followUp": "The person deletes a photo on the phone. Should it disappear from the backup?"
+  },
+  {
+    "id": "q-mobile-design-feature-flags",
+    "roles": [
+      "Mobile Developer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "CI/CD"
+    ],
+    "question": "How would you turn on a new payment screen for 5% of users and turn it off again within minutes?",
+    "strong": [
+      "The app asks the server for its switches and keeps the last answer, with a safe default when there is none",
+      "The same person always gets the same answer, for example from their id",
+      "Watches crashes and finished payments for both groups",
+      "Removes the switch and the old screen after the decision"
+    ],
+    "mistakes": [
+      "Choosing at random at each start of the app",
+      "Leaving a hundred old switches in the code"
+    ],
+    "followUp": "The switch changes while a person is in the middle of paying. What should happen?"
+  }
+]

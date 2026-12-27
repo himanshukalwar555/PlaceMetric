@@ -1,0 +1,568 @@
+[
+  {
+    "id": "q-frontend-closures",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "JavaScript"
+    ],
+    "question": "What is a closure? Show where you have used one.",
+    "strong": [
+      "A function that keeps access to the variables around it, even after the outer function has finished",
+      "Gives a use: a function that waits until typing stops remembers its timer between calls",
+      "Knows the classic trap: with var in a loop all callbacks see the last value, with let each has its own"
+    ],
+    "mistakes": [
+      "Giving a definition with no example",
+      "Saying that a closure copies the value: it keeps the variable itself, so later changes are visible"
+    ],
+    "followUp": "How can a closure keep memory in use for longer than you want?"
+  },
+  {
+    "id": "q-frontend-event-loop",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "JavaScript"
+    ],
+    "question": "A script logs A, starts a setTimeout of 0 that logs B, has a resolved promise that logs C, and then logs D. In which order do they appear, and why?",
+    "strong": [
+      "The order is A, D, C, B",
+      "The running code finishes first, so A and D come before anything that waits",
+      "Promise callbacks run right after it, before the next timer",
+      "Zero milliseconds means \"as soon as possible\", not \"now\""
+    ],
+    "mistakes": [
+      "Guessing the order without explaining the two queues",
+      "Believing that JavaScript runs the timer at the same time in another thread"
+    ],
+    "followUp": "What does the user notice if a promise callback calculates for two seconds?"
+  },
+  {
+    "id": "q-frontend-this-equality",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "JavaScript"
+    ],
+    "question": "What is the difference between == and ===, and between null and undefined?",
+    "strong": [
+      "=== compares without changing types, == converts first, so \"0\" == 0 is true",
+      "Uses === by default; \"x == null\" is a known shortcut that catches both null and undefined",
+      "undefined means that nothing was set, null means that somebody set it to nothing",
+      "Knows that NaN is not equal to itself"
+    ],
+    "mistakes": [
+      "Listing odd cases of == without saying what you do in practice",
+      "Treating 0 and an empty text as missing in a check such as \"if (value)\""
+    ],
+    "followUp": "When does the operator ?? give another result than ||?"
+  },
+  {
+    "id": "q-frontend-async-errors",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "JavaScript",
+      "REST APIs"
+    ],
+    "question": "You load a user, the orders and the offers for one page. How do you write this, and what happens when one request fails?",
+    "strong": [
+      "Starts requests that do not depend on each other together, with Promise.all or Promise.allSettled",
+      "Promise.all fails as soon as one fails; allSettled lets the page show what did arrive",
+      "Checks response.ok, because fetch does not throw for a 404 or a 500",
+      "Shows an error in the part that failed, with a way to try again"
+    ],
+    "mistakes": [
+      "Waiting for each request in turn without a reason",
+      "Catching the error and showing nothing"
+    ],
+    "followUp": "The person leaves the page before the answers arrive. What do you do with the requests?"
+  },
+  {
+    "id": "q-frontend-ts-types",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "TypeScript"
+    ],
+    "question": "Why use TypeScript, and what is the difference between any and unknown?",
+    "strong": [
+      "Finds mistakes while you type, and makes it safer to change code that others wrote",
+      "any switches the checks off; unknown forces you to check the value before you use it",
+      "Types disappear when the code runs, so data from an API still has to be checked"
+    ],
+    "mistakes": [
+      "Saying that TypeScript prevents all errors while the program runs",
+      "Using any or a cast to make an error go away"
+    ],
+    "followUp": "An API returns a field that is sometimes missing. How do you describe and handle that?"
+  },
+  {
+    "id": "q-frontend-ts-union",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "TypeScript",
+      "React"
+    ],
+    "question": "How would you describe with types that a request is loading, has failed with a message, or has succeeded with data?",
+    "strong": [
+      "A union of three shapes with one common field, such as status",
+      "After a check of that field, TypeScript knows which other fields exist",
+      "States that cannot happen, such as loading with an error, cannot be written down at all"
+    ],
+    "mistakes": [
+      "Using three separate booleans, which allow eight combinations",
+      "Making every field optional and checking for undefined everywhere"
+    ],
+    "followUp": "Somebody adds a fourth state. How do you make the compiler show every place that has to change?"
+  },
+  {
+    "id": "q-frontend-react-rerender",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "React"
+    ],
+    "question": "When does a React component render again, and how do you stop renders that are not needed?",
+    "strong": [
+      "When its state changes, when its parent renders, or when a context that it reads changes",
+      "A render is not yet a change of the page, and many are cheap: measure first with the profiler",
+      "Often moving state down to where it is used is enough",
+      "memo helps only if the props stay the same, so new functions and objects made in each render defeat it"
+    ],
+    "mistakes": [
+      "Wrapping everything in memo and useCallback",
+      "Saying that a component renders again only when its props change"
+    ],
+    "followUp": "A list of 5,000 rows is slow to type into a filter for. What do you try, and in which order?"
+  },
+  {
+    "id": "q-frontend-react-effect",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "React"
+    ],
+    "question": "What is useEffect for, and when should you not use it?",
+    "strong": [
+      "For keeping the component in step with something outside React: a subscription, a timer, the browser",
+      "Not for values that can be worked out from props and state while rendering",
+      "Not for reacting to a click: that belongs in the click handler",
+      "Returns a function that cleans up, and lists everything it uses as a dependency"
+    ],
+    "mistakes": [
+      "Leaving out a dependency to stop an endless loop",
+      "Copying props into state with an effect"
+    ],
+    "followUp": "You load data in an effect when an id changes quickly. How do you avoid showing the answer for the old id?"
+  },
+  {
+    "id": "q-frontend-react-keys",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "React"
+    ],
+    "question": "Why does React want a key for each item in a list, and why is the index often a bad one?",
+    "strong": [
+      "The key tells React which item is which between two renders",
+      "If items move or are removed, the index points to another item, so typed text or a tick mark ends up in the wrong row",
+      "An id from the data is right; the index is fine for a list that never changes"
+    ],
+    "mistakes": [
+      "Using a random number, which makes React build every row again each time",
+      "Saying that keys are only there to remove the warning"
+    ],
+    "followUp": "How can you use a key on purpose to reset a form?"
+  },
+  {
+    "id": "q-frontend-react-state",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "React"
+    ],
+    "question": "Where do you keep state in a React app: in the component, in a parent, in context, in the URL or in a store?",
+    "strong": [
+      "As close as possible to where it is used, and in the common parent when two components need it",
+      "Filters and pages belong in the URL, so that a link or the back button works",
+      "Data from the server is a copy that goes stale, so a library for fetching fits better than a store",
+      "Context suits values that change seldom, such as the theme or the user"
+    ],
+    "mistakes": [
+      "Putting everything into a global store from the first day",
+      "Keeping the same value in two places"
+    ],
+    "followUp": "Two parts of the page show the number of items in the cart, and they differ. How did that happen?"
+  },
+  {
+    "id": "q-frontend-css-specificity",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "CSS"
+    ],
+    "question": "Your style does not apply although the rule is there. How do you find out why?",
+    "strong": [
+      "Opens the developer tools and looks at which rule wins and which are crossed out",
+      "Knows the order: importance, then how specific the selector is, then which comes later",
+      "Checks for a typing mistake, a value that is not allowed, or a file that was not loaded",
+      "Repairs it with a simpler structure of rules, not with a stronger selector each time"
+    ],
+    "mistakes": [
+      "Adding !important until it works",
+      "Not knowing that a class beats an element and an id beats a class"
+    ],
+    "followUp": "How do you organise styles in a team so that this happens rarely?"
+  },
+  {
+    "id": "q-frontend-css-layout",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "CSS",
+      "HTML"
+    ],
+    "question": "How do you build a page with a header, a sidebar and a grid of cards that also works on a phone?",
+    "strong": [
+      "Grid for the page and the cards, flexbox for a single row such as the header",
+      "Cards with a minimum width that wrap by themselves need few or no breakpoints",
+      "Starts with the phone and adds space for wider screens",
+      "Tests with long words, an empty list and larger text"
+    ],
+    "mistakes": [
+      "Fixed widths and heights in pixels",
+      "Building it for one laptop and fixing the phone at the end"
+    ],
+    "followUp": "One card has a very long title, and the buttons no longer line up. What do you do?"
+  },
+  {
+    "id": "q-frontend-html-semantics",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "HTML",
+      "Accessibility"
+    ],
+    "question": "Why should a button be a button element and not a div with a click handler?",
+    "strong": [
+      "It can be reached with the Tab key and pressed with Enter or Space, without extra code",
+      "Screen readers announce it as a button, together with its state",
+      "It works in forms and can be disabled",
+      "Links lead to a page and buttons do something: people expect that difference"
+    ],
+    "mistakes": [
+      "Adding a role to the div and forgetting the keyboard",
+      "Removing the focus outline because it looks untidy"
+    ],
+    "followUp": "You need a menu that opens on click. What has to work with the keyboard?"
+  },
+  {
+    "id": "q-frontend-form-accessible",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "HTML",
+      "Accessibility",
+      "React"
+    ],
+    "question": "How do you build a sign-up form that is easy to use for everybody, including with a screen reader?",
+    "strong": [
+      "Every field has a visible label that is tied to it; a placeholder is not a label",
+      "An error says what to do, stands next to the field and is linked to it, and the focus moves to the first one",
+      "Uses the right input types, so that a phone shows the right keyboard and passwords can be filled in",
+      "Keeps what was typed after an error, and still checks everything on the server"
+    ],
+    "mistakes": [
+      "Showing errors only with a red border",
+      "Checking each field while the person is still typing the first letter"
+    ],
+    "followUp": "How would you test this without being a screen reader user yourself?"
+  },
+  {
+    "id": "q-frontend-browser-storage",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "JavaScript",
+      "Security"
+    ],
+    "question": "Where in the browser would you store a login token, the theme and a half-written comment?",
+    "strong": [
+      "The login in a cookie that scripts cannot read, sent only over HTTPS",
+      "The theme in localStorage, or in a cookie if the server needs it for the first paint",
+      "The draft in sessionStorage or localStorage, and delete it after it was sent",
+      "Scripts on the page can read localStorage, so an injected script could steal a token from there"
+    ],
+    "mistakes": [
+      "Putting the token into localStorage without a word about the risk",
+      "Trusting a value from the browser, such as a role, on the server"
+    ],
+    "followUp": "What is cross-site request forgery, and why does it concern cookies?"
+  },
+  {
+    "id": "q-frontend-slow-page",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Web Performance",
+      "Next.js"
+    ],
+    "question": "A product page takes six seconds to show on a phone. How do you make it faster?",
+    "strong": [
+      "Measures first, on a slow phone and network, and with data from real visitors if there is any",
+      "Looks for the usual causes: large images, too much JavaScript, a slow server, fonts and scripts of others",
+      "Shows the main content first and loads the rest later, for example by rendering on the server",
+      "Measures again, and adds a check so that it does not get slow again"
+    ],
+    "mistakes": [
+      "Naming tricks before knowing what is slow",
+      "Testing only on a fast laptop"
+    ],
+    "followUp": "The score in Lighthouse is good, but visitors still complain. How can that be?"
+  },
+  {
+    "id": "q-frontend-testing-ui",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Unit Testing",
+      "React"
+    ],
+    "question": "What do you test in a frontend, and what do you leave out?",
+    "strong": [
+      "What a person does: type, click, and see the result, found by label or text",
+      "Logic with many cases, such as prices or dates, in plain unit tests",
+      "A few tests in a real browser for the paths that must never break, such as paying",
+      "Leaves out details such as the names of state variables, because such tests break with every change"
+    ],
+    "mistakes": [
+      "Aiming for full coverage of simple markup",
+      "Large snapshots that everybody updates without reading"
+    ],
+    "followUp": "A test fails once in ten runs. What do you do?"
+  },
+  {
+    "id": "q-frontend-design-autocomplete",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "React",
+      "JavaScript"
+    ],
+    "question": "Design a search box that shows suggestions while a person types.",
+    "strong": [
+      "Waits a moment after the last key, and drops or ignores answers to older requests",
+      "Thinks of all states: nothing typed, loading, no result, error",
+      "Works with arrow keys, Enter and Escape, and tells a screen reader what is selected",
+      "Keeps recent results, so that deleting a letter needs no new request"
+    ],
+    "mistakes": [
+      "Sending a request for every key",
+      "Showing results in the order in which the answers arrive"
+    ],
+    "followUp": "How does your design change when the suggestions have to work offline?"
+  },
+  {
+    "id": "q-frontend-design-feed",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "React",
+      "Web Performance"
+    ],
+    "question": "Design an endless list of posts with pictures, like the home page of a social app.",
+    "strong": [
+      "Loads page by page with a cursor, a little before the end is reached",
+      "Keeps only the visible rows in the page when the list gets long",
+      "Reserves the space for pictures, so that nothing jumps",
+      "After opening a post and going back, the person is at the same place"
+    ],
+    "mistakes": [
+      "Forgetting how anybody can reach the footer",
+      "Keeping thousands of posts with pictures in the page"
+    ],
+    "followUp": "New posts arrive while the person reads. How do you show them?"
+  },
+  {
+    "id": "q-frontend-design-component-library",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "React",
+      "CSS",
+      "TypeScript"
+    ],
+    "question": "Five teams build their own buttons and forms. How would you design one set of components for all of them?",
+    "strong": [
+      "Looks at what exists, and starts with the few parts that everybody uses",
+      "Colours and spacing as named values, so that a new look does not need new components",
+      "Keyboard and screen reader support built in once, with examples and tests",
+      "Versions and notes on changes, so that teams can update when it suits them"
+    ],
+    "mistakes": [
+      "Building everything alone for a year before anybody uses it",
+      "Components with 40 options that cover every wish"
+    ],
+    "followUp": "A team needs something that the library does not allow. What do you tell them?"
+  },
+  {
+    "id": "q-frontend-design-offline-form",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "JavaScript",
+      "REST APIs"
+    ],
+    "question": "Field workers fill in long forms where the connection often drops. Design that part of the app.",
+    "strong": [
+      "Saves each change on the device at once, and shows what is saved and what was sent",
+      "Sends in the background when the connection is back, with an id so that nothing is stored twice",
+      "Decides what happens if the same record was changed in the office in the meantime",
+      "Protects the data on a lost or shared phone"
+    ],
+    "mistakes": [
+      "Showing an error and losing what was typed",
+      "Relying only on the browser's word on whether it is online"
+    ],
+    "followUp": "A photo of 10 MB belongs to each form. What changes?"
+  },
+  {
+    "id": "q-frontend-design-dashboard-live",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "TypeScript",
+      "React"
+    ],
+    "question": "Design a page that shows live orders for a restaurant kitchen.",
+    "strong": [
+      "Asks how fresh it must be: asking every few seconds may be enough, otherwise the server pushes",
+      "Shows clearly when the connection is lost, because an old list looks like a quiet evening",
+      "After a break it loads the full state again instead of trusting the missed messages",
+      "Big text, a sound for new orders, and buttons that work with wet hands"
+    ],
+    "mistakes": [
+      "Choosing WebSockets at once without asking for the need",
+      "Letting new orders push the list around while somebody is tapping"
+    ],
+    "followUp": "Two cooks tap \"done\" on the same order. What should happen?"
+  },
+  {
+    "id": "q-frontend-design-i18n",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "question": "Your site is in English and has to support Hindi, Tamil and later Urdu. What do you plan for?",
+    "strong": [
+      "Texts outside the code, with whole sentences and not glued parts, because word order differs",
+      "Dates, numbers and plurals through the browser's own functions, including lakh and crore grouping",
+      "Longer words, other scripts and larger line heights; Urdu runs from right to left, so spacing uses start and end",
+      "The language in the address, so that pages can be shared and found"
+    ],
+    "mistakes": [
+      "Translating by machine and never showing it to a person who speaks the language",
+      "Choosing the language only by the person's location"
+    ],
+    "followUp": "A translation is missing on release day. What does the page show?"
+  },
+  {
+    "id": "q-frontend-code-review",
+    "roles": [
+      "Frontend Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Git",
+      "Communication"
+    ],
+    "question": "You review the pull request of a colleague. What do you look for, and how do you write your comments?",
+    "strong": [
+      "First whether it solves the right problem, then errors, then how easy it is to read",
+      "Tries the page: small screen, keyboard, slow network, empty data",
+      "Explains why, asks when unsure, and marks what is only a matter of taste",
+      "Leaves formatting to a tool"
+    ],
+    "mistakes": [
+      "Approving 800 lines after one minute",
+      "Rewriting it in your own style through comments"
+    ],
+    "followUp": "You and the author disagree and the release is tomorrow. What now?"
+  }
+]

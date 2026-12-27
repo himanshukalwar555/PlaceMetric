@@ -63,7 +63,7 @@
       "Data Visualization",
       "Communication"
     ],
-    "summary": "Small tasks in which you improve a confusing chart or turn numbers into a message, with solutions from other people to compare. Good training for explaining a result to somebody who has one minute."
+    "summary": "Small tasks in which you improve a confusing chart or turn numbers into a message, with solutions from other people to compare. Good practice for explaining a result to somebody who has one minute."
   },
   {
     "id": "res-openintro-statistics",
@@ -116,7 +116,7 @@
       "Pandas",
       "Python"
     ],
-    "summary": "Ten short lessons, each on one question such as how to select rows, combine tables or summarise by group. Do them with a data set of your own open next to them."
+    "summary": "Ten short lessons, each on one question such as how to select rows, combine tables or summarise by group. Follow along with a data set of your own."
   },
   {
     "id": "res-python-for-data-analysis",
@@ -186,5 +186,338 @@
       "Communication"
     ],
     "summary": "Short lessons on writing sentences that a busy reader understands the first time. It is made for engineers, but the advice on short sentences, lists and knowing your reader helps with any report or email at work."
+  },
+  {
+    "id": "res-ml-crash-course",
+    "title": "Machine Learning Crash Course",
+    "by": "Google",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning"
+    ],
+    "summary": "A quick, practical start: regression, classification, overfitting and data quality, with interactive drawings and exercises. You need some Python and school algebra."
+  },
+  {
+    "id": "res-ng-ml-specialization",
+    "title": "Machine Learning Specialization",
+    "by": "Andrew Ng, on Coursera",
+    "url": "https://www.coursera.org/specializations/machine-learning-introduction",
+    "kind": "course",
+    "cost": "paid",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning",
+      "Python"
+    ],
+    "summary": "The well-known beginner course, updated for Python. It explains the ideas slowly and well. Coursera charges for it and offers financial aid; the free courses in this list cover much of the same ground."
+  },
+  {
+    "id": "res-islp",
+    "title": "An Introduction to Statistical Learning",
+    "by": "James, Witten, Hastie, Tibshirani and Taylor",
+    "url": "https://www.statlearning.com/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "Statistics"
+    ],
+    "summary": "The standard textbook between statistics and machine learning, free as a PDF, with labs in R or Python. If you read only a part, take the chapters on regression, classification and cross-validation."
+  },
+  {
+    "id": "res-sklearn-mooc",
+    "title": "Machine learning in Python with scikit-learn",
+    "by": "Inria",
+    "url": "https://inria.github.io/scikit-learn-mooc/",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "scikit-learn",
+      "Machine Learning"
+    ],
+    "summary": "A course by people who develop scikit-learn. It is strong on evaluating a model properly, which is where many beginners' projects fail. It has notebooks and quizzes for each part."
+  },
+  {
+    "id": "res-sklearn-start",
+    "title": "scikit-learn: Getting Started",
+    "by": "scikit-learn",
+    "url": "https://scikit-learn.org/stable/getting_started.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "scikit-learn"
+    ],
+    "summary": "One page that shows the pattern behind every scikit-learn model: fit, predict, pipelines and cross-validation. Learn it before you use other libraries, because many copy it."
+  },
+  {
+    "id": "res-kaggle-intro-ml",
+    "title": "Intro to Machine Learning",
+    "by": "Kaggle Learn",
+    "url": "https://www.kaggle.com/learn/intro-to-machine-learning",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning",
+      "scikit-learn"
+    ],
+    "summary": "Build a first model for house prices in a few hours, in the browser. It stays on the surface, so follow it with a course that explains why the methods work."
+  },
+  {
+    "id": "res-kaggle-features",
+    "title": "Feature Engineering",
+    "by": "Kaggle Learn",
+    "url": "https://www.kaggle.com/learn/feature-engineering",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "Pandas"
+    ],
+    "summary": "How to turn raw columns into something a model can use, and how to find out which ones matter. On tables of business data this often helps more than a more complicated model."
+  },
+  {
+    "id": "res-rules-of-ml",
+    "title": "Rules of Machine Learning",
+    "by": "Martin Zinkevich, Google",
+    "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "MLOps",
+      "Machine Learning"
+    ],
+    "summary": "Forty-odd rules from practice, starting with the advice that you may not need machine learning at all. Very good for interviews about real systems instead of theory."
+  },
+  {
+    "id": "res-d2l",
+    "title": "Dive into Deep Learning",
+    "by": "Zhang, Lipton, Li and Smola",
+    "url": "https://d2l.ai/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Deep Learning",
+      "PyTorch"
+    ],
+    "summary": "A textbook in which every idea comes with code that runs. It goes from linear regression to transformers. You need some linear algebra and calculus, and there is a chapter to refresh both."
+  },
+  {
+    "id": "res-fastai",
+    "title": "Practical Deep Learning for Coders",
+    "by": "fast.ai",
+    "url": "https://course.fast.ai/",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Deep Learning",
+      "PyTorch"
+    ],
+    "summary": "Starts with a working image model in the first lesson and explains the theory afterwards. Suits people who can program and learn best by building something."
+  },
+  {
+    "id": "res-pytorch-basics",
+    "title": "PyTorch: Learn the Basics",
+    "by": "PyTorch",
+    "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "PyTorch",
+      "Deep Learning"
+    ],
+    "summary": "The official first steps: tensors, data loaders, a small network, training and saving a model. Type the training loop yourself until you can write it without looking."
+  },
+  {
+    "id": "res-3b1b-neural-networks",
+    "title": "Neural networks",
+    "by": "3Blue1Brown",
+    "url": "https://www.3blue1brown.com/?topic=neural-networks",
+    "kind": "video",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Deep Learning"
+    ],
+    "summary": "Animated videos that show what a neural network computes and how it learns. They contain no code. Watch them before a course, or when backpropagation has become a cloud of symbols."
+  },
+  {
+    "id": "res-zero-to-hero",
+    "title": "Neural Networks: Zero to Hero",
+    "by": "Andrej Karpathy",
+    "url": "https://karpathy.ai/zero-to-hero.html",
+    "kind": "video",
+    "cost": "free",
+    "level": "advanced",
+    "skills": [
+      "Deep Learning",
+      "LLMs",
+      "PyTorch"
+    ],
+    "summary": "Long videos in which a small language model is written from nothing, line by line. Pause and code along. After it you can explain how a model such as GPT works, and not only how to call one."
+  },
+  {
+    "id": "res-made-with-ml",
+    "title": "Made With ML",
+    "by": "Goku Mohandas, Anyscale",
+    "url": "https://madewithml.com/",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "MLOps",
+      "Machine Learning"
+    ],
+    "summary": "Takes one model from an idea to a tested, monitored service, with all the code. It shows how much of the work lies around the model, which is what separates an engineer's project from a notebook."
+  },
+  {
+    "id": "res-mlops-zoomcamp",
+    "title": "MLOps Zoomcamp",
+    "by": "DataTalks.Club, on GitHub",
+    "url": "https://github.com/DataTalksClub/mlops-zoomcamp",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "MLOps",
+      "Docker"
+    ],
+    "summary": "A free course with videos and homework on tracking experiments, pipelines, deployment and monitoring. You can follow it alone at any time. Bring some experience with Python and Docker."
+  },
+  {
+    "id": "res-hf-llm-course",
+    "title": "LLM Course",
+    "by": "Hugging Face",
+    "url": "https://huggingface.co/learn/llm-course/chapter1/1",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "LLMs",
+      "NLP",
+      "PyTorch"
+    ],
+    "summary": "How transformer models work and how to use and fine-tune them with the Hugging Face libraries. The first chapters are enough to build something, the later ones go into training."
+  },
+  {
+    "id": "res-prompting-guide",
+    "title": "Prompt Engineering Guide",
+    "by": "DAIR.AI",
+    "url": "https://www.promptingguide.ai/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "LLMs"
+    ],
+    "summary": "A collection of ways to write instructions for language models, with examples and links to the research. Use it to look things up, and always test a prompt on your own cases."
+  },
+  {
+    "id": "res-numpy-beginners",
+    "title": "NumPy: the absolute basics for beginners",
+    "by": "NumPy",
+    "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "NumPy",
+      "Python"
+    ],
+    "summary": "Arrays, shapes and calculations without loops, on one long page. Knowing how shapes combine saves you many errors later in pandas and PyTorch."
+  },
+  {
+    "id": "res-matplotlib-tutorials",
+    "title": "Matplotlib tutorials",
+    "by": "Matplotlib",
+    "url": "https://matplotlib.org/stable/tutorials/index.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization",
+      "Python"
+    ],
+    "summary": "The official tutorials for the plotting library that most Python tools build on. Learn the difference between a figure and its axes first; most confusion comes from there."
+  },
+  {
+    "id": "res-kaggle-dataviz",
+    "title": "Data Visualization",
+    "by": "Kaggle Learn",
+    "url": "https://www.kaggle.com/learn/data-visualization",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization",
+      "Python"
+    ],
+    "summary": "A few hours with the Seaborn library: line charts, bars, heat maps and scatter plots. It needs almost no Python. A quick way to better charts for a first project."
+  },
+  {
+    "id": "res-tensorflow-tutorials",
+    "title": "TensorFlow tutorials",
+    "by": "TensorFlow",
+    "url": "https://www.tensorflow.org/tutorials",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "TensorFlow",
+      "Deep Learning"
+    ],
+    "summary": "Notebooks that run in the browser, starting with a small image classifier in Keras. Choose TensorFlow if a course or a job asks for it; most new research code uses PyTorch."
+  },
+  {
+    "id": "res-spark-quick-start",
+    "title": "Spark Quick Start",
+    "by": "Apache Spark",
+    "url": "https://spark.apache.org/docs/latest/quick-start.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Spark"
+    ],
+    "summary": "Load a file, count and filter it, and run a small program with Spark on your own machine. Enough to understand the idea of splitting work over many computers. Learn pandas and SQL first."
+  },
+  {
+    "id": "res-airflow-101",
+    "title": "Airflow 101: Building Your First Workflow",
+    "by": "Apache Airflow",
+    "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Airflow",
+      "Python"
+    ],
+    "summary": "Write a first workflow in which steps run in order, on a schedule, and are tried again after a failure. The idea matters more than the tool: you will meet such pipelines in most data teams."
+  },
+  {
+    "id": "res-r4ds",
+    "title": "R for Data Science",
+    "by": "Wickham, Çetinkaya-Rundel and Grolemund",
+    "url": "https://r4ds.hadley.nz/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "R",
+      "Data Visualization"
+    ],
+    "summary": "Teaches R by working with data from the first page: loading, cleaning, plotting and reporting. A good choice if your college or company uses R; otherwise start with Python."
   }
 ]

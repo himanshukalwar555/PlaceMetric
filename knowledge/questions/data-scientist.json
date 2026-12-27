@@ -1,0 +1,572 @@
+[
+  {
+    "id": "q-scientist-train-test",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning",
+      "scikit-learn"
+    ],
+    "question": "Why do you split data into training, validation and test sets, and when is a random split wrong?",
+    "strong": [
+      "The model must be judged on data that it has not seen; validation is for choosing, test for one last look",
+      "With time in the data, train on the past and test on what came after",
+      "If one customer has many rows, all of them belong on the same side",
+      "With little data, cross-validation uses it better"
+    ],
+    "mistakes": [
+      "Choosing the model by its result on the test set",
+      "Splitting after filling gaps or scaling with all the data"
+    ],
+    "followUp": "Your model does much better in the test than in real use. What are the first suspects?"
+  },
+  {
+    "id": "q-scientist-leakage",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "Pandas"
+    ],
+    "question": "Your model predicts which customers will leave with 99% accuracy. Why are you worried?",
+    "strong": [
+      "A column may contain the answer, such as a closing date that exists only for those who left",
+      "Checks for each column whether it was known at the moment of the prediction",
+      "If few customers leave, \"nobody leaves\" is also 97% right, so accuracy says little",
+      "Looks at which columns the model relies on most"
+    ],
+    "mistakes": [
+      "Celebrating the number",
+      "Removing columns until the result looks believable, without knowing why"
+    ],
+    "followUp": "How do you build the data set so that this cannot happen?"
+  },
+  {
+    "id": "q-scientist-overfitting",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning"
+    ],
+    "question": "How do you notice that a model has learned its training data by heart, and what do you do?",
+    "strong": [
+      "It is very good on the training data and clearly worse on new data",
+      "More data, fewer or better columns, a simpler model, or a penalty for complexity",
+      "Stops training early, or limits the depth of trees",
+      "If it is bad on both, it is too simple, which needs the opposite"
+    ],
+    "mistakes": [
+      "Only naming the word regularisation",
+      "Tuning until the validation result is perfect, which overfits to that set"
+    ],
+    "followUp": "What do the penalties L1 and L2 do differently?"
+  },
+  {
+    "id": "q-scientist-precision-recall",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning",
+      "Statistics"
+    ],
+    "question": "Explain precision and recall, using a model that finds fraud in payments.",
+    "strong": [
+      "Precision: how many of the flagged payments are really fraud",
+      "Recall: how many of all fraud cases were flagged",
+      "Moving the threshold improves one and hurts the other",
+      "The cost decides: a blocked honest customer against a missed fraud"
+    ],
+    "mistakes": [
+      "Reporting only the accuracy when one payment in a thousand is fraud",
+      "Mixing up the two"
+    ],
+    "followUp": "The team can check 200 payments a day. How does that change your choice?"
+  },
+  {
+    "id": "q-scientist-imbalance",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "scikit-learn"
+    ],
+    "question": "Only 1% of your examples are positive. What do you do?",
+    "strong": [
+      "Chooses a fitting measure first, such as recall at a fixed precision",
+      "Gives the rare class more weight, or draws fewer examples of the common one, in the training data only",
+      "Adjusts the threshold to the cost instead of using 0.5",
+      "Remembers that the predicted probabilities are off after resampling"
+    ],
+    "mistakes": [
+      "Creating artificial examples before splitting the data",
+      "Believing that balance is a goal in itself"
+    ],
+    "followUp": "How would you collect more positive examples?"
+  },
+  {
+    "id": "q-scientist-logistic",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning",
+      "Statistics"
+    ],
+    "question": "How does logistic regression work, and what does a coefficient tell you?",
+    "strong": [
+      "Adds up weighted columns and turns the sum into a probability between 0 and 1",
+      "A coefficient says how the odds change when that column grows by one and the others stay the same",
+      "Columns need a similar scale if you compare coefficients or use a penalty",
+      "A good first model: quick, and easy to explain"
+    ],
+    "mistakes": [
+      "Reading a coefficient as a change in the probability",
+      "Taking a coefficient as proof of a cause"
+    ],
+    "followUp": "Two columns say almost the same. What happens to their coefficients?"
+  },
+  {
+    "id": "q-scientist-trees",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning"
+    ],
+    "question": "What is the difference between a random forest and gradient boosting?",
+    "strong": [
+      "A forest builds many trees independently and averages them, which mainly calms down the variation",
+      "Boosting builds small trees one after another, each correcting what is still wrong",
+      "Boosting is often better on tables but needs more tuning and can overfit",
+      "Both cope with different scales and with links that are not straight lines"
+    ],
+    "mistakes": [
+      "Saying that more trees overfit a forest in the same way as boosting",
+      "Naming a library without knowing what it does"
+    ],
+    "followUp": "A manager wants to know why one customer was refused. How do you explain a model with 500 trees?"
+  },
+  {
+    "id": "q-scientist-missing-values",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Pandas",
+      "Statistics"
+    ],
+    "question": "A third of the values in the income column are missing. What do you do?",
+    "strong": [
+      "Asks why: not asked, refused or lost; the reason decides what is allowed",
+      "Adds a column that says \"was missing\", because that can carry information",
+      "Fills the gap with a median or a model, learned from the training data only",
+      "Compares results with and without the column"
+    ],
+    "mistakes": [
+      "Dropping all rows with a gap",
+      "Filling in the average without looking at who is missing"
+    ],
+    "followUp": "Values are missing mostly for people with a high income. What does that do to your result?"
+  },
+  {
+    "id": "q-scientist-clt",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "What does the central limit theorem say, and why does it matter in practice?",
+    "strong": [
+      "Averages of many independent samples spread around the true mean in a bell shape, even if the data itself does not look like that",
+      "So you can give a range for an average without knowing the shape of the data",
+      "The spread shrinks with the square root of the sample size: four times the data halves it",
+      "Needs care with very skewed data and with values that depend on each other"
+    ],
+    "mistakes": [
+      "Saying that the data becomes normal when there is a lot of it",
+      "Reciting it with no use"
+    ],
+    "followUp": "How large a sample do you need? What do you have to know to answer that?"
+  },
+  {
+    "id": "q-scientist-p-value",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "What is a p-value, and what is it not?",
+    "strong": [
+      "The chance of a result at least this extreme if there were no effect",
+      "Not the chance that there is no effect, and not the size of the effect",
+      "With enough data, tiny differences become significant, so always show the size and its range",
+      "Testing twenty things at 0.05 finds about one by chance"
+    ],
+    "mistakes": [
+      "Saying that the result is 95% sure",
+      "Looking every day and stopping when it drops below 0.05"
+    ],
+    "followUp": "Your test shows p = 0.06, and the boss wants a yes or a no. What do you say?"
+  },
+  {
+    "id": "q-scientist-confidence-interval",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Statistics",
+      "Communication"
+    ],
+    "question": "How do you explain a 95% confidence interval to a person without a background in statistics?",
+    "strong": [
+      "Says it plainly: our best guess is 12%, and the data fits anything from 9% to 15%",
+      "Behind it: if we repeated the study many times, about 95 of 100 such ranges would contain the true value",
+      "A narrow range needs more data, or less variation",
+      "Shows what the lower and the upper end would mean for the decision"
+    ],
+    "mistakes": [
+      "Leaving the range out because it confuses people",
+      "Saying that 95% of all customers lie in this range"
+    ],
+    "followUp": "Two ranges overlap a little. Does that mean that there is no difference?"
+  },
+  {
+    "id": "q-scientist-bayes",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "A test for an illness finds 99% of the ill and is wrong for 5% of the healthy. One person in 1,000 is ill. You test positive. How likely are you ill?",
+    "strong": [
+      "Counts with people: of 100,000, 100 are ill and 99 of them test positive",
+      "Of the 99,900 healthy, about 4,995 test positive too",
+      "So 99 of about 5,094, or roughly 2%",
+      "Links it to work: rare events give many false alarms, even with a good model"
+    ],
+    "mistakes": [
+      "Answering 99% or 95%",
+      "Using the formula without checking whether the result makes sense"
+    ],
+    "followUp": "The person is tested again and is positive again. What changes, and what do you assume?"
+  },
+  {
+    "id": "q-scientist-ab-design",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Statistics"
+    ],
+    "question": "Design a test for a new recommendation on a shopping app.",
+    "strong": [
+      "One main number, such as income per visitor, and a few that must not get worse",
+      "Splits by person, not by visit, so that nobody sees both",
+      "Works out the needed size from the smallest effect that would matter",
+      "Runs for full weeks, and checks that both groups have the expected size"
+    ],
+    "mistakes": [
+      "Deciding on the main number after seeing the results",
+      "Ending the test at the first good day"
+    ],
+    "followUp": "People in the two groups talk to each other or share stock. Why is that a problem?"
+  },
+  {
+    "id": "q-scientist-sql-funnel",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL"
+    ],
+    "question": "You have a table of events with user, time and event name. How do you find out how many people go from \"view\" to \"cart\" to \"pay\" within a day?",
+    "strong": [
+      "Takes the first view of each person, then the first cart after it, then the first payment after that",
+      "Checks the order and the limit of 24 hours, not only whether the events exist",
+      "Counts people and not events",
+      "Tries the query on five people by hand"
+    ],
+    "mistakes": [
+      "Counting each event on its own and dividing",
+      "Forgetting people who started before the period"
+    ],
+    "followUp": "Half of the payments have no user id. What do you do?"
+  },
+  {
+    "id": "q-scientist-sql-python",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL",
+      "Pandas",
+      "Python"
+    ],
+    "question": "Your notebook needs a table of 200 million rows and runs out of memory. What do you do?",
+    "strong": [
+      "Filters and adds up in SQL, so that only what is needed arrives",
+      "Takes a random sample to develop with, and runs everything at the end",
+      "Loads only the needed columns, with smaller types",
+      "Thinks of Spark or a larger machine only after that"
+    ],
+    "mistakes": [
+      "Asking for a larger machine first",
+      "Taking the first million rows, which are often the oldest"
+    ],
+    "followUp": "How do you check that your sample represents the whole?"
+  },
+  {
+    "id": "q-scientist-pandas-merge",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Pandas",
+      "Python"
+    ],
+    "question": "After joining two tables in pandas you have more rows than before. What happened, and how do you protect yourself?",
+    "strong": [
+      "The key is not unique on one side, so rows are repeated",
+      "Counts rows before and after, and looks for repeated keys",
+      "merge can check it by itself with the validate option, and indicator shows what found no partner",
+      "Decides which of the repeated rows is right instead of dropping any"
+    ],
+    "mistakes": [
+      "Calling drop_duplicates on the result",
+      "Not noticing it, and reporting totals that are too high"
+    ],
+    "followUp": "The keys look equal but do not match. What could be different?"
+  },
+  {
+    "id": "q-scientist-numpy-loops",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "NumPy",
+      "Python"
+    ],
+    "question": "Why is a calculation on a NumPy array faster than a loop in Python?",
+    "strong": [
+      "The numbers lie next to each other with one fixed type, and the loop runs in compiled code",
+      "Python checks the type of each value again in every step",
+      "Broadcasting lets arrays of different shapes work together without copies",
+      "Very large intermediate arrays can fill the memory, so sometimes work in pieces"
+    ],
+    "mistakes": [
+      "Saying that NumPy uses the graphics card",
+      "Using apply on every row of a data frame and calling it vectorised"
+    ],
+    "followUp": "When would a plain loop still be the right choice?"
+  },
+  {
+    "id": "q-scientist-chart-honest",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Data Visualization",
+      "Communication"
+    ],
+    "question": "You have one chart to show the result of three months of work. How do you choose it?",
+    "strong": [
+      "Starts from the decision that the audience has to make",
+      "Shows the comparison that matters, with a title that says the finding",
+      "Shows the uncertainty in a simple way",
+      "Leaves the way to the result for the questions afterwards"
+    ],
+    "mistakes": [
+      "The chart with the most work in it",
+      "A table of model scores for people who do not know them"
+    ],
+    "followUp": "Somebody asks for a detail that weakens your message. What do you do?"
+  },
+  {
+    "id": "q-scientist-deep-or-not",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Deep Learning",
+      "Machine Learning"
+    ],
+    "question": "When do you use a neural network, and when not?",
+    "strong": [
+      "For text, pictures and sound, above all when a trained model exists that you can adapt",
+      "For tables with some thousand rows, boosting or a linear model is often as good, cheaper and easier to explain",
+      "Asks what it costs to run and to look after",
+      "Compares with a simple model before deciding"
+    ],
+    "mistakes": [
+      "Choosing it because it is modern",
+      "Training from zero with a thousand pictures"
+    ],
+    "followUp": "Your network is 1% better than the simple model. Do you use it?"
+  },
+  {
+    "id": "q-scientist-clustering",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "scikit-learn"
+    ],
+    "question": "Marketing asks for \"five customer groups\". How do you go about it?",
+    "strong": [
+      "Asks what they want to do differently for each group",
+      "Chooses columns that fit this purpose and puts them on one scale",
+      "Tries different numbers of groups, and checks whether they stay the same on another sample",
+      "Describes each group in plain words and tests whether treating them differently helps"
+    ],
+    "mistakes": [
+      "Taking the output of k-means as a truth about people",
+      "Using every column that exists"
+    ],
+    "followUp": "Somebody belongs to a different group every month. Is that a fault?"
+  },
+  {
+    "id": "q-scientist-design-churn",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "Communication"
+    ],
+    "question": "A phone company wants to know which customers will leave. How do you set up the project?",
+    "strong": [
+      "Asks what they will do with the list, since a prediction with no action is worth nothing",
+      "Defines \"leave\" and how far ahead it must be known",
+      "Starts with a simple rule as a comparison, then a model",
+      "Tests whether the offer keeps people, because some would have stayed anyway"
+    ],
+    "mistakes": [
+      "Starting with the choice of algorithm",
+      "Calling those most likely to leave, even if nothing can keep them"
+    ],
+    "followUp": "The model works, but the offers make no difference. What do you tell the company?"
+  },
+  {
+    "id": "q-scientist-design-forecast",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning",
+      "Statistics"
+    ],
+    "question": "A chain of bakeries wants to know how many loaves to bake in each shop tomorrow.",
+    "strong": [
+      "Compares with a simple guess first, such as the same day last week",
+      "Uses weekday, holidays, weather and events near the shop",
+      "Knows that sold-out days hide how many people wanted bread",
+      "Chooses the number by cost: bread that is thrown away against customers who leave with nothing"
+    ],
+    "mistakes": [
+      "Predicting the average when the costs of too much and too little differ",
+      "Testing on random days instead of later ones"
+    ],
+    "followUp": "A new shop has no history. What do you predict there?"
+  },
+  {
+    "id": "q-scientist-design-pricing-test",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "Statistics",
+      "Communication"
+    ],
+    "question": "A taxi app wants to know whether a higher price in the rain brings more rides or fewer. How do you find out?",
+    "strong": [
+      "Sees that comparing rainy with dry days mixes many things",
+      "Splitting riders into two groups fails, because all of them share the same drivers",
+      "So switches whole cities or periods between the two prices, and compares those",
+      "Looks at waiting time, cancelled rides and complaints as well as income"
+    ],
+    "mistakes": [
+      "Reading the answer from old data without a word on other causes",
+      "Forgetting that a change for one rider affects others"
+    ],
+    "followUp": "The higher price brings more money and more angry posts. What do you recommend?"
+  },
+  {
+    "id": "q-scientist-git-notebooks",
+    "roles": [
+      "Data Scientist"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Git",
+      "Python"
+    ],
+    "question": "A colleague cannot repeat the result from your notebook. How do you prevent that?",
+    "strong": [
+      "Keeps the code in Git, with the versions of the libraries",
+      "Runs the notebook from top to bottom in a fresh start before sharing it",
+      "Fixes the random seed and notes which data was used, and from when",
+      "Moves code that is used again into files with tests"
+    ],
+    "mistakes": [
+      "Sending \"final_v3_new.ipynb\" by email",
+      "Putting the data with customers into the repository"
+    ],
+    "followUp": "The data in the source table changes every day. How do you deal with that?"
+  }
+]

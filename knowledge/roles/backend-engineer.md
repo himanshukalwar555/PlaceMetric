@@ -4,13 +4,13 @@
 
 Backend engineers build the part of a product that people never see: the services that store data, apply the rules and answer requests from apps and websites. A normal week has some new code, a lot of reading of other people's code, reviews, and finding out why something is slow or broken.
 
-Most of the work is changing a system that already runs, so being careful matters as much as being clever. You decide how data is stored, what happens when a payment arrives twice, and how to release a change without stopping the service. In many teams, engineers also take turns being on call, which means that they are the first to look when something fails.
+Most of the work is changing a system that already runs, so being careful matters as much as being clever. You decide how data is stored, what happens when a payment arrives twice, and how to release a change without stopping the service. In many teams, engineers also take turns being on call, which means being the first to look when something fails.
 
 ## Skills that matter
 
 Know one language well before you add a second. Java, Python, Go and JavaScript with Node.js are all common choices, and what you learn in one carries over.
 
-Four things are needed whatever the language. REST APIs: naming, status codes, paging and errors. SQL, including joins, grouping and indexes, on a real database such as PostgreSQL. Git, used the way teams use it, with branches and reviews. And the basics of System Design: caches, queues, and what happens when one server is no longer enough.
+Four things matter in any language. REST APIs: naming, status codes, paging and errors. SQL, including joins, grouping and indexes, on a real database such as PostgreSQL. Git, used the way teams use it, with branches and reviews. And the basics of system design: caches, queues, and what happens when one server is no longer enough.
 
 After that, learn to write unit tests, to put an app in a Docker container and to use Redis as a cache. Leave Kubernetes and Kafka until you have a reason to use them.
 

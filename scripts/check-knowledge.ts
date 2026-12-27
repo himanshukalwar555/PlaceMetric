@@ -14,7 +14,7 @@ type Link = { id: string; url: string };
 async function checkLink({ url }: Link): Promise<{ status: "PASS" | "WARN" | "FAIL"; note: string }> {
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)" }, signal: AbortSignal.timeout(15_000) });
+      const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)", "accept-language": "en" }, signal: AbortSignal.timeout(15_000) });
       await res.body?.cancel();
       const moved = res.redirected && res.url.replace(/\/$/, "") !== url.replace(/\/$/, "") ? `, now at ${res.url}` : "";
       if (res.ok) return { status: moved ? "WARN" : "PASS", note: `${res.status}${moved}` };
@@ -25,6 +25,8 @@ async function checkLink({ url }: Link): Promise<{ status: "PASS" | "WARN" | "FA
   }
 }
 
+const groupOf = ({ roles }: Knowledge["questions"][number]) => (roles === "all" ? "every role (behavioural)" : roles.length > 1 ? "computer science basics, for several roles" : roles[0]!);
+
 function review({ guides, resources, questions }: Knowledge) {
   const list = (items: string[]) => items.map((x) => `- ${x}`).join("\n");
   return [
@@ -32,9 +34,9 @@ function review({ guides, resources, questions }: Knowledge) {
     ...guides.map((g) => `# Guide: ${g.role}\n\n${g.sections.map((s) => `## ${s.title}\n\n${s.text}`).join("\n\n")}`),
     `# Resources (${resources.length})`,
     ...resources.map((r) => `**[${r.title}](${r.url})** by ${r.by}  \n${r.kind}, ${r.cost === "part" ? "partly free" : r.cost}, ${r.level}, ${r.skills.join(", ")}  \n${r.summary}`),
-    ...[...new Set(questions.map((q) => q.role))].map((role) => {
-      const own = questions.filter((q) => q.role === role);
-      return `# Questions: ${role} (${own.length})\n\n${own.map((q, i) => `### ${i + 1}. ${q.question}\n\n${q.mode.replace("_", " ")}, ${q.level}, ${q.skills.join(", ")}\n\n**A strong answer**\n${list(q.strong)}\n\n**Common mistakes**\n${list(q.mistakes)}\n\n**Follow-up:** ${q.followUp}`).join("\n\n")}`;
+    ...[...new Set(questions.map(groupOf))].map((group) => {
+      const own = questions.filter((q) => groupOf(q) === group);
+      return `# Questions: ${group} (${own.length})\n\n${own.map((q, i) => `### ${i + 1}. ${q.question}\n\n${q.mode.replace("_", " ")}, ${q.level}, ${q.skills.join(", ")}${q.roles !== "all" && q.roles.length > 1 ? `  \nFor: ${q.roles.join(", ")}` : ""}\n\n**A strong answer**\n${list(q.strong)}\n\n**Common mistakes**\n${list(q.mistakes)}\n\n**Follow-up:** ${q.followUp}`).join("\n\n")}`;
     }),
   ].join("\n\n");
 }

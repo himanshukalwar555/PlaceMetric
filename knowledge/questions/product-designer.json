@@ -1,0 +1,571 @@
+[
+  {
+    "id": "q-designer-case-study",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Interaction Design"
+    ],
+    "question": "Take me through a project of yours. What was the problem, and what was your part?",
+    "strong": [
+      "Problem, people and limits in the first minute",
+      "Two or three decisions with the reason and what was dropped",
+      "Says clearly what you did and what others did",
+      "The result, or how you would find out"
+    ],
+    "mistakes": [
+      "Showing the final screens and describing what is on them",
+      "Following a textbook process that did not really happen"
+    ],
+    "followUp": "What would you do differently if you had one more week?"
+  },
+  {
+    "id": "q-designer-critique",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design"
+    ],
+    "question": "Open an app on your phone and tell me what is good and bad about it.",
+    "strong": [
+      "Says first who it is for and what they want to do",
+      "Follows one task from beginning to end instead of judging single screens",
+      "Explains with principles, such as feedback, consistency and easy ways back",
+      "Guesses why the team may have done it this way"
+    ],
+    "mistakes": [
+      "\"I do not like the colours\"",
+      "Finding only faults, or none"
+    ],
+    "followUp": "Which one thing would you change first, and what could become worse because of it?"
+  },
+  {
+    "id": "q-designer-wireframe-why",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Wireframing"
+    ],
+    "question": "When do you draw wireframes, and how detailed do you make them?",
+    "strong": [
+      "Early, to compare several ideas before anybody argues about colours",
+      "As rough as the question allows: paper for the order of steps, more detail for a test",
+      "Uses real words and realistic data, because sample text hides problems",
+      "Goes straight to detail when the pattern is already known"
+    ],
+    "mistakes": [
+      "One wireframe that is only a grey version of the finished idea",
+      "Treating it as a step that must always happen"
+    ],
+    "followUp": "A manager sees your sketch and says that it looks ugly. What do you answer?"
+  },
+  {
+    "id": "q-designer-wireframe-flow",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Wireframing",
+      "Interaction Design"
+    ],
+    "question": "Sketch the way through an app for booking a doctor's appointment.",
+    "strong": [
+      "Asks first: one clinic or many, for yourself or for your parents",
+      "Shows the main path in few steps, then what happens when no time is free",
+      "Lets people see free times before asking them to sign up",
+      "Thinks of the confirmation, a reminder, and moving or cancelling"
+    ],
+    "mistakes": [
+      "Starting with the login screen",
+      "Forgetting the side of the clinic"
+    ],
+    "followUp": "An older patient calls the clinic instead. How does that fit into your design?"
+  },
+  {
+    "id": "q-designer-user-interview",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "User Research"
+    ],
+    "question": "How do you prepare and lead an interview with a user?",
+    "strong": [
+      "Knows what decision the answers should help with",
+      "Asks open questions about real situations: tell me about the last time",
+      "Stays silent after an answer, because the best part often comes then",
+      "Asks for permission to record, and protects what people tell"
+    ],
+    "mistakes": [
+      "\"Would you like a button for this?\"",
+      "Defending the product when somebody criticises it"
+    ],
+    "followUp": "The person answers only yes and no. What do you do?"
+  },
+  {
+    "id": "q-designer-usability-test",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "User Research",
+      "Interaction Design"
+    ],
+    "question": "You have a prototype and one afternoon. How do you test it?",
+    "strong": [
+      "Three to five people who resemble the users, and two or three tasks in their words",
+      "Asks them to think aloud, and does not help",
+      "Notes what they do and where they stop, more than what they say",
+      "Sorts the problems by how badly they block people, and repairs the worst"
+    ],
+    "mistakes": [
+      "Explaining the prototype first",
+      "Asking at the end whether they liked it and counting that as proof"
+    ],
+    "followUp": "Four of five people fail at the same place, but the manager likes the design. What now?"
+  },
+  {
+    "id": "q-designer-research-little",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "User Research"
+    ],
+    "question": "There is no budget and no time for research. What do you do?",
+    "strong": [
+      "Uses what exists: messages to support, reviews, numbers, colleagues who talk to customers",
+      "Five short talks are possible in almost any week",
+      "Writes down what is only assumed and which assumption is the riskiest",
+      "Plans to check after the release"
+    ],
+    "mistakes": [
+      "Designing for yourself",
+      "Waiting until there is a budget"
+    ],
+    "followUp": "How do you convince a team that thinks that research is slow?"
+  },
+  {
+    "id": "q-designer-research-analysis",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "User Research",
+      "Communication"
+    ],
+    "question": "You have notes from twelve interviews. How do you get from there to something that the team can use?",
+    "strong": [
+      "Breaks the notes into single observations and groups them by theme",
+      "Tells apart what many did, what one person said and what you interpret",
+      "Turns the themes into a few needs or problems, in order of importance",
+      "Involves the team, so that they believe the result"
+    ],
+    "mistakes": [
+      "Presenting quotes that fit your own idea",
+      "Giving percentages from twelve people"
+    ],
+    "followUp": "Two groups of users need opposite things. What do you do?"
+  },
+  {
+    "id": "q-designer-figma-components",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Figma",
+      "Design Systems"
+    ],
+    "question": "How do you build a button in Figma so that a team can work with it for years?",
+    "strong": [
+      "A component with variants for size and state: normal, pressed, disabled, loading",
+      "Auto layout, so that it grows with the text",
+      "Colours and spacing from shared variables instead of fixed values",
+      "Names that match those in the code"
+    ],
+    "mistakes": [
+      "Copying the button and changing it each time",
+      "Fifty variants that nobody can find"
+    ],
+    "followUp": "Somebody has changed the button by hand in twenty places. How do you find and repair that?"
+  },
+  {
+    "id": "q-designer-figma-handoff",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Figma",
+      "Collaboration"
+    ],
+    "question": "What do developers need from you before they build your design?",
+    "strong": [
+      "All states: empty, loading, error, very long text, small and large screens",
+      "What happens on a tap and in what order things get the focus",
+      "Uses parts that already exist, and marks what is new",
+      "Talks to them early and stays reachable while they build"
+    ],
+    "mistakes": [
+      "Sending a link and going on to the next project",
+      "Notes on every distance and none on how it behaves"
+    ],
+    "followUp": "The finished page looks different from your design. How do you react?"
+  },
+  {
+    "id": "q-designer-empty-error",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design"
+    ],
+    "question": "What do you design for a screen that has no content yet, and for one where something went wrong?",
+    "strong": [
+      "An empty screen explains what will be here and offers the first step",
+      "An error says what happened in plain words, what the person can do, and keeps their work",
+      "Tells apart \"nothing found\" and \"nothing there yet\"",
+      "Prevents errors where possible instead of explaining them well"
+    ],
+    "mistakes": [
+      "A funny picture and no way on",
+      "Showing a technical code as the only text"
+    ],
+    "followUp": "The payment may or may not have gone through. What do you write?"
+  },
+  {
+    "id": "q-designer-forms",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "Accessibility"
+    ],
+    "question": "A registration form has 14 fields, and half of the people give up. How do you improve it?",
+    "strong": [
+      "Asks for each field who needs it and when, and removes or postpones the rest",
+      "Orders them sensibly, with clear labels above the fields",
+      "Helps while typing, accepts different ways to write a phone number, and saves the progress",
+      "Measures where people stop before and after the change"
+    ],
+    "mistakes": [
+      "Splitting it into steps without removing anything",
+      "Putting labels only inside the fields, where they vanish"
+    ],
+    "followUp": "The legal team insists on five of the fields. What can you do?"
+  },
+  {
+    "id": "q-designer-navigation",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "Wireframing"
+    ],
+    "question": "An app has grown to 40 functions, and people do not find anything. How do you reorganise it?",
+    "strong": [
+      "Finds out what people do most often and which words they use",
+      "Lets some users sort the functions into groups, and tests the result with a search task",
+      "Puts frequent things within reach and accepts more steps for rare ones",
+      "Moves in stages, because regular users know the old places by heart"
+    ],
+    "mistakes": [
+      "Hiding everything behind one menu",
+      "Copying the structure of the company's departments"
+    ],
+    "followUp": "After the change regular users complain. How do you know whether it was still right?"
+  },
+  {
+    "id": "q-designer-accessibility-basics",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Accessibility",
+      "Interaction Design"
+    ],
+    "question": "What do you do in your designs so that people with impaired sight, hearing or movement can use them?",
+    "strong": [
+      "Enough contrast, and never colour alone to show something",
+      "Touch areas that are large enough, with space between them",
+      "Text that can be enlarged without breaking the layout, and captions for videos",
+      "Plans the order for the keyboard and the names for a screen reader with the developers"
+    ],
+    "mistakes": [
+      "Treating it as a check at the end",
+      "Thinking of it as something for a few people: bright sun and a broken arm count too"
+    ],
+    "followUp": "The brand colour has too little contrast for text. What do you suggest?"
+  },
+  {
+    "id": "q-designer-design-system-start",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Design Systems",
+      "Collaboration"
+    ],
+    "question": "A company has five products that all look different. How do you begin a design system?",
+    "strong": [
+      "Collects what exists, and shows how many different buttons there are",
+      "Starts with colour, type, spacing and the few parts that everybody needs",
+      "Builds it together with developers, in design and code at once",
+      "Tries it in one real project before inviting others"
+    ],
+    "mistakes": [
+      "Designing a complete library first",
+      "Forgetting who looks after it next year"
+    ],
+    "followUp": "A product team says that the system slows them down. How do you answer?"
+  },
+  {
+    "id": "q-designer-design-system-break",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Design Systems"
+    ],
+    "question": "When is it right to leave the design system?",
+    "strong": [
+      "When a real need of users does not fit, and that has been checked",
+      "Looks first whether an existing part can be used differently",
+      "Tells the people who look after the system, so that the solution can become part of it",
+      "Weighs the gain against one more pattern to learn and to maintain"
+    ],
+    "mistakes": [
+      "To make a page look more special",
+      "Never, even when people fail with the standard part"
+    ],
+    "followUp": "Three teams have each left it in their own way. What does that tell you?"
+  },
+  {
+    "id": "q-designer-visual-hierarchy",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design",
+      "Figma"
+    ],
+    "question": "Everything on a page seems equally important. How do you bring order into it?",
+    "strong": [
+      "Decides first what a person should notice and do, and in which order",
+      "Uses size, weight, space and position, and colour only sparingly",
+      "One main action on each screen",
+      "Checks it by blurring the picture or looking at it for five seconds"
+    ],
+    "mistakes": [
+      "Making more things bold",
+      "Adding lines and boxes around everything"
+    ],
+    "followUp": "Marketing wants three banners at the top. What do you say?"
+  },
+  {
+    "id": "q-designer-mobile-first",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design"
+    ],
+    "question": "How does designing for a phone differ from designing for a large screen?",
+    "strong": [
+      "One hand, small space and frequent interruptions: one task at a time",
+      "Important things are within reach of the thumb",
+      "Slow connections and cheap phones: few large pictures, and something useful at once",
+      "On a large screen, uses the space to compare and not only to stretch"
+    ],
+    "mistakes": [
+      "Making the desktop page narrower",
+      "Hiding important content on the phone because there is no room"
+    ],
+    "followUp": "Most customers look on the phone and buy on the computer. What do you conclude?"
+  },
+  {
+    "id": "q-designer-metrics-design",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Analytics",
+      "Interaction Design"
+    ],
+    "question": "How do you find out whether your design was better than the old one?",
+    "strong": [
+      "Agrees before the release on what should change, for example more finished bookings",
+      "Compares with the old version, best in a test with two groups",
+      "Watches a few people as well, because numbers do not say why",
+      "Looks for damage elsewhere, such as more calls to support"
+    ],
+    "mistakes": [
+      "\"Users like it\"",
+      "Counting time on the page as success, although it can mean confusion"
+    ],
+    "followUp": "The number did not move, but people in tests liked it much better. What do you do?"
+  },
+  {
+    "id": "q-designer-feedback-conflict",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Collaboration"
+    ],
+    "question": "In a review five people want five different changes. How do you deal with that?",
+    "strong": [
+      "Says at the start what kind of feedback helps now",
+      "Asks for the problem behind each suggestion",
+      "Weighs them against the goal and what is known about the users",
+      "Tells everybody afterwards what was taken up and what not, and why"
+    ],
+    "mistakes": [
+      "Doing everything",
+      "Defending every detail"
+    ],
+    "followUp": "The most senior person insists on something that failed in the test. What then?"
+  },
+  {
+    "id": "q-designer-whiteboard-atm",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design",
+      "Wireframing"
+    ],
+    "question": "Design a cash machine for children who want to learn how to handle money.",
+    "strong": [
+      "Asks about the goal, the age, the place, and the role of the parents",
+      "Picks one age group and one situation",
+      "Shows a simple main path with something to learn, such as saving for a wish",
+      "Thinks of safety, limits, and a child that cannot read well yet"
+    ],
+    "mistakes": [
+      "Drawing a colourful copy of a normal cash machine",
+      "Silence while drawing"
+    ],
+    "followUp": "How would you test this with children?"
+  },
+  {
+    "id": "q-designer-whiteboard-water",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "User Research"
+    ],
+    "question": "Design a way for people in an apartment building to report and follow problems such as a water leak.",
+    "strong": [
+      "Knows several users: residents, the caretaker, the committee",
+      "Reporting takes a minute with a photo, and works for people who do not like apps",
+      "Shows what is happening, so that nobody has to ask, and that a neighbour has already reported it",
+      "Tells apart an emergency and a dripping tap"
+    ],
+    "mistakes": [
+      "Designing only the form for reporting",
+      "Forgetting that the caretaker needs a reason to keep it up to date"
+    ],
+    "followUp": "Nobody uses it after a month. What do you look at first?"
+  },
+  {
+    "id": "q-designer-whiteboard-language",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "Accessibility"
+    ],
+    "question": "Design the first use of a payment app for somebody who reads little English.",
+    "strong": [
+      "Lets them choose the language before anything else, written in its own script",
+      "Uses few words, familiar pictures with text beside them, and speech",
+      "Lets them try with a very small amount, and shows clearly that it worked",
+      "Tests with real people from this group"
+    ],
+    "mistakes": [
+      "Relying on symbols alone, which people read differently",
+      "Asking for five permissions at the start"
+    ],
+    "followUp": "How do you protect such a person from fraud without frightening them?"
+  },
+  {
+    "id": "q-designer-ethics",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "Communication"
+    ],
+    "question": "You are asked to hide the button for ending a subscription. What do you do?",
+    "strong": [
+      "Says clearly what it does to people and to trust in the company",
+      "Points out that such tricks can break rules on consumer protection",
+      "Asks why people leave, and offers better ways to keep them, such as a pause",
+      "Knows where your own limit is"
+    ],
+    "mistakes": [
+      "Doing it without a word",
+      "Lecturing instead of offering something"
+    ],
+    "followUp": "The numbers show that hiding it works. How do you argue now?"
+  }
+]

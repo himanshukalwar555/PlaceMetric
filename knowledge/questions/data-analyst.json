@@ -1,7 +1,9 @@
 [
   {
     "id": "q-analyst-where-having",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -21,7 +23,9 @@
   },
   {
     "id": "q-analyst-join-duplicates",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -42,7 +46,9 @@
   },
   {
     "id": "q-analyst-window-rank",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -62,7 +68,9 @@
   },
   {
     "id": "q-analyst-sql-nulls",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -83,7 +91,9 @@
   },
   {
     "id": "q-analyst-retention-query",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "advanced",
     "skills": [
@@ -104,7 +114,9 @@
   },
   {
     "id": "q-analyst-excel-lookup",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -124,7 +136,9 @@
   },
   {
     "id": "q-analyst-excel-pivot",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -145,7 +159,9 @@
   },
   {
     "id": "q-analyst-excel-clean",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -154,7 +170,7 @@
     "question": "You get a file in which the same customers are written in different ways and dates have mixed formats. How do you clean it?",
     "strong": [
       "Keeps the original untouched and works on a copy",
-      "Trims spaces and evens out upper and lower case first, then looks for duplicates on a key such as phone or email",
+      "Trims spaces and makes upper and lower case consistent first, then looks for duplicates on a key such as phone or email",
       "For dates such as 03/04/2026, finds out whether the day or the month comes first instead of guessing",
       "Writes down each step, or uses Power Query, so that it can be repeated and explained"
     ],
@@ -166,7 +182,9 @@
   },
   {
     "id": "q-analyst-chart-choice",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -186,7 +204,9 @@
   },
   {
     "id": "q-analyst-misleading-chart",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -207,7 +227,9 @@
   },
   {
     "id": "q-analyst-dashboard-review",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -229,7 +251,9 @@
   },
   {
     "id": "q-analyst-mean-median",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -249,7 +273,9 @@
   },
   {
     "id": "q-analyst-ab-test",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -270,7 +296,9 @@
   },
   {
     "id": "q-analyst-correlation",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -284,13 +312,15 @@
     ],
     "mistakes": [
       "Saying \"correlation is not causation\" and stopping there",
-      "Taking the difference as the gain to expect"
+      "Assuming that the whole difference is what you would gain"
     ],
     "followUp": "You cannot run a test. What is the best evidence you can still get?"
   },
   {
     "id": "q-analyst-sampling",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -300,7 +330,7 @@
     "strong": [
       "Only some people answered, and they may be happier, or angrier, than the rest",
       "People who left or gave no email address were never asked",
-      "A larger number of answers does not repair a group that is chosen in a one-sided way",
+      "More answers do not fix a group that was chosen in a biased way",
       "Compares those who answered with all customers, and looks at what people do as well as what they say"
     ],
     "mistakes": [
@@ -311,7 +341,9 @@
   },
   {
     "id": "q-analyst-pandas-clean",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -329,11 +361,13 @@
       "Calling dropna() at once, which can remove most of the data",
       "Starting with charts and finding the problems at the end"
     ],
-    "followUp": "The amount column was read as text. What are the likely reasons, and how do you repair it?"
+    "followUp": "The amount column was read as text. What are the likely reasons, and how do you fix it?"
   },
   {
     "id": "q-analyst-pandas-or-sql",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -344,18 +378,20 @@
     "strong": [
       "SQL to filter and add up where the data is, instead of moving millions of rows",
       "Excel for a small, one-off job, or when others have to work on the file themselves",
-      "Python when it repeats, when it is large, or when it needs statistics or many steps that must be written down",
+      "Python when the work repeats, the data is large, or the steps must be written down",
       "Often together: SQL to fetch, Python to work on it, a sheet or a dashboard to share"
     ],
     "mistakes": [
-      "Naming a favourite tool for everything",
+      "Using one favourite tool for everything",
       "Pulling a whole table into Python to work out one sum"
     ],
     "followUp": "A weekly Excel report takes you three hours. How do you decide whether to automate it?"
   },
   {
     "id": "q-analyst-power-bi-measure",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -376,7 +412,9 @@
   },
   {
     "id": "q-analyst-explain-manager",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -397,7 +435,9 @@
   },
   {
     "id": "q-analyst-case-orders-drop",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -419,7 +459,9 @@
   },
   {
     "id": "q-analyst-design-metric",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -430,18 +472,20 @@
     "strong": [
       "Asks what the company wants most now: growth, learning results or income",
       "Chooses one main number close to the real value, such as learners who finish a lesson each week",
-      "Adds a few that explain it, and one that warns when it is pushed too hard, such as refunds",
+      "Adds a few that explain it, and one that warns if the main number is chased at any cost, such as refunds",
       "Defines each exactly: who counts, in which period"
     ],
     "mistakes": [
-      "Listing twenty numbers with no order",
+      "Listing twenty numbers without saying which matter most",
       "Choosing one that can only go up, such as all sign-ups since the start"
     ],
     "followUp": "The main number goes up, but fewer people finish their course. How can that be?"
   },
   {
     "id": "q-analyst-design-dashboard",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "system_design",
     "level": "beginner",
     "skills": [
@@ -463,7 +507,9 @@
   },
   {
     "id": "q-analyst-design-tracking",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "system_design",
     "level": "advanced",
     "skills": [
@@ -472,7 +518,7 @@
     ],
     "question": "A new feature lets people share a shopping list. What do you want to record so that you can judge it later?",
     "strong": [
-      "Writes down the questions first: do people find it, use it again, and buy more because of it",
+      "Writes down the questions first: do people find it, do they use it again, and do they buy more because of it",
       "Records a few clear events, such as list created, shared, opened by somebody else, with time and user id",
       "Decides before the release what would count as a success",
       "Records no more about people than needed, and never the content of the list without a reason"
@@ -485,7 +531,9 @@
   },
   {
     "id": "q-analyst-design-report-pipeline",
-    "role": "Data Analyst",
+    "roles": [
+      "Data Analyst"
+    ],
     "mode": "system_design",
     "level": "advanced",
     "skills": [
@@ -504,5 +552,54 @@
       "Sending the report even when a source did not arrive"
     ],
     "followUp": "One system changes a column name without telling you. What should happen on Monday?"
+  },
+  {
+    "id": "q-analyst-guesstimate-tea",
+    "roles": [
+      "Data Analyst"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Statistics",
+      "Communication"
+    ],
+    "question": "How many cups of tea are sold in Bengaluru on one day?",
+    "strong": [
+      "Says first what counts: tea bought at stalls, canteens and restaurants, not tea made at home",
+      "Breaks it down: about 14 million people, perhaps 40% buy tea on a given day, about 1.5 cups each, so roughly 8 million cups",
+      "Checks it from the other side: if a stall sells 300 cups a day and stalls sell half of it, that needs about 14,000 stalls, or one for every 1,000 people",
+      "Names the shakiest guess, here the 40%, and how it could be checked, for example with a count at a few offices",
+      "Uses round numbers and gives a range at the end, such as 5 to 12 million"
+    ],
+    "mistakes": [
+      "Giving one number with no steps behind it",
+      "Working with exact figures such as 13,608,000, which hides that everything is a guess"
+    ],
+    "followUp": "Your two ways of counting differ by a factor of three. What do you do?"
+  },
+  {
+    "id": "q-analyst-guesstimate-autos",
+    "roles": [
+      "Data Analyst"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Statistics",
+      "Communication"
+    ],
+    "question": "How many auto-rickshaw rides take place in Pune on a working day?",
+    "strong": [
+      "Chooses one way in: from the riders, or from the autos",
+      "From the autos: perhaps 80,000 on the road, 12 rides each, so about 1 million rides",
+      "From the riders: 7 million people, one in ten takes an auto, 1.5 rides each, so again about 1 million",
+      "Says what was left out, such as shared autos, rain and weekends, and in which direction each would move the answer"
+    ],
+    "mistakes": [
+      "Mixing up people and rides",
+      "Changing the guesses until both ways agree, instead of asking why they differ"
+    ],
+    "followUp": "Which single fact would you look up to improve your answer the most?"
   }
 ]

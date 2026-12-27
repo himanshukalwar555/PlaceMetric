@@ -1,0 +1,577 @@
+[
+  {
+    "id": "q-fullstack-where-validate",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "TypeScript",
+      "REST APIs"
+    ],
+    "question": "A form checks that the price is above zero. Do you still check it on the server, and in the database?",
+    "strong": [
+      "The check in the browser helps the person, but anybody can send a request without your page",
+      "The server is the one that decides, and answers with an error that the form can show",
+      "A constraint in the database catches mistakes in any code that writes to it",
+      "One schema shared by browser and server keeps the rules the same"
+    ],
+    "mistakes": [
+      "Trusting the browser because the button is disabled",
+      "Writing the same rule three times by hand until they differ"
+    ],
+    "followUp": "The two sides are released at different times. What can go wrong with a shared schema?"
+  },
+  {
+    "id": "q-fullstack-session-token",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Node.js",
+      "Security"
+    ],
+    "question": "How does a server know who is sending a request after the person has signed in?",
+    "strong": [
+      "With a session: a random id in a cookie, and the data on the server, so it can be ended at any time",
+      "With a signed token: the server checks the signature and needs no lookup, but it stays valid until it expires",
+      "The cookie should be closed to scripts, sent only over HTTPS and limited to your site",
+      "Every request also checks what this person may do, not only who it is"
+    ],
+    "mistakes": [
+      "Saying that a signed token is encrypted: anybody can read it",
+      "Checking permissions only by hiding buttons"
+    ],
+    "followUp": "Somebody reports a stolen phone. How do you sign that phone out?"
+  },
+  {
+    "id": "q-fullstack-own-data",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL",
+      "Security"
+    ],
+    "question": "The address /orders/1042 shows an order. What stops me from typing 1043 and seeing somebody else's?",
+    "strong": [
+      "The query asks for the order with this id and this user, with the user taken from the session",
+      "If nothing is found, the answer is 404, so that nobody learns which orders exist",
+      "Ids that are hard to guess help a little, but do not replace the check",
+      "A test signs in as one person and asks for the data of another"
+    ],
+    "mistakes": [
+      "Taking the user id from the request",
+      "Checking it on the page but not in the API"
+    ],
+    "followUp": "How do you make sure that nobody on the team forgets this check in a new endpoint?"
+  },
+  {
+    "id": "q-fullstack-sql-injection",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL",
+      "Security"
+    ],
+    "question": "What is SQL injection, and how do you prevent it?",
+    "strong": [
+      "Text from a person becomes part of the command, so they can read or change data that is not theirs",
+      "Prevents it by sending values separately from the query, as parameters, which most libraries do by default",
+      "Names of columns for sorting cannot be parameters, so they come from a fixed list",
+      "The account that the app uses in the database has only the rights that it needs"
+    ],
+    "mistakes": [
+      "Removing quotes from the text by hand",
+      "Believing that a library protects you even when you build raw queries by joining text"
+    ],
+    "followUp": "Where else can text from a person become code?"
+  },
+  {
+    "id": "q-fullstack-n-plus-one",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL",
+      "Node.js"
+    ],
+    "question": "A page with 50 posts sends 51 queries to the database. What is happening, and how do you fix it?",
+    "strong": [
+      "One query fetches the posts, then one more runs for the author of each",
+      "Fix it with a join, or with one second query for all authors at once",
+      "It is easy to miss with little test data, so count or log the queries",
+      "Does not fetch more columns than the page shows"
+    ],
+    "mistakes": [
+      "Adding a cache and leaving the loop as it is",
+      "Running the 50 queries at the same time and calling it solved"
+    ],
+    "followUp": "The posts also need their latest three comments each. How do you load those?"
+  },
+  {
+    "id": "q-fullstack-node-event-loop",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Node.js"
+    ],
+    "question": "Node.js runs your JavaScript in one thread. How can it still serve many people at once?",
+    "strong": [
+      "Most requests wait for a database or a network, and Node.js serves others in the meantime",
+      "A long calculation blocks everybody, so it goes to a worker or a queue",
+      "Several processes or servers use several processor cores, so sessions must not live in the memory of one"
+    ],
+    "mistakes": [
+      "Saying that await starts a new thread",
+      "Using functions that block, such as reading a file synchronously, in a request"
+    ],
+    "followUp": "What happens to people who are connected while you release a new version?"
+  },
+  {
+    "id": "q-fullstack-express-errors",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Node.js",
+      "Express"
+    ],
+    "question": "How do you handle errors in a Node.js API so that people get a useful answer and you get useful logs?",
+    "strong": [
+      "One place turns errors into answers: known ones with a clear code, unknown ones as a plain 500",
+      "Logs hold the details with an id for the request; the person sees the id but never the stack trace",
+      "Leaves passwords and personal data out of the logs",
+      "Does not catch an error only to ignore it"
+    ],
+    "mistakes": [
+      "Repeating try and catch with a different answer in every route",
+      "Sending the text of a database error to the browser"
+    ],
+    "followUp": "A request fails after half of its changes are saved. How do you avoid that state?"
+  },
+  {
+    "id": "q-fullstack-react-data",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "React",
+      "REST APIs"
+    ],
+    "question": "How do you load and update data from your API in a React app?",
+    "strong": [
+      "Treats it as a copy: it can be out of date, so decide when to load it again",
+      "Handles loading, failure and an empty result for each part",
+      "After a change, updates the copy or loads it again, so that the list and the detail agree",
+      "Knows that a library or the framework does much of this, and what it does"
+    ],
+    "mistakes": [
+      "An effect with fetch in every component and no error handling",
+      "Showing a success message before the server has answered, with no way back"
+    ],
+    "followUp": "You show a \"like\" at once, before the server confirms it. What do you do if it fails?"
+  },
+  {
+    "id": "q-fullstack-ssr-csr",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Next.js",
+      "React"
+    ],
+    "question": "What is the difference between rendering a page on the server and in the browser, and when do you choose which?",
+    "strong": [
+      "On the server the first page comes with its content, which helps slow phones and search engines",
+      "In the browser it feels quick after the first load, and suits tools behind a login",
+      "Pages that are the same for everybody can be built once and served from a cache",
+      "One app can mix these, page by page"
+    ],
+    "mistakes": [
+      "Saying that one of them is always faster",
+      "Showing one person's data from a shared cache"
+    ],
+    "followUp": "The server and the browser render a different time of day. What happens, and how do you fix it?"
+  },
+  {
+    "id": "q-fullstack-react-form",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "React",
+      "JavaScript"
+    ],
+    "question": "Build a form with ten fields in React. How do you organise its state and its errors?",
+    "strong": [
+      "One object or a form library, not ten unrelated variables",
+      "Checks on leaving a field or on sending, and shows each error at its field",
+      "Turns off the send button while sending, and lets the server refuse a repeat as well",
+      "Keeps the values if sending fails"
+    ],
+    "mistakes": [
+      "Clearing the form on an error",
+      "Preventing double orders only with the disabled button"
+    ],
+    "followUp": "The form gets longer and is split into three steps. Where do you keep the unfinished data?"
+  },
+  {
+    "id": "q-fullstack-ts-api-types",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "TypeScript",
+      "REST APIs"
+    ],
+    "question": "How do you make sure that the types in the browser match what the server really sends?",
+    "strong": [
+      "Types are only a promise, so checks the answer at the border with a schema",
+      "Shares types from one place, or creates them from the description of the API",
+      "Notices a mismatch in a test or in the build, before people do"
+    ],
+    "mistakes": [
+      "Casting the answer to a type and trusting it",
+      "Copying the types by hand into both projects"
+    ],
+    "followUp": "A mobile app that you cannot update uses the same API. What changes?"
+  },
+  {
+    "id": "q-fullstack-js-copy",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "JavaScript",
+      "React"
+    ],
+    "question": "You change one item in an array in React state, and the page does not update. Why?",
+    "strong": [
+      "The array was changed in place, so React sees the same object as before",
+      "Makes a new array with the changed item, for example with map",
+      "Spreading copies only the first level; objects inside are still shared"
+    ],
+    "mistakes": [
+      "Forcing a render with a counter",
+      "Copying the whole state deeply after every key press"
+    ],
+    "followUp": "Why does the same mistake sometimes seem to work?"
+  },
+  {
+    "id": "q-fullstack-sql-schema",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "SQL",
+      "PostgreSQL"
+    ],
+    "question": "Design the tables for a blog with users, posts, tags and comments.",
+    "strong": [
+      "Posts and comments point to their author with a foreign key",
+      "Posts and tags need a table between them, because each has many of the other",
+      "Says what happens to comments when a user is deleted",
+      "Indexes on the columns that pages filter and sort by"
+    ],
+    "mistakes": [
+      "Storing tags as text with commas in one column",
+      "Leaving out dates and deletions until somebody asks"
+    ],
+    "followUp": "Now posts can be drafts and can be changed after publishing. What do you add?"
+  },
+  {
+    "id": "q-fullstack-git-flow",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Git"
+    ],
+    "question": "Describe how a change of yours gets from your computer to the people who use the app.",
+    "strong": [
+      "A small branch, commits that explain why, and a pull request that somebody reviews",
+      "Tests and checks run by themselves before it can be merged",
+      "The release happens by script, and a quick way back is ready",
+      "Changes to the database go out in steps that work with the old and the new code"
+    ],
+    "mistakes": [
+      "Pushing to main and copying files to the server",
+      "A branch that lives for a month"
+    ],
+    "followUp": "The new version needs a renamed column. In which steps do you release that?"
+  },
+  {
+    "id": "q-fullstack-docker-compose",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Docker"
+    ],
+    "question": "A new colleague needs a whole day to get your project running. How do you improve that?",
+    "strong": [
+      "One command starts the app and its database, for example with Docker Compose",
+      "A sample file lists all settings, without real secrets",
+      "Test data is created by a script",
+      "Lets the next newcomer try the instructions, and fixes what fails"
+    ],
+    "mistakes": [
+      "Sending your own settings file with real passwords",
+      "A long document that nobody updates"
+    ],
+    "followUp": "The app in the container cannot reach the database on \"localhost\". Why?"
+  },
+  {
+    "id": "q-fullstack-testing-levels",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Unit Testing",
+      "End-to-end Testing"
+    ],
+    "question": "You have one day to add tests to an app that has none. Where do you start?",
+    "strong": [
+      "With what hurts most if it breaks: signing in, paying, saving",
+      "A few tests through the real browser and API for those paths first",
+      "Unit tests for logic with many cases, such as prices",
+      "Runs them on every push, because tests that nobody runs are lost"
+    ],
+    "mistakes": [
+      "Testing the easy helper functions first to raise the coverage",
+      "Tests that need a certain order or the data of yesterday"
+    ],
+    "followUp": "One of these tests is slow and sometimes fails. Do you delete it?"
+  },
+  {
+    "id": "q-fullstack-design-todo-shared",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "System Design",
+      "SQL",
+      "React"
+    ],
+    "question": "Design a shopping list that a family shares on their phones.",
+    "strong": [
+      "Asks who may invite, see and change a list",
+      "Tables for lists, members and items, and every request checks that you are a member",
+      "Decides how changes reach the others: asking every few seconds is fine to begin with",
+      "Ticking an item twice must be harmless"
+    ],
+    "mistakes": [
+      "Starting with technology instead of who uses it",
+      "Sending the whole list for every change, so that the last one wins and others are lost"
+    ],
+    "followUp": "Two people edit the same item in a shop with no signal. What happens later?"
+  },
+  {
+    "id": "q-fullstack-design-comments",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "SQL"
+    ],
+    "question": "Design comments with replies for a news site.",
+    "strong": [
+      "A comment points to its article and, if it is a reply, to its parent",
+      "Limits the depth, or shows deeper replies on request",
+      "Loads the first page of comments with the article and the rest later",
+      "Plans for reports, hiding and spam from the first day"
+    ],
+    "mistakes": [
+      "One query for every level of replies",
+      "Printing comments as HTML, which lets people run scripts on your page"
+    ],
+    "followUp": "One article gets 50,000 comments in an hour. What breaks first?"
+  },
+  {
+    "id": "q-fullstack-design-checkout",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "REST APIs",
+      "SQL"
+    ],
+    "question": "Design the checkout of a small online shop that uses an outside payment service.",
+    "strong": [
+      "The server works out the price again; it never takes it from the browser",
+      "Creates an order that waits for payment, then trusts the message from the payment service, not the return page",
+      "Checks the signature of that message, and treats a repeated one as already done",
+      "Decides when stock is reserved and when it is released"
+    ],
+    "mistakes": [
+      "Marking the order as paid because the browser came back to the thank-you page",
+      "Storing card numbers yourself"
+    ],
+    "followUp": "The payment service is down for ten minutes on a sale day. What do people see?"
+  },
+  {
+    "id": "q-fullstack-design-chat",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Node.js",
+      "React"
+    ],
+    "question": "Design the support chat on a company website.",
+    "strong": [
+      "Messages are saved first and then passed on, so nothing is lost if a connection drops",
+      "An open connection for live messages, and loading the missed ones after a break",
+      "With several servers, a shared channel passes messages between them",
+      "Shows whether a message was sent, and what happens outside office hours"
+    ],
+    "mistakes": [
+      "Keeping the messages only in the memory of the server",
+      "Forgetting that a visitor may have two tabs open"
+    ],
+    "followUp": "An agent wants to see what the visitor is typing before it is sent. What do you say?"
+  },
+  {
+    "id": "q-fullstack-design-upload",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Node.js",
+      "Security"
+    ],
+    "question": "Design profile pictures: upload, crop and show them all over the app.",
+    "strong": [
+      "Checks type and size on the server by looking at the content, not at the file name",
+      "Stores files in file storage and only the address in the database",
+      "Makes a few sizes, and serves them through a cache near the visitor",
+      "Uses a new address for each new picture, so that old ones do not stay in caches"
+    ],
+    "mistakes": [
+      "Storing pictures as text in the database",
+      "Serving the original of 8 MB in a list of 50 people"
+    ],
+    "followUp": "Somebody uploads a picture that is not allowed. How is it found and removed?"
+  },
+  {
+    "id": "q-fullstack-design-roles",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "SQL",
+      "Security"
+    ],
+    "question": "Your app for schools needs teachers, students, parents and administrators with different rights. How do you design that?",
+    "strong": [
+      "Asks for real sentences: a parent sees the marks of their own child, a teacher those of their classes",
+      "Sees that the rights depend on the relation to the data, not only on the role",
+      "Checks them in one place on the server, and uses the same rules to hide buttons",
+      "Keeps a record of who saw or changed marks"
+    ],
+    "mistakes": [
+      "One field \"role\" and ifs spread through the whole code",
+      "Letting an administrator do everything with no record"
+    ],
+    "followUp": "A teacher is also a parent at the same school. Does your design hold?"
+  },
+  {
+    "id": "q-fullstack-design-search",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "PostgreSQL"
+    ],
+    "question": "Add a search to a shop with 100,000 products.",
+    "strong": [
+      "Starts with the full-text search of the database, which is enough for this size",
+      "Handles typing mistakes, singular and plural, and words from other languages that customers use",
+      "Orders by how well it fits and by what can be delivered",
+      "Looks at searches with no result to improve it"
+    ],
+    "mistakes": [
+      "Starting with a separate search cluster on the first day",
+      "\"like '%word%'\" without knowing that a normal index does not help there"
+    ],
+    "followUp": "When would you move to a separate search engine?"
+  },
+  {
+    "id": "q-fullstack-debug-production",
+    "roles": [
+      "Full-Stack Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving",
+      "Observability"
+    ],
+    "question": "One customer writes: \"The page does not work.\" Everything works for you. How do you go on?",
+    "strong": [
+      "Asks what they did, what they saw, when, and on which device",
+      "Looks in the logs for that person and time, and follows the request by its id",
+      "Tries it with their kind of data: a long name, an old account, no orders",
+      "After fixing it, adds a test and checks who else was affected"
+    ],
+    "mistakes": [
+      "Asking the customer to clear the cache and closing the case",
+      "Testing only with your own administrator account"
+    ],
+    "followUp": "You cannot reproduce it at all. What do you add so that you know more next time?"
+  }
+]

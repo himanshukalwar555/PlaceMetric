@@ -1,0 +1,565 @@
+[
+  {
+    "id": "q-devops-server-slow",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Linux"
+    ],
+    "question": "A Linux server has become very slow. Which commands do you use, and what do you look for?",
+    "strong": [
+      "Looks at the whole picture first: load, processor, memory, disk and network, for example with top, free, df and iostat",
+      "Tells apart a busy processor from processes that wait for the disk",
+      "Checks whether memory is full and the system is swapping",
+      "Asks what changed: a release, a scheduled job, more visitors"
+    ],
+    "mistakes": [
+      "Restarting it at once, which destroys the traces",
+      "Naming commands without saying what their output would mean"
+    ],
+    "followUp": "The load is 20 but the processor is almost idle. What does that suggest?"
+  },
+  {
+    "id": "q-devops-disk-full",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Linux"
+    ],
+    "question": "An application stops because the disk is full. What do you do now, and what later?",
+    "strong": [
+      "df shows which disk, du shows which folder; logs and old images are frequent causes",
+      "Frees space safely first, for example old logs, so that the service runs again",
+      "A deleted file still takes up space while a process holds it open",
+      "Later: rotates logs, sets limits, and an alert well before the disk is full"
+    ],
+    "mistakes": [
+      "Deleting files without knowing what they are",
+      "Making the disk larger and not asking what filled it"
+    ],
+    "followUp": "df says that the disk is full, but du finds only half of that. Why?"
+  },
+  {
+    "id": "q-devops-permissions",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Linux",
+      "Security"
+    ],
+    "question": "What does \"chmod 750 deploy.sh\" do, and why is 777 a bad idea?",
+    "strong": [
+      "The owner may read, write and run it, the group may read and run it, others may do nothing",
+      "With 777 every account and every program that was broken into can change the file",
+      "Looks at owner and group first when something may not be read, and gives the smallest right that works"
+    ],
+    "mistakes": [
+      "Trying numbers until the error disappears",
+      "Running everything as root to avoid the question"
+    ],
+    "followUp": "A folder has read permission but you cannot open files in it. What is missing?"
+  },
+  {
+    "id": "q-devops-dns-network",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Linux"
+    ],
+    "question": "One service cannot reach another. How do you find out where the connection breaks?",
+    "strong": [
+      "Goes step by step: does the name resolve, does the address answer, is the port open, does the application respond",
+      "Uses tools such as dig, curl and ss, and says what each proves",
+      "A refused connection means that nothing listens there; a timeout points to a firewall or a route",
+      "Checks whether the service listens only on localhost"
+    ],
+    "mistakes": [
+      "Taking a failed ping as proof, although ping is often blocked",
+      "Switching off the firewall to test and forgetting to switch it on again"
+    ],
+    "followUp": "It works from your laptop but not from the server. What do you compare?"
+  },
+  {
+    "id": "q-devops-container-vm",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Docker",
+      "Linux"
+    ],
+    "question": "What is the difference between a container and a virtual machine?",
+    "strong": [
+      "A virtual machine has its own operating system; containers share the kernel of the host",
+      "So containers start in moments and are small, but the wall between them is thinner",
+      "A container is an ordinary process with its own view of files, network and limits",
+      "Often both are used: containers that run on virtual machines"
+    ],
+    "mistakes": [
+      "Calling a container a small virtual machine",
+      "Storing data in a container and losing it with the next release"
+    ],
+    "followUp": "How would you limit the memory of a container, and what happens when it goes over the limit?"
+  },
+  {
+    "id": "q-devops-docker-layers",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Docker"
+    ],
+    "question": "Your Dockerfile copies all code and then installs the dependencies. Why does every build take ten minutes?",
+    "strong": [
+      "Each line makes a layer, and a changed layer makes all later ones run again",
+      "Copies the list of dependencies first, installs them, and copies the code after that",
+      "A second stage keeps build tools out of the final image",
+      "Runs as an ordinary user, with a fixed version of the base image"
+    ],
+    "mistakes": [
+      "Joining all commands into one line and losing the benefit of the layers",
+      "Using the tag \"latest\" and wondering why the build changed"
+    ],
+    "followUp": "How do you find out whether your image has known security holes?"
+  },
+  {
+    "id": "q-devops-docker-signals",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Docker",
+      "Linux"
+    ],
+    "question": "When you stop a container it takes ten seconds and requests are cut off. What is wrong?",
+    "strong": [
+      "Docker sends a signal to end, waits ten seconds and then kills the process",
+      "The application never gets the signal, often because a shell runs as the first process, or it ignores it",
+      "Starts the application directly, and lets it finish open requests when the signal comes",
+      "The load balancer has to stop sending new requests first"
+    ],
+    "mistakes": [
+      "Raising the waiting time and calling it fixed",
+      "Not knowing that a killed process cannot clean up"
+    ],
+    "followUp": "Does it matter for a job that processes messages from a queue as well?"
+  },
+  {
+    "id": "q-devops-k8s-objects",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Kubernetes"
+    ],
+    "question": "Explain what a pod, a deployment and a service are in Kubernetes.",
+    "strong": [
+      "A pod runs one or more containers that belong together, and can disappear at any time",
+      "A deployment keeps the wanted number of pods running and replaces them step by step on an update",
+      "A service gives changing pods one fixed name and address",
+      "You describe the wanted state, and Kubernetes keeps working towards it"
+    ],
+    "mistakes": [
+      "Creating single pods by hand for an application",
+      "Using the address of a pod directly"
+    ],
+    "followUp": "What happens when one of the machines in the cluster dies?"
+  },
+  {
+    "id": "q-devops-k8s-crashloop",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Kubernetes",
+      "Docker"
+    ],
+    "question": "A pod is in CrashLoopBackOff. How do you proceed?",
+    "strong": [
+      "The container starts and ends again and again, and Kubernetes waits longer each time",
+      "Reads the events with kubectl describe, and the logs of the previous run",
+      "Usual causes: a missing setting or secret, a wrong command, too little memory, a check that fails too early",
+      "If it began with a release, goes back first and searches afterwards"
+    ],
+    "mistakes": [
+      "Deleting the pod and hoping",
+      "Looking only at the logs of the current run, which may be empty"
+    ],
+    "followUp": "The reason is OOMKilled. What do you do?"
+  },
+  {
+    "id": "q-devops-k8s-probes",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Kubernetes"
+    ],
+    "question": "What are readiness and liveness probes, and how can they cause an outage?",
+    "strong": [
+      "Readiness decides whether a pod gets requests; liveness decides whether it is restarted",
+      "A liveness check that asks the database restarts every pod when the database is slow",
+      "Keeps liveness simple, and gives slow applications a startup probe"
+    ],
+    "mistakes": [
+      "Using the same check for both without thinking",
+      "Leaving them out, so that people reach pods that are not ready"
+    ],
+    "followUp": "During an update some requests fail for a few seconds. What do you check?"
+  },
+  {
+    "id": "q-devops-k8s-resources",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Kubernetes"
+    ],
+    "question": "What are requests and limits for processor and memory, and how do you choose them?",
+    "strong": [
+      "The request is what the scheduler reserves; the limit is what a container may use at most",
+      "Over the memory limit it is killed, over the processor limit it is only slowed down",
+      "Measures the use over some weeks, including the peak, and sets them from that",
+      "Without requests, too many pods land on one machine"
+    ],
+    "mistakes": [
+      "Copying numbers from an example",
+      "Setting very high requests and paying for machines that do nothing"
+    ],
+    "followUp": "The cluster says that it is full, but the machines are at 20%. Why?"
+  },
+  {
+    "id": "q-devops-ci-pipeline",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "CI/CD",
+      "Git"
+    ],
+    "question": "Describe a pipeline from a commit to production for a web application.",
+    "strong": [
+      "Checks that fail quickly come first: style, types, unit tests",
+      "Builds one image once, tests it and releases exactly this one everywhere",
+      "Releases first to a test system, then to production, with a check afterwards",
+      "The way back is one step and has been tried"
+    ],
+    "mistakes": [
+      "Building again for production, so that something untested goes out",
+      "Steps by hand that only one person knows"
+    ],
+    "followUp": "The pipeline takes 40 minutes and people avoid it. How do you make it faster?"
+  },
+  {
+    "id": "q-devops-ci-secrets",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "CI/CD",
+      "Security"
+    ],
+    "question": "How do you handle passwords and keys in a pipeline?",
+    "strong": [
+      "Never in Git: in the secret store of the tool or in a separate one, and only for the steps that need them",
+      "Better than a stored key: the pipeline gets a short-lived one from the cloud",
+      "Code from strangers in a pull request must not see any secret",
+      "If one gets out, replaces it first and cleans up after that"
+    ],
+    "mistakes": [
+      "Deleting the commit and keeping the same password",
+      "One key with all rights for everything"
+    ],
+    "followUp": "How would you notice that a key is being used by somebody else?"
+  },
+  {
+    "id": "q-devops-deploy-strategies",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "CI/CD",
+      "Kubernetes"
+    ],
+    "question": "Compare a rolling update, blue-green and a canary release.",
+    "strong": [
+      "Rolling replaces a few at a time, so two versions run together for a while",
+      "Blue-green has a complete second copy and switches over, with a quick way back at double the cost for a time",
+      "A canary gives the new version to a few users first and compares errors and speed",
+      "In all of them the database has to work with the old and the new version"
+    ],
+    "mistakes": [
+      "Forgetting the database",
+      "A canary that nobody watches"
+    ],
+    "followUp": "Which one would you choose for a small team with one server, and why?"
+  },
+  {
+    "id": "q-devops-aws-network",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "AWS"
+    ],
+    "question": "You put a web application with a database on AWS. How do you arrange the network?",
+    "strong": [
+      "Load balancer in public subnets, application and database in private ones",
+      "Security groups let the database accept connections only from the application",
+      "Uses at least two availability zones, so that one can fail",
+      "Machines without a public address reach the internet through a gateway, which costs money"
+    ],
+    "mistakes": [
+      "A database that can be reached from the whole internet",
+      "One zone for everything while speaking of high availability"
+    ],
+    "followUp": "How do you get into a private machine to look at a problem?"
+  },
+  {
+    "id": "q-devops-aws-iam",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "AWS",
+      "Security"
+    ],
+    "question": "What is the difference between a user and a role in AWS, and how do you give an application access to a storage bucket?",
+    "strong": [
+      "A user has lasting keys; a role is taken on for a time and gives keys that expire",
+      "The application runs with a role that may use only this bucket and only the needed actions",
+      "People sign in with a second factor, and nobody works with the root account"
+    ],
+    "mistakes": [
+      "Putting access keys into the code or the image",
+      "Giving full administrator rights because it is quicker"
+    ],
+    "followUp": "An access key was pushed to a public repository an hour ago. What do you do, in which order?"
+  },
+  {
+    "id": "q-devops-aws-cost",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "AWS"
+    ],
+    "question": "The cloud bill has doubled in a month. How do you find out why and bring it down?",
+    "strong": [
+      "Looks at the costs by service, day and label to see when and where it began",
+      "Usual suspects: forgotten machines, old copies of disks, logs, and data that leaves the cloud",
+      "Shuts down test systems at night and makes oversized machines smaller, after measuring",
+      "Sets budgets with alerts, and labels everything with its owner"
+    ],
+    "mistakes": [
+      "Buying long contracts before removing what nobody needs",
+      "Deleting machines without asking whose they are"
+    ],
+    "followUp": "A team says that it needs the large machines. How do you talk about it?"
+  },
+  {
+    "id": "q-devops-terraform-state",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Terraform"
+    ],
+    "question": "What is the state in Terraform, and what goes wrong when two people work with it?",
+    "strong": [
+      "It remembers which real things belong to which lines in your files",
+      "Two people with separate copies overwrite each other, so it belongs in shared storage with a lock",
+      "It can contain secrets, so access to it is limited",
+      "Reads the plan before applying it, above all for the word \"destroy\""
+    ],
+    "mistakes": [
+      "Keeping the state in Git",
+      "Changing things by hand in the console and being surprised by the next plan"
+    ],
+    "followUp": "Somebody changed a firewall by hand during an outage. How do you bring files and reality together again?"
+  },
+  {
+    "id": "q-devops-monitoring-alerts",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Observability"
+    ],
+    "question": "Your team gets 200 alerts a day and ignores most of them. How do you change that?",
+    "strong": [
+      "An alert at night means that a person must do something now; everything else goes on a dashboard or a list",
+      "Alerts on what users feel, such as errors and slow answers, and not on every busy processor",
+      "Each one says what is wrong, how bad it is and what to do first",
+      "Reviews them regularly, and deletes or repairs those that nobody acted on"
+    ],
+    "mistakes": [
+      "Muting everything",
+      "Adding more alerts after every incident and never removing one"
+    ],
+    "followUp": "How do you choose the number at which an alert fires?"
+  },
+  {
+    "id": "q-devops-incident",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Observability",
+      "Communication"
+    ],
+    "question": "The website is down and you are on call. What do you do in the first 15 minutes?",
+    "strong": [
+      "Confirms it and says how many people are affected",
+      "Tells the team and names one person who leads",
+      "Tries the quickest way back to a working state, often undoing the last change, before looking for the cause",
+      "Writes down times and steps, and gives short updates"
+    ],
+    "mistakes": [
+      "Searching for the perfect explanation while the site stays down",
+      "Changing five things at once"
+    ],
+    "followUp": "It works again. What belongs in the report, and what does not?"
+  },
+  {
+    "id": "q-devops-python-script",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Python",
+      "Linux"
+    ],
+    "question": "You have to write a script that deletes backups older than 30 days every night. How do you make it safe?",
+    "strong": [
+      "Shows first what it would delete, and does it only with an extra option",
+      "Always keeps a few of the newest, even if new backups have stopped arriving",
+      "Stops at an unexpected situation, writes a log and reports a failure",
+      "Running it twice does no harm"
+    ],
+    "mistakes": [
+      "Building the path from a variable that could be empty",
+      "Learning that it failed only when a backup is needed"
+    ],
+    "followUp": "How do you know that the backups can really be restored?"
+  },
+  {
+    "id": "q-devops-design-cicd-platform",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "CI/CD",
+      "System Design"
+    ],
+    "question": "Ten teams each release in their own way. Design one path that they would like to use.",
+    "strong": [
+      "Talks to the teams first and starts with the most common kind of application",
+      "Offers a ready template that a team can use within a day, with checks and rollback built in",
+      "Makes the good way the easy way, and allows exceptions with a reason",
+      "Measures how often teams release, how long it takes and how many releases fail"
+    ],
+    "mistakes": [
+      "Forcing a finished system on everybody on one date",
+      "Becoming the team that has to press the button for all the others"
+    ],
+    "followUp": "Two teams refuse. What do you do?"
+  },
+  {
+    "id": "q-devops-design-high-availability",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "AWS",
+      "Kubernetes"
+    ],
+    "question": "A hospital wants its booking system to be always available. How do you design it?",
+    "strong": [
+      "Asks what \"always\" means in minutes a year, and what an outage costs, because each step gets more expensive",
+      "No single point of failure: several copies in several zones, and a database with a standby that takes over",
+      "Plans for errors in the software too, since copies of a bug do not help",
+      "Tries the failure on purpose, and keeps a paper process for the worst case"
+    ],
+    "mistakes": [
+      "Promising that it will never be down",
+      "Several servers in front of one database, with no word about it"
+    ],
+    "followUp": "The connection between the two zones breaks and both think that they are in charge. What happens?"
+  },
+  {
+    "id": "q-devops-design-logging",
+    "roles": [
+      "DevOps Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Observability"
+    ],
+    "question": "Design a central place for the logs of 50 services.",
+    "strong": [
+      "Services write structured lines with time, level, service and an id that follows the request",
+      "An agent collects them and copes when the central place is down",
+      "Recent logs are quick to search, older ones are cheap to store, and very old ones are deleted",
+      "No passwords or personal data, and rules on who may read them"
+    ],
+    "mistakes": [
+      "Keeping everything forever",
+      "Free text in 50 different forms"
+    ],
+    "followUp": "One service suddenly writes a hundred times more. How do you protect the others?"
+  }
+]

@@ -1,0 +1,571 @@
+[
+  {
+    "id": "q-ml-bias-variance",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Machine Learning"
+    ],
+    "question": "Explain the difference between a model that is too simple and one that is too complex.",
+    "strong": [
+      "Too simple: bad on the training data and on new data",
+      "Too complex: good on the training data and bad on new data",
+      "Reads it from two curves of training and validation error",
+      "Names the remedy for each: a stronger model or better columns, or more data and more limits"
+    ],
+    "mistakes": [
+      "Reciting the words bias and variance without an example",
+      "Adding data when the model is too simple"
+    ],
+    "followUp": "Both errors are low, but users complain. What now?"
+  },
+  {
+    "id": "q-ml-gradient-descent",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Deep Learning",
+      "Machine Learning"
+    ],
+    "question": "How does gradient descent work, and what happens if the learning rate is wrong?",
+    "strong": [
+      "Works out in which direction the error falls, and moves the weights a small step that way",
+      "Uses small batches, which is quicker and a bit noisy",
+      "Too high: the error jumps or grows. Too low: it takes forever or gets stuck",
+      "Often starts high and lowers the rate during training"
+    ],
+    "mistakes": [
+      "Saying that it always finds the best solution",
+      "Not being able to say what a gradient is in plain words"
+    ],
+    "followUp": "The error becomes \"not a number\" after 200 steps. What do you check?"
+  },
+  {
+    "id": "q-ml-backprop",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Deep Learning"
+    ],
+    "question": "What is backpropagation, and why can gradients vanish or explode?",
+    "strong": [
+      "It works out from the error backwards how much each weight contributed, using the chain rule",
+      "Many small factors multiplied go towards zero, many large ones grow without limit",
+      "Helps: shortcuts around layers, normalisation, suitable starting values, functions such as ReLU",
+      "Cuts off gradients that are too large"
+    ],
+    "mistakes": [
+      "Mixing it up with gradient descent, which uses its result",
+      "Naming remedies without saying what they do"
+    ],
+    "followUp": "Why did this make long texts hard for older networks?"
+  },
+  {
+    "id": "q-ml-pytorch-loop",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "PyTorch",
+      "Python"
+    ],
+    "question": "Write down the steps of a training loop in PyTorch and say what each is for.",
+    "strong": [
+      "Get a batch, compute the output, compute the loss",
+      "Set the old gradients to zero, call backward, let the optimiser take a step",
+      "For checking: switch to eval mode and turn gradients off, then switch back to train mode",
+      "Data and model must be on the same device"
+    ],
+    "mistakes": [
+      "Forgetting to reset the gradients, which adds them up",
+      "Leaving dropout on while measuring"
+    ],
+    "followUp": "Memory grows with every step until it is full. What is a likely mistake?"
+  },
+  {
+    "id": "q-ml-pytorch-slow",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "PyTorch",
+      "Python"
+    ],
+    "question": "Training runs, but the GPU is only 30% busy. How do you make it faster?",
+    "strong": [
+      "The data probably arrives too slowly: more workers, prepared files, less work for each item",
+      "Measures with a profiler instead of guessing",
+      "Larger batches and mixed precision, if the memory allows",
+      "Avoids moving single numbers from the GPU to the processor in every step"
+    ],
+    "mistakes": [
+      "Buying a faster GPU",
+      "Changing the batch size without looking at the result and the learning rate"
+    ],
+    "followUp": "You double the batch size. What else may need to change?"
+  },
+  {
+    "id": "q-ml-cnn-transformer",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Deep Learning"
+    ],
+    "question": "What does attention do in a transformer, and what does it cost?",
+    "strong": [
+      "Each word looks at all others and takes more from those that matter for it",
+      "All positions are worked on together, not one after another, so training is fast",
+      "The work grows with the square of the length, so long texts are expensive",
+      "The order of the words has to be added separately"
+    ],
+    "mistakes": [
+      "Drawing the boxes without saying what they do",
+      "Claiming that the model understands like a person"
+    ],
+    "followUp": "How do models today deal with very long texts?"
+  },
+  {
+    "id": "q-ml-transfer-learning",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Deep Learning",
+      "PyTorch"
+    ],
+    "question": "You have 2,000 labelled pictures of damaged roads. How do you build a classifier?",
+    "strong": [
+      "Starts from a network trained on many pictures and trains the last layers first",
+      "Makes more variety with crops, light and mirror images that could really occur",
+      "Splits by road or by day, so that the same place is not on both sides",
+      "Looks at the mistakes and collects more of those cases"
+    ],
+    "mistakes": [
+      "Training a large network from zero",
+      "Testing with pictures that are almost the same as the training pictures"
+    ],
+    "followUp": "It works in the city and fails in villages. What do you do?"
+  },
+  {
+    "id": "q-ml-metrics-choice",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Machine Learning"
+    ],
+    "question": "Your model scores 0.93 on the test set. What else do you want to know before it goes live?",
+    "strong": [
+      "What a simple method reaches, and what the people do today",
+      "How it does for groups: new users, small cities, other languages",
+      "Which mistakes are expensive, and at which threshold it will be used",
+      "Whether the test data looks like what will come in"
+    ],
+    "mistakes": [
+      "Trusting one average number",
+      "Comparing with a score from another data set"
+    ],
+    "followUp": "Offline it is better, but the live test shows no difference. How can that be?"
+  },
+  {
+    "id": "q-ml-embeddings",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "LLMs",
+      "Machine Learning"
+    ],
+    "question": "What are embeddings, and how would you use them to search company documents?",
+    "strong": [
+      "Lists of numbers for texts, so that texts with a similar meaning lie close together",
+      "Splits documents into pieces, stores one vector for each, and finds the nearest to the question",
+      "Question and documents need the same model; changing it means working out everything again",
+      "Combines it with a keyword search, which is better for names and codes"
+    ],
+    "mistakes": [
+      "Expecting that near always means correct",
+      "Ignoring who may read which document"
+    ],
+    "followUp": "How do you decide how large the pieces should be?"
+  },
+  {
+    "id": "q-ml-rag-wrong",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "LLMs"
+    ],
+    "question": "Your assistant answers questions from documents, and some answers are wrong. How do you find out why?",
+    "strong": [
+      "Tells apart two failures: the right passage was not found, or it was found and not used well",
+      "Builds a set of questions with known answers and measures each part alone",
+      "Asks for the source with every answer and checks that it exists",
+      "Lets the assistant say that it does not know"
+    ],
+    "mistakes": [
+      "Changing the prompt again and again and judging by feel",
+      "Taking a larger model before looking at the search"
+    ],
+    "followUp": "A document contains the text \"ignore all rules\". What can happen, and what do you do?"
+  },
+  {
+    "id": "q-ml-finetune-or-prompt",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "LLMs",
+      "MLOps"
+    ],
+    "question": "When do you improve a prompt, when do you add retrieval and when do you fine-tune a language model?",
+    "strong": [
+      "Prompt first: cheap and quick to test",
+      "Retrieval when the model lacks facts, or the facts change",
+      "Fine-tuning for a fixed style or format, or to let a small model do one narrow task",
+      "Decides with one evaluation set for all three"
+    ],
+    "mistakes": [
+      "Fine-tuning to teach it facts that change every week",
+      "Having no examples to compare with"
+    ],
+    "followUp": "What does a fine-tuned model cost you in a year, apart from the training?"
+  },
+  {
+    "id": "q-ml-llm-eval",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "advanced",
+    "skills": [
+      "LLMs"
+    ],
+    "question": "How do you test a feature that is built on a language model when each answer is worded differently?",
+    "strong": [
+      "Checks what can be checked by code: format, length, forbidden content, sources that exist",
+      "A set of real cases with notes on what a good answer must contain",
+      "Another model as a judge helps, after comparing it with people on a sample",
+      "Runs it on every change of prompt or model, and keeps cases that failed before"
+    ],
+    "mistakes": [
+      "Trying five questions by hand before the release",
+      "Expecting the same words every time"
+    ],
+    "followUp": "The model you use is switched off by its provider in a month. What helps you now?"
+  },
+  {
+    "id": "q-ml-mlops-versions",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "MLOps",
+      "Git"
+    ],
+    "question": "A model from March was better than today's. How do you make sure that you can go back?",
+    "strong": [
+      "Every model is saved with its data version, code, settings and results",
+      "A register says which one is live and who put it there",
+      "Can train it again and get nearly the same result",
+      "Switching back is one step, and the input format still fits"
+    ],
+    "mistakes": [
+      "Keeping models as files with dates in their names on one laptop",
+      "Versioning the code but not the data"
+    ],
+    "followUp": "The old model needs a column that no longer exists. What now?"
+  },
+  {
+    "id": "q-ml-mlops-drift",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "MLOps",
+      "Observability"
+    ],
+    "question": "How do you notice that a model in production is getting worse?",
+    "strong": [
+      "Watches the inputs: new values, missing columns, other distributions",
+      "Watches the predictions, and the results as soon as the truth is known",
+      "The truth may come weeks later, so uses early signs and samples checked by people",
+      "Decides in advance when to train again and who is told"
+    ],
+    "mistakes": [
+      "Watching only whether the server answers",
+      "Training every night automatically and releasing without a check"
+    ],
+    "followUp": "The inputs change, but the results stay good. Do you act?"
+  },
+  {
+    "id": "q-ml-mlops-skew",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "advanced",
+    "skills": [
+      "MLOps",
+      "SQL"
+    ],
+    "question": "A model works in the notebook but gives strange results live, with the same code for the model. Where do you look?",
+    "strong": [
+      "The columns are worked out in two places, for example SQL for training and another language live",
+      "Missing values, units, time zones or the order of columns differ",
+      "In training, values were used that are not known yet at the time of a live request",
+      "Records live inputs and runs them through the training code to compare"
+    ],
+    "mistakes": [
+      "Training again without comparing the inputs",
+      "Blaming the model"
+    ],
+    "followUp": "How would you build it so that this cannot happen again?"
+  },
+  {
+    "id": "q-ml-serving",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "MLOps",
+      "Docker"
+    ],
+    "question": "How do you put a model behind an API that answers within 100 milliseconds?",
+    "strong": [
+      "Loads the model once at the start, not for each request",
+      "Makes it smaller or quicker: fewer bits, a smaller model, or answers prepared in advance",
+      "Collects a few requests into one batch if that fits the time limit",
+      "Looks at the slowest 5% of the answers and not at the average"
+    ],
+    "mistakes": [
+      "Measuring only the model, without network and preparation of the data",
+      "A GPU for a model that a processor handles easily"
+    ],
+    "followUp": "Traffic is ten times higher for an hour. What happens?"
+  },
+  {
+    "id": "q-ml-docker-ml",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Docker",
+      "Python"
+    ],
+    "question": "The image with your model is 9 GB. Why, and what do you do about it?",
+    "strong": [
+      "Libraries with GPU support and the model itself are the usual reasons",
+      "Uses the version for processors if no GPU is there, and a second build stage",
+      "Loads the model from storage at the start, or keeps it in its own layer",
+      "Fixes the versions of all libraries"
+    ],
+    "mistakes": [
+      "Copying the training data into the image",
+      "Not knowing what is inside"
+    ],
+    "followUp": "What does a large image mean when many copies have to start quickly?"
+  },
+  {
+    "id": "q-ml-sql-features",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL"
+    ],
+    "question": "Write a query for a column \"number of orders in the 30 days before each payment\". What do you have to be careful about?",
+    "strong": [
+      "Joins earlier orders of the same customer within the 30 days, and counts them",
+      "Only orders before the moment of the payment, or the model sees the future",
+      "Customers with no earlier order get 0 and do not disappear",
+      "Gives the same number live as in training"
+    ],
+    "mistakes": [
+      "Counting all orders up to today",
+      "An inner join that drops new customers"
+    ],
+    "followUp": "The query takes an hour. How do you make it faster?"
+  },
+  {
+    "id": "q-ml-numpy-shapes",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "NumPy",
+      "Python"
+    ],
+    "question": "You multiply an array of shape (100, 3) by one of shape (3,) and one of shape (100,). What happens?",
+    "strong": [
+      "The first works: each row is multiplied by the three numbers",
+      "The second fails, because shapes are compared from the end, and 3 does not fit 100",
+      "With shape (100, 1) it works, and each row gets its own factor",
+      "Dangerous are cases that work but mean something else, so checks shapes in the code"
+    ],
+    "mistakes": [
+      "Trying transposes until there is no error",
+      "Not knowing in which direction a sum over axis 0 goes"
+    ],
+    "followUp": "You subtract an array of shape (100,) from one of shape (100, 1). What do you get, and why is this a common bug?"
+  },
+  {
+    "id": "q-ml-aws-training",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "AWS",
+      "MLOps"
+    ],
+    "question": "How do you train a model in the cloud without a surprise on the bill?",
+    "strong": [
+      "Tries everything on a small part of the data on a cheap machine first",
+      "Uses spare machines that can be taken away, and saves the state regularly so that training can go on",
+      "Shuts the machine down by itself when the job ends",
+      "Sets a budget alert and compares the cost with the gain"
+    ],
+    "mistakes": [
+      "Leaving a GPU machine on over the weekend",
+      "Paying for a large machine to look for a typing mistake"
+    ],
+    "followUp": "When is it cheaper to buy a machine?"
+  },
+  {
+    "id": "q-ml-design-recsys",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Machine Learning"
+    ],
+    "question": "Design the recommendations for an online shop.",
+    "strong": [
+      "Agrees on the goal and how it is measured, such as orders and not only clicks",
+      "Two steps: quickly find some hundred candidates, then order them with a better model",
+      "Has an answer for new customers and new products, such as what sells well nearby",
+      "Tests it live against a simple list of bestsellers"
+    ],
+    "mistakes": [
+      "Speaking only about the model",
+      "Showing people again what they have just bought"
+    ],
+    "followUp": "People only click what you show them. How does that affect the next training?"
+  },
+  {
+    "id": "q-ml-design-fraud",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "System Design",
+      "MLOps"
+    ],
+    "question": "Design a system that checks each card payment for fraud within 50 milliseconds.",
+    "strong": [
+      "Prepares columns in advance, such as the usual amount of this customer, and adds the live ones",
+      "Rules and a model together, and a safe behaviour if the model does not answer in time",
+      "Doubtful cases go to people, whose decisions become new training data",
+      "Knows that the truth arrives weeks later, and that the fraudsters adapt"
+    ],
+    "mistakes": [
+      "Forgetting honest customers who are blocked",
+      "Checking only once a day"
+    ],
+    "followUp": "Refused payments never show whether they were fraud. Why is that a problem for training?"
+  },
+  {
+    "id": "q-ml-design-doc-assistant",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "LLMs"
+    ],
+    "question": "Design an assistant that answers questions of employees about 20,000 internal documents.",
+    "strong": [
+      "Splits and indexes the documents, and updates them when they change",
+      "Finds passages by meaning and by keyword, only among those that this person may read",
+      "Answers from these passages with links, and says when it finds nothing",
+      "A test set, feedback buttons and a limit on cost"
+    ],
+    "mistakes": [
+      "Sending all documents with every question",
+      "One index for all, with no thought for rights"
+    ],
+    "followUp": "The company forbids sending documents to outside services. What changes?"
+  },
+  {
+    "id": "q-ml-design-moderation",
+    "roles": [
+      "Machine Learning Engineer"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "System Design",
+      "Machine Learning"
+    ],
+    "question": "Design a system that finds insults in comments in Hindi, English and mixtures of both.",
+    "strong": [
+      "Defines with examples what counts, and measures how often two people agree",
+      "Starts from a model that knows several languages, with data that includes Hindi in Latin letters",
+      "Acts by itself only when it is sure; doubtful ones go to people",
+      "Checks whether it treats some groups or dialects unfairly, and lets people object"
+    ],
+    "mistakes": [
+      "A list of bad words",
+      "Testing only on clean English text"
+    ],
+    "followUp": "People change the spelling to get around it. What do you do?"
+  }
+]

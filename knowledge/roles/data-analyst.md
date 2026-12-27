@@ -14,7 +14,7 @@ SQL comes first. You should be able to join tables, group and filter without loo
 
 Statistics keeps you honest. Know the difference between a mean and a median, what a sample can tell you, and why two things that move together need not cause each other.
 
-Data Visualization is more than knowing a tool. Learn to choose the right chart and to remove what distracts. Then pick one tool, Power BI or Tableau, and learn it properly. Python with pandas is a good next step when files become too large or a task repeats every week.
+Data visualization is more than knowing a tool. Learn to choose the right chart and to remove what distracts. Then pick one tool, Power BI or Tableau, and learn it properly. Python with pandas is a good next step when files become too large or a task repeats every week.
 
 ## Ways in
 

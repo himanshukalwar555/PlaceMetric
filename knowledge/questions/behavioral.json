@@ -1,7 +1,7 @@
 [
   {
     "id": "q-behavioral-disagreement",
-    "role": "all",
+    "roles": "all",
     "mode": "behavioral",
     "level": "beginner",
     "skills": [
@@ -23,7 +23,7 @@
   },
   {
     "id": "q-behavioral-mistake",
-    "role": "all",
+    "roles": "all",
     "mode": "behavioral",
     "level": "beginner",
     "skills": [
@@ -45,7 +45,7 @@
   },
   {
     "id": "q-behavioral-learn-fast",
-    "role": "all",
+    "roles": "all",
     "mode": "behavioral",
     "level": "beginner",
     "skills": [
@@ -66,7 +66,7 @@
   },
   {
     "id": "q-behavioral-no-authority",
-    "role": "all",
+    "roles": "all",
     "mode": "behavioral",
     "level": "intermediate",
     "skills": [
@@ -88,7 +88,7 @@
   },
   {
     "id": "q-behavioral-too-much-work",
-    "role": "all",
+    "roles": "all",
     "mode": "behavioral",
     "level": "intermediate",
     "skills": [
@@ -107,5 +107,1148 @@
       "Missing the deadline and telling people only afterwards"
     ],
     "followUp": "What would you do if your manager had said that everything is equally important?"
+  },
+  {
+    "id": "q-behavioral-introduce",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Tell me about yourself.",
+    "strong": [
+      "One or two minutes: what you do now, how you got there, and why this role comes next",
+      "Two facts that fit this job, with a result for each",
+      "Ends in a way that invites a question"
+    ],
+    "mistakes": [
+      "Reading the resume aloud from school onwards",
+      "Private details that have nothing to do with the work"
+    ],
+    "followUp": "Which part of that would you like to do more of here?"
+  },
+  {
+    "id": "q-behavioral-why-company",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Why do you want to work for us?",
+    "strong": [
+      "Something specific about the product, the team or the customers, which you have looked at yourself",
+      "A link to what you have done or want to learn",
+      "Honest reasons, said without flattery"
+    ],
+    "mistakes": [
+      "Praise that would fit any company",
+      "Speaking only about what the company does for you"
+    ],
+    "followUp": "What do you think we do less well than others?"
+  },
+  {
+    "id": "q-behavioral-why-leave",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Why do you want to leave your present job?",
+    "strong": [
+      "Says what you are looking for more than what you are running from",
+      "Fair words about the present employer",
+      "Fits with what this role offers"
+    ],
+    "mistakes": [
+      "Complaining about the manager",
+      "A reason that will be the same here in a year"
+    ],
+    "followUp": "What would have to change for you to stay?"
+  },
+  {
+    "id": "q-behavioral-strength",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "What are you really good at?",
+    "strong": [
+      "One or two strengths that matter for this work",
+      "A short example for each, in which others noticed it",
+      "Says how you would use it here"
+    ],
+    "mistakes": [
+      "A list of five adjectives",
+      "A strength without any proof"
+    ],
+    "followUp": "When has this strength been a problem?"
+  },
+  {
+    "id": "q-behavioral-weakness",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "What do you find difficult, and what do you do about it?",
+    "strong": [
+      "Something real that does not make the job impossible",
+      "An example of the trouble that it caused",
+      "What you do about it now, and how you see that it helps"
+    ],
+    "mistakes": [
+      "\"I am a perfectionist\"",
+      "A weakness with no word on what you do about it"
+    ],
+    "followUp": "What would your last manager name?"
+  },
+  {
+    "id": "q-behavioral-proud-project",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "question": "Which piece of work are you most proud of?",
+    "strong": [
+      "What it was for and why it was hard",
+      "Your own part, with one or two decisions",
+      "What came out of it, for others too"
+    ],
+    "mistakes": [
+      "Choosing something only because it sounds large",
+      "Explaining the technology and forgetting the reason"
+    ],
+    "followUp": "What would you do differently today?"
+  },
+  {
+    "id": "q-behavioral-hardest-problem",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about the hardest problem that you have solved.",
+    "strong": [
+      "Makes clear why it was hard, so that somebody from another field understands",
+      "What you tried, including what did not work",
+      "How you knew that it was solved"
+    ],
+    "mistakes": [
+      "Making it sound easy",
+      "Losing the listener in details"
+    ],
+    "followUp": "Who helped you, and how?"
+  },
+  {
+    "id": "q-behavioral-no-idea",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "question": "Tell me about a time when you were completely stuck.",
+    "strong": [
+      "What you tried first, and for how long",
+      "When and whom you asked, and how you prepared the question",
+      "What you learned for the next time"
+    ],
+    "mistakes": [
+      "Waiting for days without telling anybody",
+      "Claiming that it has never happened"
+    ],
+    "followUp": "How do you decide when it is time to ask?"
+  },
+  {
+    "id": "q-behavioral-missed-deadline",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "Tell me about a deadline that you missed.",
+    "strong": [
+      "What was promised, and what went wrong",
+      "When you saw it coming, and whom you told",
+      "What you did to limit the damage",
+      "What you do differently in planning since then"
+    ],
+    "mistakes": [
+      "Blaming only others or bad luck",
+      "Saying that you have never missed one"
+    ],
+    "followUp": "What would have happened if you had spoken up a week earlier?"
+  },
+  {
+    "id": "q-behavioral-critical-feedback",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Tell me about criticism that was hard to hear.",
+    "strong": [
+      "What was said, and by whom, without making it smaller",
+      "How you reacted at first, honestly",
+      "What you changed, and whether it was noticed"
+    ],
+    "mistakes": [
+      "Choosing criticism that was really praise",
+      "Explaining why the other person was wrong"
+    ],
+    "followUp": "Is there feedback that you decided not to follow? Why?"
+  },
+  {
+    "id": "q-behavioral-give-feedback",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Leadership"
+    ],
+    "question": "Tell me about a time when you had to tell somebody something unpleasant about their work.",
+    "strong": [
+      "Spoke to the person alone and soon",
+      "Described what you saw and its effect, not the character",
+      "Listened, and looked for a way forward together",
+      "How it went on afterwards"
+    ],
+    "mistakes": [
+      "Avoiding it until it became a large problem",
+      "Telling others instead of the person"
+    ],
+    "followUp": "What would you do if nothing changed?"
+  },
+  {
+    "id": "q-behavioral-difficult-person",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Collaboration",
+      "Communication"
+    ],
+    "question": "Tell me about somebody with whom it was hard to work.",
+    "strong": [
+      "Describes behaviour and not character",
+      "Tried to find out what the other person needed",
+      "What you changed in your own way of working",
+      "What came of it, even if it was only a little better"
+    ],
+    "mistakes": [
+      "Speaking badly of the person",
+      "Waiting for a manager to solve it"
+    ],
+    "followUp": "What did you learn about yourself?"
+  },
+  {
+    "id": "q-behavioral-lazy-teammate",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Leadership"
+    ],
+    "question": "In a group project one person does nothing. What did you do, or what would you do?",
+    "strong": [
+      "Asks first, because there can be a reason that nobody knows",
+      "Agrees on a small, clear task with a date",
+      "Brings in the teacher or manager only after that, and says so openly"
+    ],
+    "mistakes": [
+      "Doing all the work silently and complaining later",
+      "Shaming the person in front of the group"
+    ],
+    "followUp": "The person still does nothing, and the deadline is tomorrow. What now?"
+  },
+  {
+    "id": "q-behavioral-team-success",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration"
+    ],
+    "question": "Tell me about a team that worked really well. What was your part in it?",
+    "strong": [
+      "Says what made it work, such as clear tasks or honest words",
+      "What you did for others, not only for your own task",
+      "What you have taken from it into other teams"
+    ],
+    "mistakes": [
+      "\"We were all friends\"",
+      "Speaking only about yourself"
+    ],
+    "followUp": "What was the weakest point of that team?"
+  },
+  {
+    "id": "q-behavioral-conflict-between-others",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Collaboration",
+      "Leadership"
+    ],
+    "question": "Two people in your team were arguing and the work suffered. What did you do?",
+    "strong": [
+      "Listened to both sides separately",
+      "Brought the talk back to the common goal and to facts",
+      "Helped to find a next step that both could accept",
+      "Knew when to ask somebody else for help"
+    ],
+    "mistakes": [
+      "Taking the side of a friend",
+      "Ignoring it because it was not your business"
+    ],
+    "followUp": "What if one of them had been your manager?"
+  },
+  {
+    "id": "q-behavioral-changed-mind",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "When did you last change your mind about something important at work or in your studies?",
+    "strong": [
+      "What you believed, and why",
+      "Which fact or person changed it",
+      "What you did with it, and whom you told"
+    ],
+    "mistakes": [
+      "A trivial example",
+      "Saying that you gave in, without being convinced"
+    ],
+    "followUp": "How do you notice that you are wrong?"
+  },
+  {
+    "id": "q-behavioral-persuade",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Stakeholder Management"
+    ],
+    "question": "Tell me about a time when you convinced somebody who was against your idea.",
+    "strong": [
+      "Found out what the doubt really was",
+      "Used something that counted for that person: numbers, a trial, an example",
+      "Improved the idea because of the objection",
+      "The result, and how you worked together later"
+    ],
+    "mistakes": [
+      "Winning by repeating it more loudly",
+      "Going behind the person's back"
+    ],
+    "followUp": "Tell me about a time when it did not work."
+  },
+  {
+    "id": "q-behavioral-decision-little-data",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about a decision that you had to make without enough information.",
+    "strong": [
+      "What was known, what was missing, and what waiting would have cost",
+      "Asked whether the decision could be undone",
+      "Chose, said why, and watched the result"
+    ],
+    "mistakes": [
+      "Waiting until it was too late",
+      "Calling it a gut feeling and leaving it there"
+    ],
+    "followUp": "Knowing what you know now, would you decide the same way?"
+  },
+  {
+    "id": "q-behavioral-initiative",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Leadership",
+      "Problem Solving"
+    ],
+    "question": "Tell me about something that you improved without being asked.",
+    "strong": [
+      "Noticed a problem that others had got used to",
+      "Checked that it was worth it and whom it concerned",
+      "Started small and showed the effect"
+    ],
+    "mistakes": [
+      "Changing something that others needed without telling them",
+      "An idea that was never carried out"
+    ],
+    "followUp": "Who keeps it going today?"
+  },
+  {
+    "id": "q-behavioral-rule-break",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "question": "Tell me about a time when you did not agree with a rule. What did you do?",
+    "strong": [
+      "Tried to understand what the rule was for",
+      "Followed it meanwhile, unless it did harm",
+      "Raised it with those who could change it, with a suggestion"
+    ],
+    "mistakes": [
+      "Breaking it silently",
+      "Accepting it without a word and complaining to friends"
+    ],
+    "followUp": "When is it right not to follow a rule?"
+  },
+  {
+    "id": "q-behavioral-ethics-dilemma",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Leadership"
+    ],
+    "question": "Has anybody asked you to do something that you thought was wrong? What did you do?",
+    "strong": [
+      "Tells the case without naming people",
+      "Asked questions first, to rule out a misunderstanding",
+      "Said clearly what you would not do, and offered another way",
+      "Knew whom to turn to"
+    ],
+    "mistakes": [
+      "\"That has never happened\", without saying what you would do",
+      "Doing it because somebody senior wanted it"
+    ],
+    "followUp": "What if saying no had cost you the job?"
+  },
+  {
+    "id": "q-behavioral-prioritise-day",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "How do you decide in the morning what to do first?",
+    "strong": [
+      "Has a simple way that you really use, such as three things for the day",
+      "Tells apart urgent and important, and asks when it is not clear",
+      "Keeps time for the hard task and for surprises"
+    ],
+    "mistakes": [
+      "Answering messages all day",
+      "Describing a perfect system from a book"
+    ],
+    "followUp": "What did you leave undone last week, and was that right?"
+  },
+  {
+    "id": "q-behavioral-pressure",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "question": "Tell me about a time when you worked under a lot of pressure.",
+    "strong": [
+      "What caused the pressure",
+      "How you kept an overview: smaller steps, clear order, short updates",
+      "What you did not do, and why",
+      "What you do to recover, and to avoid it the next time"
+    ],
+    "mistakes": [
+      "\"I work best under pressure\", without an example",
+      "Being proud of nights without sleep"
+    ],
+    "followUp": "How would others notice that you are under pressure?"
+  },
+  {
+    "id": "q-behavioral-plan-changed",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving",
+      "Collaboration"
+    ],
+    "question": "Tell me about a time when the plan changed at the last moment.",
+    "strong": [
+      "What changed, and how you found out",
+      "Checked what was still useful and what had to go",
+      "Helped others to adjust",
+      "How it ended, and what you took from it"
+    ],
+    "mistakes": [
+      "Complaining about those who changed it",
+      "Carrying on with the old plan"
+    ],
+    "followUp": "What could have been done to see it coming?"
+  },
+  {
+    "id": "q-behavioral-boring-work",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "How do you deal with work that is necessary and boring?",
+    "strong": [
+      "Accepts that every job has some of it",
+      "Does it carefully, because mistakes hide there",
+      "Looks for ways to make it shorter or automatic, with an example"
+    ],
+    "mistakes": [
+      "Saying that you are never bored",
+      "Leaving it to others"
+    ],
+    "followUp": "Which part of this job do you expect to be boring?"
+  },
+  {
+    "id": "q-behavioral-learn-recent",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "What have you learned in the past few months, and how did you go about it?",
+    "strong": [
+      "Something specific, and the reason for it",
+      "How you learned: reading, building, asking",
+      "What you can do with it now"
+    ],
+    "mistakes": [
+      "A list of videos that you watched",
+      "Something that you cannot explain when asked"
+    ],
+    "followUp": "Explain it to me in one minute, as if I knew nothing about it."
+  },
+  {
+    "id": "q-behavioral-teach",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Leadership"
+    ],
+    "question": "Tell me about a time when you taught somebody something.",
+    "strong": [
+      "Found out first what the person already knew",
+      "Used examples from their world, and let them do it themselves",
+      "Noticed what was not understood, and explained it in another way"
+    ],
+    "mistakes": [
+      "Taking the keyboard and doing it yourself",
+      "Judging success by your own talk and not by what they could do"
+    ],
+    "followUp": "What did you learn while teaching?"
+  },
+  {
+    "id": "q-behavioral-explain-simple",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Explain your last project to me as if I were your grandmother.",
+    "strong": [
+      "Starts with whom it helps and how",
+      "Everyday words and one good comparison",
+      "Short, and checks whether it was understood"
+    ],
+    "mistakes": [
+      "Technical words with an apology",
+      "Making it so simple that it is wrong"
+    ],
+    "followUp": "Now explain it to an expert in thirty seconds."
+  },
+  {
+    "id": "q-behavioral-presentation",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Tell me about a presentation or talk that did not go as planned.",
+    "strong": [
+      "What went wrong, and how you reacted on the spot",
+      "What the listeners took away in the end",
+      "What you prepare differently now"
+    ],
+    "mistakes": [
+      "Blaming the projector",
+      "Leaving out what you learned"
+    ],
+    "followUp": "How do you prepare for questions that you cannot answer?"
+  },
+  {
+    "id": "q-behavioral-customer-angry",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Collaboration"
+    ],
+    "question": "Tell me about an angry customer, user or guest. What did you do?",
+    "strong": [
+      "Listened first and repeated the problem in your own words",
+      "Said what you could do and by when, and what you could not",
+      "Kept the promise and came back to the person",
+      "Passed on the cause, so that it did not happen again"
+    ],
+    "mistakes": [
+      "Quoting the rules at once",
+      "Promising something to end the conversation"
+    ],
+    "followUp": "What if the customer is simply wrong?"
+  },
+  {
+    "id": "q-behavioral-different-culture",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Communication"
+    ],
+    "question": "Tell me about working with people who were very different from you.",
+    "strong": [
+      "Which difference mattered for the work: language, age, field or way of working",
+      "A misunderstanding, and how you cleared it up",
+      "What you do since then"
+    ],
+    "mistakes": [
+      "General words on how good differences are",
+      "Describing the others as the problem"
+    ],
+    "followUp": "What do others have to get used to when they work with you?"
+  },
+  {
+    "id": "q-behavioral-remote",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Communication"
+    ],
+    "question": "How do you work with people whom you rarely see in person?",
+    "strong": [
+      "Writes down decisions, so that nobody depends on having been there",
+      "Says early when something is stuck",
+      "Agrees on hours when everybody can be reached, and on quiet hours",
+      "Finds time for a talk that is not about work"
+    ],
+    "mistakes": [
+      "Being online all day as proof of work",
+      "Holding everything back for the next meeting"
+    ],
+    "followUp": "How would I notice in the first month that you are doing well?"
+  },
+  {
+    "id": "q-behavioral-lead-first-time",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Leadership"
+    ],
+    "question": "Tell me about the first time you led something.",
+    "strong": [
+      "What the goal was and who was in the team",
+      "How you divided the work, and what you handed over",
+      "A mistake that you made as the leader",
+      "What the others would say about it"
+    ],
+    "mistakes": [
+      "Doing everything yourself",
+      "Listing tasks instead of telling how you led"
+    ],
+    "followUp": "What did you find harder than expected?"
+  },
+  {
+    "id": "q-behavioral-delegate",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Leadership",
+      "Collaboration"
+    ],
+    "question": "Tell me about a task that you gave to somebody else. How did you do that?",
+    "strong": [
+      "Chose the person with a reason, not only because they were free",
+      "Explained the goal and the limits, and left the way open",
+      "Agreed on when to look at it together",
+      "Let them have the credit"
+    ],
+    "mistakes": [
+      "Checking every hour",
+      "Handing over only what nobody wants"
+    ],
+    "followUp": "What did you do when the result was different from what you wanted?"
+  },
+  {
+    "id": "q-behavioral-unpopular-decision",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "advanced",
+    "skills": [
+      "Leadership",
+      "Communication"
+    ],
+    "question": "Tell me about a decision that you made and that others did not like.",
+    "strong": [
+      "Why it was needed, and who was affected",
+      "Listened before deciding, and explained the reason afterwards",
+      "Stayed fair with those who disagreed",
+      "Whether it was right in the end"
+    ],
+    "mistakes": [
+      "Hiding behind the boss",
+      "Being proud that you do not care what others think"
+    ],
+    "followUp": "What would have made you change it?"
+  },
+  {
+    "id": "q-behavioral-failure-big",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about something that you wanted very much and did not get.",
+    "strong": [
+      "What it was, and what you did for it",
+      "How you dealt with the disappointment",
+      "What you did next, and whether you see it differently today"
+    ],
+    "mistakes": [
+      "Pretending that you did not care",
+      "Still being angry with those who decided"
+    ],
+    "followUp": "Would you try again?"
+  },
+  {
+    "id": "q-behavioral-gap-resume",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "I see a gap of a year in your resume. What did you do in that time?",
+    "strong": [
+      "Says it calmly and briefly; illness, family or a failed exam need no excuse",
+      "What you did or learned, if there was something",
+      "Why now is a good time to begin"
+    ],
+    "mistakes": [
+      "Inventing something",
+      "Telling much more than was asked"
+    ],
+    "followUp": "What do you need in order to start well?"
+  },
+  {
+    "id": "q-behavioral-low-grades",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Your marks are lower than those of other applicants. Why should we still choose you?",
+    "strong": [
+      "Says the reason in one sentence, without excuses",
+      "Points to something that shows what you can do: a project, a job, a result",
+      "Shows that you have learned to work differently since then"
+    ],
+    "mistakes": [
+      "Attacking the teachers or the system",
+      "Apologising again and again"
+    ],
+    "followUp": "Which subject would you study again, and why?"
+  },
+  {
+    "id": "q-behavioral-change-field",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "You studied something else. Why do you want to change to this field?",
+    "strong": [
+      "What drew you to it, with a first real experience",
+      "What you have done to learn it so far",
+      "What you bring from the old field that others do not have"
+    ],
+    "mistakes": [
+      "Saying that the new field pays better, and nothing else",
+      "Making the old field look bad"
+    ],
+    "followUp": "What was the hardest part of the change so far?"
+  },
+  {
+    "id": "q-behavioral-five-years",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Where do you see yourself in a few years?",
+    "strong": [
+      "A direction and not a title: what you want to be able to do",
+      "Fits with what this role can teach",
+      "Admits that plans change"
+    ],
+    "mistakes": [
+      "\"In your chair\"",
+      "Mentioning only a plan that leads away, such as studying abroad next year"
+    ],
+    "followUp": "What do you want to have learned after the first year?"
+  },
+  {
+    "id": "q-behavioral-first-weeks",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Collaboration"
+    ],
+    "question": "If you start here next month, what will you do in the first weeks?",
+    "strong": [
+      "Listens and asks: people, product and customers, and why things are as they are",
+      "Looks for a small task that can be finished early",
+      "Asks for feedback after a short time"
+    ],
+    "mistakes": [
+      "A plan to change everything at once",
+      "Waiting for tasks"
+    ],
+    "followUp": "What do you need from us for a good start?"
+  },
+  {
+    "id": "q-behavioral-motivation",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "What makes you lose track of time when you work?",
+    "strong": [
+      "A specific kind of work, with an example",
+      "Links it to this job",
+      "Is honest about what drains you"
+    ],
+    "mistakes": [
+      "Whatever the job advertisement says",
+      "Something that does not occur in this role"
+    ],
+    "followUp": "How do you get through weeks in which there is little of it?"
+  },
+  {
+    "id": "q-behavioral-criticise-product",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Problem Solving"
+    ],
+    "question": "You have looked at our product. What would you improve first?",
+    "strong": [
+      "Has really used it, and says from whose point of view",
+      "Names one problem, why it matters and a small first step",
+      "Admits what you cannot know from outside"
+    ],
+    "mistakes": [
+      "\"It is perfect\"",
+      "A long list of complaints"
+    ],
+    "followUp": "Why do you think we have not done that yet?"
+  },
+  {
+    "id": "q-behavioral-detail-error",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about a small error that you found before it did damage.",
+    "strong": [
+      "How you noticed it: a check, a number that looked odd, a second look",
+      "What could have happened",
+      "What you changed so that it is found automatically next time"
+    ],
+    "mistakes": [
+      "Making yourself look good at the cost of a colleague",
+      "Luck, with nothing learned from it"
+    ],
+    "followUp": "How do you check your own work?"
+  },
+  {
+    "id": "q-behavioral-competing-managers",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Stakeholder Management"
+    ],
+    "question": "Two people whom you work for both want something from you today. What do you do?",
+    "strong": [
+      "Asks both what happens if it comes tomorrow",
+      "Tells each of them about the other request instead of deciding secretly",
+      "Suggests an order, and lets them settle it if they do not agree"
+    ],
+    "mistakes": [
+      "Doing both badly",
+      "Serving the more senior one and saying nothing to the other"
+    ],
+    "followUp": "It happens every week. What do you change?"
+  },
+  {
+    "id": "q-behavioral-goal-set",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Problem Solving"
+    ],
+    "question": "Tell me about a goal that you set yourself. How did you reach it?",
+    "strong": [
+      "A goal that can be checked, and why it mattered",
+      "Steps, and how you kept going when it got tedious",
+      "What you gave up for it"
+    ],
+    "mistakes": [
+      "A goal that somebody else set for you",
+      "Telling only the happy end"
+    ],
+    "followUp": "What did you do when you fell behind?"
+  },
+  {
+    "id": "q-behavioral-help-other",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration"
+    ],
+    "question": "Tell me about a time when you helped somebody although you had enough to do yourself.",
+    "strong": [
+      "Why it was important for the person or the team",
+      "How you made room for it, and what waited",
+      "Helped in a way that the person can do it alone next time"
+    ],
+    "mistakes": [
+      "Helping and then letting everybody know",
+      "Neglecting your own work without telling anybody"
+    ],
+    "followUp": "When have you said no to such a request?"
+  },
+  {
+    "id": "q-behavioral-ask-help",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Communication"
+    ],
+    "question": "How do you ask for help? Tell me about the last time.",
+    "strong": [
+      "Says what you want to reach, what you have tried and where exactly you are stuck",
+      "Chooses the right person and a suitable moment",
+      "Tells the person afterwards what the solution was"
+    ],
+    "mistakes": [
+      "\"It does not work\"",
+      "Asking everybody at the same time"
+    ],
+    "followUp": "What do you do if the answer does not help?"
+  },
+  {
+    "id": "q-behavioral-unclear-task",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Requirements Gathering"
+    ],
+    "question": "You were given a task that you did not understand. What did you do?",
+    "strong": [
+      "Said in your own words what you had understood, and asked about the gaps",
+      "Asked what the result is for",
+      "Showed something small early, to see whether it was right"
+    ],
+    "mistakes": [
+      "Starting and hoping",
+      "Pretending that everything was clear"
+    ],
+    "followUp": "The person who gave you the task is on holiday. What now?"
+  },
+  {
+    "id": "q-behavioral-quality-speed",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Problem Solving",
+      "Communication"
+    ],
+    "question": "Tell me about a time when you had to choose between quick and good.",
+    "strong": [
+      "Asked what \"good enough\" means for this purpose",
+      "Said openly what was left out and what risk remained",
+      "Went back later to finish it, or decided on purpose not to"
+    ],
+    "mistakes": [
+      "Always choosing perfection",
+      "Hiding the shortcuts"
+    ],
+    "followUp": "How do you make sure that \"later\" really comes?"
+  },
+  {
+    "id": "q-behavioral-process-improve",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "intermediate",
+    "skills": [
+      "Leadership",
+      "Collaboration"
+    ],
+    "question": "Tell me about a way of working that you changed in a group.",
+    "strong": [
+      "What went wrong before, with an example",
+      "Tried the new way for a limited time together with the others",
+      "Compared, and kept only what helped"
+    ],
+    "mistakes": [
+      "Bringing in a new tool as the solution",
+      "Changing it against the will of those who do the work"
+    ],
+    "followUp": "What did people miss from the old way?"
+  },
+  {
+    "id": "q-behavioral-volunteer",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Leadership",
+      "Collaboration"
+    ],
+    "question": "What have you done outside studies or work that taught you something for this job?",
+    "strong": [
+      "One activity, and your part in it",
+      "A situation with a real difficulty",
+      "What you use from it today"
+    ],
+    "mistakes": [
+      "A list of clubs",
+      "Something that you joined only on paper"
+    ],
+    "followUp": "Why did you choose that activity?"
+  },
+  {
+    "id": "q-behavioral-other-offers",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "Are you also talking to other companies?",
+    "strong": [
+      "Honest, brief and without names",
+      "Says what matters to you in the choice",
+      "Mentions a date if one is fixed"
+    ],
+    "mistakes": [
+      "Inventing an offer to create pressure",
+      "Saying that you have applied only here if it is not true"
+    ],
+    "followUp": "What would make you choose us?"
+  },
+  {
+    "id": "q-behavioral-notice-period",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "When could you start, and is there anything that we should know before that?",
+    "strong": [
+      "A real date, with exams, notice period or a move already considered",
+      "Mentions fixed plans now and not after signing",
+      "Keeps promises to the present employer"
+    ],
+    "mistakes": [
+      "Offering to leave the present job without giving notice",
+      "Being vague about something that you know"
+    ],
+    "followUp": "We need somebody two weeks earlier. What can you offer?"
+  },
+  {
+    "id": "q-behavioral-questions-for-us",
+    "roles": "all",
+    "mode": "behavioral",
+    "level": "beginner",
+    "skills": [
+      "Communication"
+    ],
+    "question": "What would you like to ask us?",
+    "strong": [
+      "Two or three questions that you prepared, about the work, the team or the first months",
+      "Picks up something from the talk",
+      "Asks about the next step"
+    ],
+    "mistakes": [
+      "\"No, everything is clear\"",
+      "Asking what the website already answers"
+    ],
+    "followUp": "What would you want to hear in order to say yes?"
   }
 ]

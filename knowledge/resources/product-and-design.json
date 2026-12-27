@@ -1,0 +1,344 @@
+[
+  {
+    "id": "res-svpg-articles",
+    "title": "SVPG articles",
+    "by": "Marty Cagan and partners, Silicon Valley Product Group",
+    "url": "https://www.svpg.com/articles/",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "Leadership"
+    ],
+    "summary": "Essays on what product managers are responsible for and how good product teams work. They describe an ideal, so compare them with companies you know. Start with the ones on product discovery."
+  },
+  {
+    "id": "res-shape-up",
+    "title": "Shape Up",
+    "by": "Ryan Singer, Basecamp",
+    "url": "https://basecamp.com/shapeup",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "Requirements Gathering",
+      "Agile"
+    ],
+    "summary": "A short book on how one company decides what to build: work out the idea roughly, fix the time and let the team cut the scope. A useful contrast to Scrum when an interviewer asks how you would plan."
+  },
+  {
+    "id": "res-north-star",
+    "title": "North Star Playbook",
+    "by": "Amplitude",
+    "url": "https://amplitude.com/books/north-star",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Analytics",
+      "Product Strategy"
+    ],
+    "summary": "How to find the one number that shows whether customers get value, and the smaller numbers that move it. It has examples and workshop steps. Try it on an app that you use every day."
+  },
+  {
+    "id": "res-rice",
+    "title": "RICE: simple prioritisation for product managers",
+    "by": "Intercom",
+    "url": "https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Product Strategy"
+    ],
+    "summary": "Explains a score for ideas from reach, impact, confidence and effort. The value lies in talking about each part, not in the final number. Often asked about in interviews."
+  },
+  {
+    "id": "res-user-stories",
+    "title": "User stories with examples and a template",
+    "by": "Atlassian",
+    "url": "https://www.atlassian.com/agile/project-management/user-stories",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Requirements Gathering",
+      "Agile"
+    ],
+    "summary": "What a user story is, who writes it and what it leaves open on purpose. Write three for an app you know and check whether a developer could start with them."
+  },
+  {
+    "id": "res-atlassian-prd",
+    "title": "What is a product requirements document?",
+    "by": "Atlassian",
+    "url": "https://www.atlassian.com/agile/product-management/requirements",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Requirements Gathering",
+      "Communication"
+    ],
+    "summary": "How to put a problem, the assumptions and the open questions on one page that a team can use. Write one for a small feature: it makes a good piece for a portfolio."
+  },
+  {
+    "id": "res-scrum-guide",
+    "title": "The Scrum Guide",
+    "by": "Ken Schwaber and Jeff Sutherland",
+    "url": "https://scrumguides.org/scrum-guide.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Agile"
+    ],
+    "summary": "The official description of Scrum in a few pages: roles, meetings and why they exist. Read the source, because many teams use the words for something else."
+  },
+  {
+    "id": "res-atlassian-agile",
+    "title": "What is Agile?",
+    "by": "Atlassian",
+    "url": "https://www.atlassian.com/agile",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Agile",
+      "Collaboration"
+    ],
+    "summary": "Articles on Scrum, Kanban, estimates and planning, written for beginners. The company sells tools for this, so take the advice on tools with some care."
+  },
+  {
+    "id": "res-stakeholder-analysis",
+    "title": "Stakeholder analysis for UX projects",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/stakeholder-analysis/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Stakeholder Management"
+    ],
+    "summary": "How to list the people who can help or stop a project, and decide how much to involve each of them. Written for designers and just as useful for product managers and analysts."
+  },
+  {
+    "id": "res-stakeholder-interviews",
+    "title": "Stakeholder Interviews 101",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/stakeholder-interviews/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Stakeholder Management",
+      "Requirements Gathering"
+    ],
+    "summary": "What to ask the people inside a company before a project starts, so that their goals and fears are known early. Comes with sample questions that you can use as they are."
+  },
+  {
+    "id": "res-mindtools-stakeholders",
+    "title": "Stakeholder Analysis",
+    "by": "Mind Tools",
+    "url": "https://www.mindtools.com/aol0rms/stakeholder-analysis/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Stakeholder Management",
+      "Communication"
+    ],
+    "summary": "Explains the grid of power and interest, a common way to sort who needs to be asked, informed or kept happy. Quick to read and quick to use on a college project with many people."
+  },
+  {
+    "id": "res-google-rework",
+    "title": "re:Work",
+    "by": "Google",
+    "url": "https://rework.withgoogle.com/intl/en/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Leadership",
+      "Collaboration"
+    ],
+    "summary": "Guides on teams, goals and feedback, based on what Google studied in its own teams. The parts on what makes a team work well are useful long before you manage anybody."
+  },
+  {
+    "id": "res-gov-uk-user-research",
+    "title": "User research",
+    "by": "GOV.UK Service Manual",
+    "url": "https://www.gov.uk/service-manual/user-research",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "User Research"
+    ],
+    "summary": "How a government plans research, finds people to talk to, runs sessions and shares what it learned. Clear, practical, and good at including people who find technology difficult."
+  },
+  {
+    "id": "res-nng-user-interviews",
+    "title": "User Interviews 101",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/user-interviews/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "User Research"
+    ],
+    "summary": "How to prepare and run a conversation with a user, and how to ask without putting the answer into their mouth. Practise on two friends before you do it for a project."
+  },
+  {
+    "id": "res-nng-usability-testing",
+    "title": "Usability Testing 101",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/usability-testing-101/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "User Research",
+      "Interaction Design"
+    ],
+    "summary": "What happens when you watch somebody use a product: the tasks, the person leading the session and the things to write down. One test with a real person adds more to a case study than another screen."
+  },
+  {
+    "id": "res-nng-heuristics",
+    "title": "10 Usability Heuristics for User Interface Design",
+    "by": "Jakob Nielsen, Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design"
+    ],
+    "summary": "Ten rules of thumb, such as showing what is going on and preventing errors, with examples. Judge an app with them once a week, and you will have words for what feels wrong."
+  },
+  {
+    "id": "res-laws-of-ux",
+    "title": "Laws of UX",
+    "by": "Jon Yablonski",
+    "url": "https://lawsofux.com/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design"
+    ],
+    "summary": "Findings from psychology that matter for interfaces, one short page each. Use it to explain a decision, not to decorate a case study with names of laws."
+  },
+  {
+    "id": "res-apple-hig",
+    "title": "Human Interface Guidelines",
+    "by": "Apple",
+    "url": "https://developer.apple.com/design/human-interface-guidelines",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Interaction Design",
+      "iOS"
+    ],
+    "summary": "How apps should look and behave on Apple devices, from touch sizes to dark mode. Read the pages for the parts that you are designing, and know why you break a rule when you do."
+  },
+  {
+    "id": "res-figma-design-basics",
+    "title": "Design basics",
+    "by": "Figma",
+    "url": "https://www.figma.com/resource-library/design-basics/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Figma",
+      "Interaction Design"
+    ],
+    "summary": "Articles on layout, colour, type and prototypes for people who are new to design. A gentle start before you learn the tool itself."
+  },
+  {
+    "id": "res-figma-learn",
+    "title": "Figma Learn",
+    "by": "Figma",
+    "url": "https://help.figma.com/hc/en-us",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Figma",
+      "Design Systems"
+    ],
+    "summary": "The help centre of Figma, with courses and a page for every function. Learn frames, auto layout and components first; they are what teams look for in a file that you share."
+  },
+  {
+    "id": "res-figma-wireframing",
+    "title": "What is wireframing?",
+    "by": "Figma",
+    "url": "https://www.figma.com/resource-library/what-is-wireframing/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Wireframing",
+      "Figma"
+    ],
+    "summary": "What a wireframe is for, how detailed it should be and the steps to make one. Remember that paper works too, and is easier to throw away."
+  },
+  {
+    "id": "res-balsamiq-academy",
+    "title": "Balsamiq Academy",
+    "by": "Balsamiq",
+    "url": "https://balsamiq.com/learn/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Wireframing",
+      "Interaction Design"
+    ],
+    "summary": "Lessons on sketching screens and choosing the right control, written for people without a design background. The company sells a wireframing tool, but the lessons are useful without it."
+  },
+  {
+    "id": "res-atomic-design",
+    "title": "Atomic Design",
+    "by": "Brad Frost",
+    "url": "https://atomicdesign.bradfrost.com/",
+    "kind": "book",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Design Systems"
+    ],
+    "summary": "A book, free to read online, on building interfaces from small parts that are used again. It shaped how many teams talk about design systems, and it covers keeping one alive after the start."
+  },
+  {
+    "id": "res-design-systems-blog",
+    "title": "DesignSystems.com",
+    "by": "Figma",
+    "url": "https://www.designsystems.com/",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Design Systems"
+    ],
+    "summary": "Articles about how teams at different companies built and look after their design systems. Good for examples to talk about when you have not worked on one yourself."
+  },
+  {
+    "id": "res-github-pull-requests",
+    "title": "Pull requests documentation",
+    "by": "GitHub",
+    "url": "https://docs.github.com/en/pull-requests",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Collaboration",
+      "Git"
+    ],
+    "summary": "How to propose a change, review the work of others and settle conflicts on GitHub. Use pull requests in group projects too: reviews on record show how you work with people."
+  }
+]

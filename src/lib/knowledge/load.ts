@@ -43,13 +43,18 @@ export function loadKnowledge(root = "knowledge"): { knowledge: Knowledge; probl
   return { knowledge, problems: [...problems, ...gaps(knowledge)] };
 }
 
+/** At least: of its own, and shared ones about computer science basics for a role with coding interviews. */
 export const QUESTIONS_PER_ROLE = 24;
+export const SHARED_PER_CODING_ROLE = 4;
+export const CODING_ROLES = ["Frontend Engineer", "Backend Engineer", "Full-Stack Engineer", "Machine Learning Engineer", "DevOps Engineer", "Mobile Developer"];
 const repeated = (values: string[]) => [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
 const sameText = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]+/g, " ").trim();
 
 /** What is missing or there twice. A role counts as covered once it has a guide, and then needs everything else too. */
 export function gaps({ resources, questions, guides }: Knowledge): string[] {
   const covered = ROLES.filter((r) => guides.some((g) => g.role === r.title));
+  const own = (role: string) => questions.filter((q) => q.roles.length === 1 && q.roles[0] === role);
+  const shared = (role: string) => questions.filter((q) => q.roles !== "all" && q.roles.length > 1 && q.roles.includes(role));
   const teaching = (skill: string) => resources.filter((r) => r.skills.includes(skill)).length;
   return [
     ...repeated([...resources, ...questions, ...guides].map((x) => x.id)).map((id) => `The id ${id} is used twice`),
@@ -58,12 +63,16 @@ export function gaps({ resources, questions, guides }: Knowledge): string[] {
     ...covered.flatMap((role) => [
       ...role.critical.filter((s) => teaching(s) < 2).map((s) => `${role.title}: needs 2 resources for ${s}, has ${teaching(s)}`),
       ...role.important.filter((s) => teaching(s) < 1).map((s) => `${role.title}: needs a resource for ${s}`),
-      ...role.critical.filter((s) => !questions.some((q) => q.role === role.title && q.skills.includes(s))).map((s) => `${role.title}: no question about ${s}`),
-      ...role.critical.filter((s) => !guides.find((g) => g.role === role.title)!.sections.some((x) => x.key === "skills" && x.text.includes(s))).map((s) => `${role.title}: the guide's skills section leaves out ${s}`),
+      ...role.critical.filter((s) => !own(role.title).some((q) => q.skills.includes(s))).map((s) => `${role.title}: no question about ${s}`),
+      ...role.critical.filter((s) => !guides.find((g) => g.role === role.title)!.sections.some((x) => x.key === "skills" && x.text.toLowerCase().includes(s.toLowerCase()))).map((s) => `${role.title}: the guide's skills section leaves out ${s}`),
     ]),
     ...ROLES.flatMap((role) => {
-      const count = questions.filter((q) => q.role === role.title).length;
-      return count === (covered.includes(role) ? QUESTIONS_PER_ROLE : 0) ? [] : [`${role.title}: has ${count} questions, needs ${QUESTIONS_PER_ROLE} and a guide`];
+      const [count, basics, coding] = [own(role.title).length, shared(role.title).length, CODING_ROLES.includes(role.title)];
+      if (!covered.includes(role)) return count ? [`${role.title}: has questions but no guide`] : [];
+      return [
+        ...(count < QUESTIONS_PER_ROLE ? [`${role.title}: has ${count} questions of its own, needs ${QUESTIONS_PER_ROLE}`] : []),
+        ...(coding && basics < SHARED_PER_CODING_ROLE ? [`${role.title}: has ${basics} shared questions about the basics, needs ${SHARED_PER_CODING_ROLE}`] : []),
+      ];
     }),
   ];
 }

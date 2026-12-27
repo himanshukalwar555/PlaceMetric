@@ -91,7 +91,7 @@
     "skills": [
       "Microservices"
     ],
-    "summary": "A catalogue of problems that appear once a system is split, such as one change that touches two databases, with a known solution and its drawbacks for each. Look things up in it instead of reading it from start to end."
+    "summary": "A catalogue of problems that appear once a system is split, such as one change that touches two databases, with a known solution and its drawbacks for each. Use it to look things up instead of reading it from start to end."
   },
   {
     "id": "res-practical-test-pyramid",
@@ -118,5 +118,141 @@
       "Docker"
     ],
     "summary": "Docker's own starting point, from what a container is to building an image and running an app together with its database. Follow it on your own machine and finish by putting one of your projects in a container."
+  },
+  {
+    "id": "res-express-routing",
+    "title": "Express: Routing",
+    "by": "Express",
+    "url": "https://expressjs.com/en/guide/routing/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Express",
+      "Node.js"
+    ],
+    "summary": "Explains how Express decides which function answers a request, with parameters and separate router files. Together with the page on middleware it covers most of what a small API needs."
+  },
+  {
+    "id": "res-node-best-practices",
+    "title": "Node.js Best Practices",
+    "by": "Yoni Goldberg and others, on GitHub",
+    "url": "https://github.com/goldbergyoni/nodebestpractices",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Node.js",
+      "Security"
+    ],
+    "summary": "A long list of advice on project structure, errors, security and running Node.js in production, each with a short reason. Pick the sections on error handling first and check your own project against them."
+  },
+  {
+    "id": "res-fastapi-tutorial",
+    "title": "FastAPI Tutorial",
+    "by": "FastAPI",
+    "url": "https://fastapi.tiangolo.com/tutorial/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "FastAPI",
+      "Python",
+      "REST APIs"
+    ],
+    "summary": "Build an API in Python step by step, with checked input and documentation that writes itself. Also a common way to put a machine learning model behind an address. Basic Python is enough to start."
+  },
+  {
+    "id": "res-django-tutorial",
+    "title": "Writing your first Django app",
+    "by": "Django",
+    "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Django",
+      "Python"
+    ],
+    "summary": "The official tutorial builds a small poll site with a database, an admin area and tests. Django includes most of what a web app needs, so you see how the pieces belong together."
+  },
+  {
+    "id": "res-spring-boot-first",
+    "title": "Developing Your First Spring Boot Application",
+    "by": "Spring",
+    "url": "https://docs.spring.io/spring-boot/tutorial/first-application/index.html",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Spring Boot",
+      "Java"
+    ],
+    "summary": "A short official tutorial that takes you from an empty folder to a running web service in Java. Afterwards add a database and a test, because that is what a project needs to be worth showing."
+  },
+  {
+    "id": "res-kafka-intro",
+    "title": "Introduction to Apache Kafka",
+    "by": "Apache Kafka",
+    "url": "https://kafka.apache.org/intro/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Kafka"
+    ],
+    "summary": "Explains events, topics and partitions, and what Kafka is used for. Enough to follow a system design discussion. Install it only when you have a project that really needs a stream of events."
+  },
+  {
+    "id": "res-grpc-intro",
+    "title": "Introduction to gRPC",
+    "by": "gRPC",
+    "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "gRPC"
+    ],
+    "summary": "Describes how services can call each other through definitions that both sides share. Read it after you have built a REST API, so that you can say when each one fits."
+  },
+  {
+    "id": "res-web-security-academy",
+    "title": "Web Security Academy",
+    "by": "PortSwigger",
+    "url": "https://portswigger.net/web-security",
+    "kind": "course",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Security"
+    ],
+    "summary": "Lessons with labs in which you attack a practice site and learn why the attack works. Do SQL injection, cross-site scripting and access control first. Try these methods only on sites made for it."
+  },
+  {
+    "id": "res-owasp-top-ten",
+    "title": "OWASP Top 10",
+    "by": "OWASP",
+    "url": "https://owasp.org/projects/top-ten",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Security"
+    ],
+    "summary": "The best-known list of the most serious security risks in web applications, with examples and ways to prevent each. Interviewers often ask for two or three of them, so be ready to explain some with an example of your own."
+  },
+  {
+    "id": "res-go-by-example",
+    "title": "Go by Example",
+    "by": "Mark McGranaghan and Eli Bendersky",
+    "url": "https://gobyexample.com/",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Go"
+    ],
+    "summary": "Short programs with notes, one per topic, from loops to HTTP servers. Handy next to A Tour of Go, and later as a place to look something up quickly."
   }
 ]

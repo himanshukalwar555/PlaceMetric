@@ -1,0 +1,572 @@
+[
+  {
+    "id": "q-product-improve-app",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Product Strategy",
+      "Interaction Design"
+    ],
+    "question": "How would you improve an app that you use every day?",
+    "strong": [
+      "Says what the app is for and what the company probably wants from it",
+      "Chooses one group of users and one problem that they really have",
+      "Offers two or three ideas, and picks one with a reason",
+      "Says how to test it cheaply and which number should move"
+    ],
+    "mistakes": [
+      "Listing features that you personally miss",
+      "Going to the solution before naming the problem"
+    ],
+    "followUp": "The company has only two engineers for six weeks. What remains of your idea?"
+  },
+  {
+    "id": "q-product-design-elderly",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "User Research"
+    ],
+    "question": "Design a train ticket app for people over 65.",
+    "strong": [
+      "Does not treat them as one group: some use a phone daily, others ask a grandchild",
+      "Finds the real hurdles, such as small text, fear of paying wrongly, and passwords",
+      "Thinks of the helper too, who may book for them from another city",
+      "Tests an early version with real people of that age"
+    ],
+    "mistakes": [
+      "Making the letters larger and stopping there",
+      "Assuming that they cannot learn"
+    ],
+    "followUp": "Would you build a separate app or change the existing one?"
+  },
+  {
+    "id": "q-product-prioritise",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Product Strategy"
+    ],
+    "question": "You have ten ideas and room for two. How do you choose?",
+    "strong": [
+      "Starts with the goal of this quarter, which already removes some",
+      "Compares value, number of people reached, certainty and effort, for example with RICE",
+      "Treats the score as a start for the discussion and not as the answer",
+      "Tells the others why their idea waits"
+    ],
+    "mistakes": [
+      "Taking the loudest voice or the newest idea",
+      "Scores to two decimals built on guesses"
+    ],
+    "followUp": "The director wants an idea that came last on your list. What do you do?"
+  },
+  {
+    "id": "q-product-say-no",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Stakeholder Management",
+      "Communication"
+    ],
+    "question": "The sales team has promised a customer a function that is not planned. How do you handle it?",
+    "strong": [
+      "Finds out what the customer needs and by when, and what the contract says",
+      "Shows the price: what would have to wait",
+      "Looks for a smaller way that solves the problem",
+      "Agrees with sales on how to deal with such promises in future"
+    ],
+    "mistakes": [
+      "Refusing by pointing at the plan",
+      "Agreeing and letting the team work late"
+    ],
+    "followUp": "It is the largest customer of the company. Does your answer change?"
+  },
+  {
+    "id": "q-product-requirements-vague",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Requirements Gathering",
+      "Communication"
+    ],
+    "question": "A manager says: \"We need a chatbot.\" What do you do?",
+    "strong": [
+      "Asks what is going wrong today and for whom",
+      "Looks at real cases, such as the last fifty messages to support",
+      "Describes the problem and how success would look, without the solution",
+      "Compares the chatbot with simpler ways, such as better help pages"
+    ],
+    "mistakes": [
+      "Writing down requirements for a chatbot",
+      "Saying that chatbots are a bad idea before listening"
+    ],
+    "followUp": "After your analysis, a chatbot is not the best way. How do you tell the manager?"
+  },
+  {
+    "id": "q-product-user-story",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Requirements Gathering",
+      "Agile"
+    ],
+    "question": "Write a user story for \"forgot password\" and say how the team knows that it is done.",
+    "strong": [
+      "Names the person, the wish and the reason, not the technology",
+      "Lists what must be true at the end, including wrong addresses and links that have expired",
+      "Does not reveal whether an address has an account",
+      "Small enough for a few days of work"
+    ],
+    "mistakes": [
+      "A list of screens and buttons",
+      "Leaving out what happens when something goes wrong"
+    ],
+    "followUp": "Engineers say that it is too large. How do you divide it so that each part is useful?"
+  },
+  {
+    "id": "q-product-prd-one-page",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Requirements Gathering",
+      "Communication"
+    ],
+    "question": "What belongs on one page that describes a new feature, and what do you leave out?",
+    "strong": [
+      "The problem with proof, for whom, and why now",
+      "The goal and the number that shows success",
+      "What is not included, open questions and risks",
+      "Leaves the how to design and engineering"
+    ],
+    "mistakes": [
+      "Ten pages that nobody reads",
+      "Fixing every detail before talking to the team"
+    ],
+    "followUp": "Halfway through you learn that the main assumption was wrong. What happens to the page?"
+  },
+  {
+    "id": "q-product-metric-choice",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Analytics",
+      "Product Strategy"
+    ],
+    "question": "Which number would you put at the top for a food delivery app, and why?",
+    "strong": [
+      "One that rises only when customers get value, such as orders that arrive well each week",
+      "Adds numbers for the three sides: customers, riders and restaurants",
+      "Names one that warns, such as cancelled orders or complaints",
+      "Says why downloads or registrations are not enough"
+    ],
+    "mistakes": [
+      "Income as the only number",
+      "Twelve numbers with the same weight"
+    ],
+    "followUp": "The number rises, but restaurants leave the platform. What did you miss?"
+  },
+  {
+    "id": "q-product-metric-drop",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Analytics",
+      "SQL"
+    ],
+    "question": "Sign-ups fell by 20% since yesterday. What do you do?",
+    "strong": [
+      "Checks whether it is real: tracking, a delay in the data, a holiday",
+      "Splits it by country, device, source and step of the form",
+      "Asks what changed: a release, an advertisement that ended, an outage somewhere else",
+      "Tells the others early what is known and when the next news comes"
+    ],
+    "mistakes": [
+      "Calling a meeting before looking at the data",
+      "Blaming the last release because it is near"
+    ],
+    "followUp": "You find nothing, and the number stays low. What now?"
+  },
+  {
+    "id": "q-product-ab-ship",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Analytics",
+      "Statistics"
+    ],
+    "question": "A test shows 3% more orders and 5% more complaints. Do you release it?",
+    "strong": [
+      "Asks how sure both numbers are, and what a complaint costs",
+      "Looks at who complains and why, and whether that can be repaired",
+      "Compares with the limits that were set before the test",
+      "Decides, says why, and what will be watched afterwards"
+    ],
+    "mistakes": [
+      "Looking only at the number that you hoped for",
+      "Running the test again until it fits"
+    ],
+    "followUp": "The team that built it is proud and wants to release it. How do you talk to them?"
+  },
+  {
+    "id": "q-product-funnel",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Analytics"
+    ],
+    "question": "Of 1,000 visitors 300 put something in the cart, 60 start to pay and 45 finish. Where do you begin?",
+    "strong": [
+      "Works out each step: 30%, 20% and 75%",
+      "The step from cart to payment loses the most compared with what one would expect, so looks there first",
+      "Finds out why by watching sessions and asking people, because numbers show where and not why",
+      "Compares phones with computers and new with returning customers"
+    ],
+    "mistakes": [
+      "Improving the last step because it is close to the money",
+      "Comparing with averages of other shops without checking whether they fit"
+    ],
+    "followUp": "Many use the cart as a wish list. How does that change your reading?"
+  },
+  {
+    "id": "q-product-sql-basic",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "SQL",
+      "Analytics"
+    ],
+    "question": "You want to know how many customers ordered at least twice last month. What would the query look like, in words or in SQL?",
+    "strong": [
+      "Takes the orders of last month, groups them by customer, keeps groups with two or more, and counts them",
+      "Asks which orders count: paid, delivered, returned",
+      "Checks the result with a few customers by hand"
+    ],
+    "mistakes": [
+      "Counting orders and calling them customers",
+      "Waiting three days for an analyst for such a question"
+    ],
+    "followUp": "How many of them were new customers? What do you add?"
+  },
+  {
+    "id": "q-product-estimate-riders",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "beginner",
+    "skills": [
+      "Analytics",
+      "Communication"
+    ],
+    "question": "Estimate how many food delivery riders a city like Jaipur needs on a Friday evening.",
+    "strong": [
+      "Starts with people: about 4 million, or about 1 million households",
+      "Perhaps 5% of the households order between 7 and 10 in the evening, which gives 50,000 orders",
+      "A rider manages about 2 orders an hour, so 6 in three hours, which gives a little over 8,000 riders",
+      "Says what would change it most: the share that orders, rain, and the peak within the three hours"
+    ],
+    "mistakes": [
+      "Forgetting that orders are not spread evenly over the evening",
+      "Giving a number with no steps"
+    ],
+    "followUp": "The company has only 5,000 riders. What would you do on that evening?"
+  },
+  {
+    "id": "q-product-estimate-storage",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Analytics",
+      "Problem Solving"
+    ],
+    "question": "Estimate how much storage the photos of a class group chat need in one year.",
+    "strong": [
+      "Sets the numbers: 60 people, about 1 photo each on a normal day, 300 KB after compression",
+      "That is about 18 MB a day and 6 to 7 GB a year",
+      "Adds festivals and trips, and notes that every phone keeps its own copy",
+      "Rounds, and says which guess is the weakest"
+    ],
+    "mistakes": [
+      "Mixing up MB and GB",
+      "Searching for exact numbers instead of thinking aloud"
+    ],
+    "followUp": "What does that mean for people with a phone of 64 GB, and what could the app do?"
+  },
+  {
+    "id": "q-product-launch-plan",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "Stakeholder Management"
+    ],
+    "question": "You release a new way to pay next month. How do you plan the release?",
+    "strong": [
+      "Starts with staff, then a small share of customers, with clear limits for stopping",
+      "Support, sales and legal know what is coming and have answers ready",
+      "Decides in advance what success is after a week and after a month",
+      "Has a way back if payments fail"
+    ],
+    "mistakes": [
+      "Turning it on for everybody on one day",
+      "Planning the announcement but not the problems"
+    ],
+    "followUp": "On the second day 2% of the payments fail. What do you do?"
+  },
+  {
+    "id": "q-product-competitor",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy"
+    ],
+    "question": "A competitor launches the feature that you planned for next year. How do you react?",
+    "strong": [
+      "Finds out whether customers care, by asking those who left and those who stayed",
+      "Checks whether the feature fits your own strategy, or only looks urgent",
+      "Thinks about what you can do better for your group of users",
+      "Changes the plan only for a reason, and explains the decision"
+    ],
+    "mistakes": [
+      "Copying it at once",
+      "Ignoring it because your product is better"
+    ],
+    "followUp": "Your sales team loses two contracts because of it. Does that change your mind?"
+  },
+  {
+    "id": "q-product-agile-sprint",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Agile",
+      "Collaboration"
+    ],
+    "question": "In the middle of a sprint an urgent request comes in. How do you decide?",
+    "strong": [
+      "Asks what happens if it waits until the next sprint",
+      "If it cannot wait, decides with the team what goes out in exchange",
+      "Tells those who expected the other work",
+      "If it happens every time, changes the planning, for example with some free room"
+    ],
+    "mistakes": [
+      "Adding it on top",
+      "Refusing everything because the sprint is fixed"
+    ],
+    "followUp": "The team misses its goal in three sprints in a row. What do you look at?"
+  },
+  {
+    "id": "q-product-tech-debt",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Agile",
+      "Stakeholder Management"
+    ],
+    "question": "The engineers want to spend six weeks on cleaning up code. How do you deal with that?",
+    "strong": [
+      "Asks what it costs today: slower releases, outages, features that cannot be built",
+      "Looks for parts that help the next features and starts with those",
+      "Agrees on how to see that it helped",
+      "Explains it to management in terms of time and risk"
+    ],
+    "mistakes": [
+      "Saying no because customers will not see it",
+      "Saying yes without understanding what it is for"
+    ],
+    "followUp": "After three weeks they need another six. What do you do?"
+  },
+  {
+    "id": "q-product-interview-users",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "User Research"
+    ],
+    "question": "You want to find out whether students would use an app for sharing notes. What do you ask them?",
+    "strong": [
+      "Asks about the past: how did you get notes for the last exam, and what was annoying?",
+      "Avoids \"would you use it?\", because people are polite",
+      "Listens more than talking, and asks why",
+      "Looks for what they already do or pay to solve the problem"
+    ],
+    "mistakes": [
+      "Showing the idea first and asking whether they like it",
+      "Asking only friends"
+    ],
+    "followUp": "All ten students say that they like the idea. What does that prove?"
+  },
+  {
+    "id": "q-product-research-conflict",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "User Research",
+      "Analytics"
+    ],
+    "question": "Users say in interviews that they want more filters, but the data shows that hardly anybody uses the present ones. What do you conclude?",
+    "strong": [
+      "What people say and what they do are different kinds of proof, and both can be right",
+      "Perhaps they do not find the filters, or the filters do not fit",
+      "Watches a few people looking for something, instead of asking",
+      "Tries a small change before building more"
+    ],
+    "mistakes": [
+      "Believing only one of the two",
+      "Building the filters because five people asked"
+    ],
+    "followUp": "How many people would you watch, and why is that enough?"
+  },
+  {
+    "id": "q-product-stakeholders-map",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Stakeholder Management"
+    ],
+    "question": "You take over a project on which six departments have a say. How do you begin?",
+    "strong": [
+      "Lists who decides, who has to agree and who only needs to know",
+      "Talks to each one alone: what do you hope for, and what are you afraid of?",
+      "Writes down who decides what, and shares it",
+      "Sends short, regular news, so that nobody is surprised"
+    ],
+    "mistakes": [
+      "Inviting everybody to every meeting",
+      "Finding out late that the legal team has to agree"
+    ],
+    "followUp": "Two directors want opposite things. How do you get a decision?"
+  },
+  {
+    "id": "q-product-disagree-engineer",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Communication",
+      "Leadership"
+    ],
+    "question": "The lead engineer says that your feature takes three months, and you had hoped for three weeks. What do you do?",
+    "strong": [
+      "Asks what makes it hard, and wants to understand instead of bargaining",
+      "Goes back to the problem: which part brings most of the value?",
+      "Looks together for a first version that can be released sooner",
+      "Tells others the new date early"
+    ],
+    "mistakes": [
+      "Arguing that it cannot be that hard",
+      "Promising three weeks and hoping"
+    ],
+    "followUp": "A second engineer says that it would take four weeks. How do you go on?"
+  },
+  {
+    "id": "q-product-strategy-segment",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "Product Strategy",
+      "Analytics"
+    ],
+    "question": "A language learning app does well in large cities. Should it go to small towns next?",
+    "strong": [
+      "Asks what the company wants to reach, and which other ways there are",
+      "Checks whether the need is the same: other languages, cheaper phones, exams and jobs instead of travel",
+      "Tries it cheaply in two towns with local partners first",
+      "Says which result would make it stop"
+    ],
+    "mistakes": [
+      "Copying the city product with a translation",
+      "Counting all inhabitants as possible customers"
+    ],
+    "followUp": "The trial has many users, and hardly anybody pays. What do you conclude?"
+  },
+  {
+    "id": "q-product-sunset",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "system_design",
+    "level": "advanced",
+    "skills": [
+      "Product Strategy",
+      "Communication"
+    ],
+    "question": "How would you decide whether to remove a feature that 2% of users love?",
+    "strong": [
+      "Finds out who the 2% are, and whether they matter more than their number suggests",
+      "Adds up what the feature costs: repairs, support, and complexity for all others",
+      "Looks for another way to give them what they need",
+      "Announces it early, explains why, and lets people take their data with them"
+    ],
+    "mistakes": [
+      "Removing it silently",
+      "Keeping everything because somebody could complain"
+    ],
+    "followUp": "After the announcement an angry post spreads. What do you do?"
+  }
+]

@@ -12,6 +12,8 @@ const roleTitles = ROLES.map((r) => r.title);
 
 /** Our own texts follow the rule that we set for the models: nothing about pay or demand, because we have no source. */
 const CLAIMS_DEMAND = /\b(?:in|high|huge|growing|strong|rising) demand\b|\bfastest[- ]growing\b|\bdemand (?:for|is)\b/i;
+/** Skills that are ordinary words are lower case in a sentence; only the tags keep the capitals of the taxonomy. */
+const CAPITALS = /\b(?:System Design|Data Visualization|Unit Testing|End-to-end Testing|Machine Learning|Deep Learning|Web Performance|User Research|Design Systems|Interaction Design|Product Strategy|Stakeholder Management|Requirements Gathering|Problem Solving)\b/;
 const prose = (min: number, max: number) =>
   z
     .string()
@@ -19,7 +21,8 @@ const prose = (min: number, max: number) =>
     .max(max)
     .refine((s) => s === s.trim() && !/ {2}/.test(s), "Has spaces that do not belong there")
     .refine((s) => !statesPay(s), "States a salary, and we have no source for salaries")
-    .refine((s) => !CLAIMS_DEMAND.test(s), "Says something about demand, and we have no source for it");
+    .refine((s) => !CLAIMS_DEMAND.test(s), "Says something about demand, and we have no source for it")
+    .refine((s) => !CAPITALS.test(s), "Writes the name of a skill with capitals in a sentence");
 
 const id = (prefix: string) => z.string().regex(new RegExp(`^${prefix}-[a-z0-9]+(?:-[a-z0-9]+)*$`), `Must look like ${prefix}-some-words`);
 const skills = z.array(z.enum(skillNames)).min(1).max(5).refine((s) => new Set(s).size === s.length, "Names a skill twice");
@@ -52,9 +55,10 @@ const questionFields = {
   followUp: prose(10, 220),
 };
 export const questionSchema = z.union([
-  z.strictObject({ id: id("q"), role: z.enum(roleTitles), ...questionFields, mode: z.enum(["technical", "system_design"]), skills }),
+  /** `roles` has more than one role for the computer science basics, which campus interviews ask for every coding role. */
+  z.strictObject({ id: id("q"), roles: z.array(z.enum(roleTitles)).min(1), ...questionFields, mode: z.enum(["technical", "system_design"]), skills }),
   /** Behavioural questions are the same for every role. */
-  z.strictObject({ id: id("q-behavioral"), role: z.literal("all"), ...questionFields, mode: z.literal("behavioral"), skills }),
+  z.strictObject({ id: id("q-behavioral"), roles: z.literal("all"), ...questionFields, mode: z.literal("behavioral"), skills }),
 ]);
 export type Question = z.infer<typeof questionSchema>;
 

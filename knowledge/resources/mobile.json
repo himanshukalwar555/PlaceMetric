@@ -1,0 +1,162 @@
+[
+  {
+    "id": "res-android-basics-compose",
+    "title": "Android Basics with Compose",
+    "by": "Android Developers",
+    "url": "https://developer.android.com/courses/android-basics-compose/course",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Android",
+      "Kotlin"
+    ],
+    "summary": "Google's own course for people who are new to Android, or to programming. You build several small apps with Kotlin and Jetpack Compose. Test on a real, cheap phone as well as in the emulator."
+  },
+  {
+    "id": "res-android-architecture",
+    "title": "Guide to app architecture",
+    "by": "Android Developers",
+    "url": "https://developer.android.com/topic/architecture",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Android"
+    ],
+    "summary": "How to split an app into screens, logic and data, so that it survives a rotated screen and a lost connection. Interviews for Android jobs often ask about exactly this."
+  },
+  {
+    "id": "res-kotlin-tour",
+    "title": "Kotlin tour",
+    "by": "Kotlin",
+    "url": "https://kotlinlang.org/docs/kotlin-tour-welcome.html",
+    "kind": "practice",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Kotlin"
+    ],
+    "summary": "The basics of Kotlin in short chapters with exercises in the browser: variables, functions, classes and null safety. A few evenings, and quicker if you know Java."
+  },
+  {
+    "id": "res-kotlin-koans",
+    "title": "Kotlin Koans",
+    "by": "Kotlin",
+    "url": "https://play.kotlinlang.org/koans/overview",
+    "kind": "practice",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Kotlin"
+    ],
+    "summary": "Small tasks in which you make a failing test pass, each time with one feature of the language. Do them after the tour to get used to collections and lambdas."
+  },
+  {
+    "id": "res-swift-book",
+    "title": "The Swift Programming Language",
+    "by": "Apple",
+    "url": "https://docs.swift.org/latest/documentation/the-swift-programming-language/",
+    "kind": "book",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Swift"
+    ],
+    "summary": "The official book. Start with the tour at the beginning, then read about optionals, structs and closures. You can try Swift without a Mac, but building an iPhone app needs one."
+  },
+  {
+    "id": "res-swiftui-tutorials",
+    "title": "Introducing SwiftUI",
+    "by": "Apple",
+    "url": "https://developer.apple.com/tutorials/swiftui",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "iOS",
+      "Swift"
+    ],
+    "summary": "Build an app about landmarks step by step, with lists, drawing and animation. Xcode shows the result while you type. You need a Mac."
+  },
+  {
+    "id": "res-100-days-swiftui",
+    "title": "100 Days of SwiftUI",
+    "by": "Paul Hudson, Hacking with Swift",
+    "url": "https://www.hackingwithswift.com/100/swiftui",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "iOS",
+      "Swift"
+    ],
+    "summary": "About an hour a day of videos, reading and tests, with many small apps along the way. Good if you need a daily plan. Finish with an app of your own and not only the ones from the course."
+  },
+  {
+    "id": "res-react-native-start",
+    "title": "React Native: Introduction",
+    "by": "React Native",
+    "url": "https://reactnative.dev/docs/getting-started",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "React Native",
+      "React"
+    ],
+    "summary": "The official guide, which explains the basic parts of an app and how they differ from the web. Know React first, or you will be learning two things at once."
+  },
+  {
+    "id": "res-expo-tutorial",
+    "title": "Expo tutorial",
+    "by": "Expo",
+    "url": "https://docs.expo.dev/tutorial/introduction/",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "React Native"
+    ],
+    "summary": "Build an app that picks a photo and adds stickers, and run it on your own phone without Android Studio or Xcode. The quickest way to a React Native app that you can show."
+  },
+  {
+    "id": "res-flutter-pathway",
+    "title": "Flutter learning pathway",
+    "by": "Flutter",
+    "url": "https://docs.flutter.dev/learn/pathway",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Flutter"
+    ],
+    "summary": "The official order of lessons for newcomers, from the language Dart to layouts, state and data from the internet. Follow it from the top instead of collecting single tutorials."
+  },
+  {
+    "id": "res-flutter-resources",
+    "title": "Flutter learning resources",
+    "by": "Flutter",
+    "url": "https://docs.flutter.dev/reference/learning-resources",
+    "kind": "docs",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Flutter"
+    ],
+    "summary": "A list of samples, recipes and longer tutorials by the Flutter team. Look here when you know what you want to build and need an example that is kept up to date."
+  },
+  {
+    "id": "res-dart-intro",
+    "title": "Introduction to Dart",
+    "by": "Dart",
+    "url": "https://dart.dev/language",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Flutter"
+    ],
+    "summary": "The language behind Flutter on a few pages, with short examples. If you know Java, Kotlin or JavaScript, an evening is enough before you go on to Flutter itself."
+  }
+]

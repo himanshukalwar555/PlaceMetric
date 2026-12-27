@@ -1,7 +1,9 @@
 [
   {
     "id": "q-backend-put-post-patch",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -16,13 +18,15 @@
     ],
     "mistakes": [
       "Saying that PUT creates and POST updates, without mentioning what happens on a retry",
-      "Calling PATCH always idempotent: it depends on the change, for example \"add 1\" is not"
+      "Saying that PATCH is always idempotent: it depends on the change, and \"add 1\" is not"
     ],
     "followUp": "A phone loses its connection just after it sent a payment. What should the app and the server do?"
   },
   {
     "id": "q-backend-status-codes",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -43,7 +47,9 @@
   },
   {
     "id": "q-backend-pagination",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -65,7 +71,9 @@
   },
   {
     "id": "q-backend-api-versioning",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -86,7 +94,9 @@
   },
   {
     "id": "q-backend-join-types",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -106,7 +116,9 @@
   },
   {
     "id": "q-backend-slow-query",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -128,7 +140,9 @@
   },
   {
     "id": "q-backend-index-cost",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -139,7 +153,8 @@
     "strong": [
       "It keeps the values sorted, so the database finds a value or a range in a few steps instead of reading the table",
       "Every insert, and many updates, have to change the indexes as well, and they take up space and memory",
-      "An index on (city, created_at) helps a filter on city, or on both, but hardly one on created_at alone",
+      "An index on (city, created_at) helps a filter on city, or on both, but is usually no help for created_at alone",
+      "PostgreSQL 18 can still use that index for created_at alone when city has few distinct values, by skipping from one city to the next",
       "On a small table, or when most rows match, reading the whole table is faster"
     ],
     "mistakes": [
@@ -150,7 +165,9 @@
   },
   {
     "id": "q-backend-transactions",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -172,7 +189,9 @@
   },
   {
     "id": "q-backend-normalisation",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -192,7 +211,9 @@
   },
   {
     "id": "q-backend-postgres-json",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -212,7 +233,9 @@
   },
   {
     "id": "q-backend-redis-cache",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -223,17 +246,19 @@
       "The cached value is old after a change: choose an expiry time, or delete the key when the data changes",
       "When a popular key expires, many requests hit the database at once; let one refill it and the others wait",
       "The app must still work, more slowly, if the cache is down",
-      "Keys need everything that changes the answer, such as the user, or one person sees the data of another"
+      "Keys need everything that changes the answer, such as the user, or one person sees another person's data"
     ],
     "mistakes": [
-      "Caching without a word about how the data gets out of date",
+      "Caching without saying what happens when the data changes",
       "Using the cache as the only place where important data is stored"
     ],
     "followUp": "How would you choose the expiry time for a product price, and for a list of countries?"
   },
   {
     "id": "q-backend-git-conflict",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -247,14 +272,16 @@
       "Small branches that are merged often have fewer conflicts"
     ],
     "mistakes": [
-      "Always taking your own side, which silently throws away the work of somebody else",
+      "Always taking your own side, which silently throws away somebody else's work",
       "Fixing the text without running the code again"
     ],
     "followUp": "What is the difference between merging main into your branch and rebasing your branch on main?"
   },
   {
     "id": "q-backend-git-undo",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -269,13 +296,15 @@
     ],
     "mistakes": [
       "Force-pushing to main",
-      "Repairing it in a hurry on main while users wait"
+      "Rushing a fix on main while users wait"
     ],
     "followUp": "Somebody committed a password last week. Is a revert enough?"
   },
   {
     "id": "q-backend-unit-tests",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "beginner",
     "skills": [
@@ -296,7 +325,9 @@
   },
   {
     "id": "q-backend-docker-image",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -317,7 +348,9 @@
   },
   {
     "id": "q-backend-node-blocking",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "intermediate",
     "skills": [
@@ -338,7 +371,9 @@
   },
   {
     "id": "q-backend-service-split",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "technical",
     "level": "advanced",
     "skills": [
@@ -350,7 +385,7 @@
       "Which problem it solves: teams that wait for each other, or one part that needs far more servers than the rest",
       "Calls over a network can fail or be slow, and one change can no longer be a single database transaction",
       "It needs automatic releases, tracing and monitoring first, or every bug takes longer to find",
-      "Clear modules inside one application often solve the same problem at a lower price"
+      "Clear modules inside one application often solve the same problem at a lower cost"
     ],
     "mistakes": [
       "Treating microservices as the modern choice that is always better",
@@ -360,7 +395,9 @@
   },
   {
     "id": "q-backend-design-shortener",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "beginner",
     "skills": [
@@ -382,7 +419,9 @@
   },
   {
     "id": "q-backend-design-booking",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -404,7 +443,9 @@
   },
   {
     "id": "q-backend-design-notifications",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -413,9 +454,9 @@
     "question": "Design a system that sends notifications by email, SMS and app for a shopping site.",
     "strong": [
       "The order service puts a message on a queue and goes on, so a slow email provider never blocks an order",
-      "Workers for each channel retry with growing pauses, and put aside what keeps failing",
-      "An id for each message prevents that a retry sends it twice",
-      "People can switch off kinds of messages, and offers can wait while a login code cannot"
+      "Workers for each channel retry with growing pauses, and set aside messages that keep failing",
+      "An id for each message stops a retry from sending it twice",
+      "People can turn off some kinds of message, and an offer can wait while a login code cannot"
     ],
     "mistakes": [
       "Sending the email inside the request that places the order",
@@ -425,7 +466,9 @@
   },
   {
     "id": "q-backend-design-rate-limit",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -447,7 +490,9 @@
   },
   {
     "id": "q-backend-design-feed",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "advanced",
     "skills": [
@@ -469,7 +514,9 @@
   },
   {
     "id": "q-backend-design-file-upload",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "intermediate",
     "skills": [
@@ -491,7 +538,9 @@
   },
   {
     "id": "q-backend-design-reports",
-    "role": "Backend Engineer",
+    "roles": [
+      "Backend Engineer"
+    ],
     "mode": "system_design",
     "level": "advanced",
     "skills": [
