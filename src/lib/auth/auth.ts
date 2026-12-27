@@ -18,6 +18,8 @@ const DAY = 60 * 60 * 24;
 
 export const PASSWORD_REUSED = { code: "PASSWORD_REUSED", message: "Choose a password you haven't used for this account." } as const;
 
+export const AGE_NOT_CONFIRMED = { code: "AGE_NOT_CONFIRMED", message: "Confirm that you're 18 or older to create an account." } as const;
+
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
 /** True when `password` matches the user's current password hash (false if they have none). */
@@ -59,6 +61,19 @@ const rejectReusedPassword = createAuthMiddleware(async (ctx) => {
   }
 });
 
+/**
+ * Refuses a request that could create an account unless it confirms the age, before anything is stored. Google can create
+ * one only when `requestSignUp` is set (`disableImplicitSignUp` below), so these are the only two ways in.
+ */
+const requireAge = createAuthMiddleware(async (ctx) => {
+  const body = (ctx.body ?? {}) as Record<string, unknown>;
+  const confirmed =
+    ctx.path === "/sign-up/email" ? body.ageConfirmed
+    : ctx.path === "/sign-in/social" && body.requestSignUp ? (body.additionalData as Record<string, unknown> | undefined)?.ageConfirmed
+    : true;
+  if (confirmed !== true) throw APIError.from("BAD_REQUEST", AGE_NOT_CONFIRMED);
+});
+
 export type AuthConfig = {
   db: Database;
   secret: string;
@@ -95,7 +110,11 @@ export function createAuth(c: AuthConfig) {
 
     user: {
       // Readable on the session, never writable through any auth endpoint.
-      additionalFields: { role: { type: "string", input: false, required: false, defaultValue: "user" } },
+      additionalFields: {
+        role: { type: "string", input: false, required: false, defaultValue: "user" },
+        // Not returned: the answer to a sign-up must not differ between a new and a registered address.
+        ageConfirmedAt: { type: "date", input: false, required: false, returned: false },
+      },
     },
 
     emailAndPassword: {
@@ -142,7 +161,8 @@ export function createAuth(c: AuthConfig) {
       },
     },
 
-    socialProviders: c.google ? { google: { clientId: c.google.clientId, clientSecret: c.google.clientSecret, prompt: "select_account" } } : {},
+    // Without `requestSignUp`, a Google address that has no account gets `signup_disabled` instead of a new account.
+    socialProviders: c.google ? { google: { clientId: c.google.clientId, clientSecret: c.google.clientSecret, prompt: "select_account", disableImplicitSignUp: true } } : {},
 
     account: {
       // Google sign-in joins an existing account with the same email only when that
@@ -178,7 +198,8 @@ export function createAuth(c: AuthConfig) {
     databaseHooks: {
       user: {
         create: {
-          before: async (u) => ({ data: { ...u, role: roleFor(u.email, c.adminEmails) } }),
+          // Nobody gets here without confirming their age, see `requireAge`.
+          before: async (u) => ({ data: { ...u, role: roleFor(u.email, c.adminEmails), ageConfirmedAt: new Date() } }),
         },
       },
       session: {
@@ -188,7 +209,12 @@ export function createAuth(c: AuthConfig) {
       },
     },
 
-    hooks: { before: rejectReusedPassword },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        await requireAge(ctx);
+        await rejectReusedPassword(ctx);
+      }),
+    },
 
     plugins: [nextCookies()],
   });

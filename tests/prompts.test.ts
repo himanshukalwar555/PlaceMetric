@@ -12,7 +12,7 @@ const user: schema.User = {
   id: "5b1f8f3e-2c4d-4e7a-9b61-3f0c2a9d7e14",
   email: "priya.sharma@example.com",
   name: "Priya Sharma",
-  emailVerified: true,
+  emailVerified: true, ageConfirmedAt: new Date("2026-12-27T00:00:00Z"),
   image: "https://lh3.googleusercontent.com/a/private-photo-id",
   role: "admin",
   createdAt: new Date("2026-01-01T00:00:00Z"),

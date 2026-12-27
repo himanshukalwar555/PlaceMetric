@@ -6,7 +6,7 @@ export const metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   return (
     <article>
-      <LegalHeader title="Terms of Service" updated="26 December 2026">
+      <LegalHeader title="Terms of Service" updated="27 December 2026">
         <p>
           These terms apply when you use PlaceMetric. By creating an account, you agree to them and to our <Link className="font-medium text-brand hover:underline" href="/privacy">Privacy Policy</Link>.
         </p>
@@ -22,7 +22,7 @@ export default function TermsPage() {
         <ul>
           <li>Give accurate details, and keep your password to yourself.</li>
           <li>An account is for one person. You are responsible for what happens in it.</li>
-          <li>You must be at least 16 to use PlaceMetric.</li>
+          <li>You must be at least 18 to use PlaceMetric. You confirm this when you create an account.</li>
         </ul>
       </LegalSection>
 

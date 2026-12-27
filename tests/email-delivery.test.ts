@@ -54,7 +54,7 @@ function signUp(auth: { handler: (r: Request) => Promise<Response> }, email: str
     new Request(`${BASE}/api/auth/sign-up/email`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: BASE, "x-forwarded-for": `192.0.2.${++ipSeq}` },
-      body: JSON.stringify({ name: "Delivery Test", email, password: "s3cure-password", callbackURL: "/verify-email?next=%2Fresume" }),
+      body: JSON.stringify({ name: "Delivery Test", email, password: "s3cure-password", ageConfirmed: true, callbackURL: "/verify-email?next=%2Fresume" }),
     }),
   );
 }

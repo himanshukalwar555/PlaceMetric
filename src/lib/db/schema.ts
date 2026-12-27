@@ -28,6 +28,8 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
   role: userRole("role").default("user").notNull(),
+  /** When the person confirmed that they are 18 or older, at sign-up. Null only in accounts from before we asked. */
+  ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }),
   ...timestamps,
   updatedAt,
 });

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/primitives";
+import { Choice, ChoiceGroup, Field, Input } from "@/components/ui/primitives";
 import { authClient, authErrorMessage, safeNext, verifyCallback } from "@/lib/auth/auth-client";
 
 /** Errors Better Auth sends back to /login after a Google sign-in. */
@@ -11,6 +11,7 @@ const OAUTH_ERRORS: Record<string, string> = {
   account_not_linked:
     "This email already has a PlaceMetric account that hasn't been confirmed. Reset its password to claim it, then sign in with Google.",
   access_denied: "Google sign-in was cancelled.",
+  signup_disabled: "There's no PlaceMetric account for this Google address yet. Choose Create an account below to set one up.",
 };
 
 function GoogleIcon() {
@@ -24,6 +25,8 @@ function GoogleIcon() {
   );
 }
 
+const AGE_ERROR = "Confirm that you're 18 or older to create an account";
+
 export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; googleEnabled: boolean }) {
   const params = useSearchParams();
   const next = safeNext(params.get("next"), mode === "register" ? "/onboarding" : "/dashboard");
@@ -32,7 +35,9 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
   const [error, setError] = useState<string | null>(oauthError ? (OAUTH_ERRORS[oauthError] ?? "Google sign-in didn't work. Try again.") : null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [adult, setAdult] = useState(false);
   const isRegister = mode === "register";
+  const focusAge = () => document.getElementById("ageConfirmed-yes")?.focus();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,16 +47,20 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
     const name = (data.name ?? "").trim();
 
     const invalid: Record<string, string> = {};
+    if (isRegister && !adult) invalid.age = AGE_ERROR;
     if (isRegister && name.length < 2) invalid.name = "Enter your name";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) invalid.email = "Enter a valid email address";
     if (isRegister ? password.length < 8 : !password) invalid.password = isRegister ? "Use at least 8 characters" : "Enter your password";
     setFields(invalid);
     setError(null);
+    if (invalid.age) focusAge();
     if (Object.keys(invalid).length) return;
 
     setLoading("email");
     if (isRegister) {
-      const { error } = await authClient.signUp.email({ name, email, password, callbackURL: verifyCallback(next) });
+      // Not a field of the user, so the client's own type does not know `ageConfirmed`.
+      const account = { name, email, password, ageConfirmed: adult, callbackURL: verifyCallback(next) };
+      const { error } = await authClient.signUp.email(account);
       setLoading(null);
       if (error) return setError(authErrorMessage(error));
       // The response is the same whether or not the email was already registered,
@@ -71,6 +80,11 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
   }
 
   async function onGoogle() {
+    if (isRegister && !adult) {
+      setFields({ age: AGE_ERROR });
+      setError(null);
+      return focusAge();
+    }
     setLoading("google");
     setError(null);
     const { error } = await authClient.signIn.social({
@@ -78,6 +92,8 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
       callbackURL: next,
       newUserCallbackURL: "/onboarding",
       errorCallbackURL: "/login",
+      // Only the register page may create an account, and only with the age confirmed.
+      ...(isRegister && { requestSignUp: true, additionalData: { ageConfirmed: adult } }),
     });
     if (error) {
       setLoading(null);
@@ -105,9 +121,26 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
       <h1 className="text-2xl font-semibold">{isRegister ? "Create your account" : "Sign in to PlaceMetric"}</h1>
       <p className="mt-1.5 text-muted">{isRegister ? "Takes under a minute. Next, you'll upload your resume." : "Welcome back."}</p>
 
+      {isRegister && (
+        <ChoiceGroup legend="Your age" name="ageConfirmed" columns={1} error={fields.age} className="mt-8">
+          <Choice
+            type="checkbox"
+            name="ageConfirmed"
+            value="yes"
+            label="I'm 18 or older"
+            description="Needed to create an account, with Google or with email."
+            checked={adult}
+            onChange={(checked) => {
+              setAdult(checked);
+              if (checked) setFields((f) => ({ ...f, age: "" }));
+            }}
+          />
+        </ChoiceGroup>
+      )}
+
       {googleEnabled && (
         <>
-          <Button type="button" variant="secondary" className="mt-8 w-full" loading={loading === "google"} disabled={loading !== null} onClick={onGoogle}>
+          <Button type="button" variant="secondary" className={isRegister ? "mt-4 w-full" : "mt-8 w-full"} loading={loading === "google"} disabled={loading !== null} onClick={onGoogle}>
             <GoogleIcon /> Continue with Google
           </Button>
           <div className="my-6 flex items-center gap-3 text-xs text-muted" role="separator">
@@ -116,7 +149,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "register"; 
         </>
       )}
 
-      <form onSubmit={onSubmit} className={googleEnabled ? "space-y-4" : "mt-8 space-y-4"} noValidate>
+      <form onSubmit={onSubmit} className={googleEnabled ? "space-y-4" : isRegister ? "mt-4 space-y-4" : "mt-8 space-y-4"} noValidate>
         {isRegister && (
           <Field label="Full name" htmlFor="name" error={fields.name}>
             <Input id="name" name="name" autoComplete="name" required />

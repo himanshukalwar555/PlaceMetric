@@ -92,6 +92,13 @@
       "when": 1798343403983,
       "tag": "0012_market_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798346558238,
+      "tag": "0013_age_confirmation",
+      "breakpoints": true
     }
   ]
 }

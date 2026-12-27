@@ -22,6 +22,8 @@ export function authErrorMessage(error: { code?: string; message?: string; statu
       return "Use at most 128 characters.";
     case "PASSWORD_REUSED":
       return "Choose a password you haven't used for this account.";
+    case "AGE_NOT_CONFIRMED":
+      return "Confirm that you're 18 or older to create an account.";
     case "INVALID_PASSWORD":
       return "Your current password is incorrect.";
     case "INVALID_TOKEN":

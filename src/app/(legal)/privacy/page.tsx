@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy Policy" };
 export default function PrivacyPage() {
   return (
     <article>
-      <LegalHeader title="Privacy Policy" updated="26 December 2026">
+      <LegalHeader title="Privacy Policy" updated="27 December 2026">
         <p>
           PlaceMetric is a free career tool for students and working professionals, built and run by an individual developer as a portfolio project. This page explains what we store, who processes it, and how to delete it.
         </p>
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="What we store">
         <ul>
-          <li><strong>Account:</strong> your name and email address, and a hashed password if you sign up with email. If you continue with Google, we receive your name, email address and profile picture from Google.</li>
+          <li><strong>Account:</strong> your name and email address, and a hashed password if you sign up with email. If you continue with Google, we receive your name, email address and profile picture from Google. We also store when you confirmed that you are 18 or older.</li>
           <li><strong>Profile:</strong> what you enter during onboarding and in Settings, such as whether you are a student or working, your college, degree, graduation year, current role, years of experience, target roles and preferred locations.</li>
           <li><strong>Resume text:</strong> the text of each resume you upload or paste, so you can come back to your reports.</li>
           <li><strong>What you create:</strong> resume reports, skill analyses, learning plans, mock interview transcripts and feedback, assessment results, certificates, saved jobs and applications you track with your notes, and messages you send to support.</li>
@@ -86,7 +86,9 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="Age">
-        <p>PlaceMetric is not meant for anyone under 16.</p>
+        <p>
+          PlaceMetric is only for people aged 18 or older, and you confirm that you are when you create an account. We don&apos;t ask for your date of birth. If we learn that an account belongs to someone under 18, we delete it. If you know of one, email us at the address below.
+        </p>
       </LegalSection>
 
       <LegalSection title="Changes and contact">

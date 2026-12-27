@@ -78,7 +78,7 @@ function lastLinkTo(email: string, kind: "verify-email" | "reset-password") {
 const userRow = async (email: string) => (await db.select().from(schema.user).where(eq(schema.user.email, email)))[0];
 
 async function signUpAndVerify(email: string, password = "correct horse battery") {
-  await post("/sign-up/email", { name: "Test User", email, password, callbackURL: "/resume" });
+  await post("/sign-up/email", { ageConfirmed: true, name: "Test User", email, password, callbackURL: "/resume" });
   const link = lastLinkTo(email, "verify-email");
   const res = await get(link.pathname.replace("/api/auth", "") + link.search);
   return { res, cookie: cookiesFrom(res) };
@@ -86,7 +86,7 @@ async function signUpAndVerify(email: string, password = "correct horse battery"
 
 describe("email sign-up and verification", () => {
   it("creates no session until the email is confirmed", async () => {
-    const res = await post("/sign-up/email", { name: "Asha", email: "asha@example.com", password: "s3cure-password", callbackURL: "/resume" });
+    const res = await post("/sign-up/email", { ageConfirmed: true, name: "Asha", email: "asha@example.com", password: "s3cure-password", callbackURL: "/resume" });
     expect(res.status).toBe(200);
     expect(((await res.json()) as { token: string | null }).token).toBeNull();
     expect(cookiesFrom(res)).not.toMatch(/session_token/);
@@ -116,14 +116,48 @@ describe("email sign-up and verification", () => {
   });
 
   it("answers a repeat sign-up the same way, without revealing the account exists", async () => {
-    const res = await post("/sign-up/email", { name: "Someone", email: "asha@example.com", password: "another-password" });
+    const res = await post("/sign-up/email", { ageConfirmed: true, name: "Someone", email: "asha@example.com", password: "another-password" });
     expect(res.status).toBe(200);
     expect(cookiesFrom(res)).not.toMatch(/session_token/);
   });
 
   it("does not let a client set its own role", async () => {
-    await post("/sign-up/email", { name: "Sneaky", email: "sneaky@example.com", password: "s3cure-password", role: "admin" });
+    await post("/sign-up/email", { ageConfirmed: true, name: "Sneaky", email: "sneaky@example.com", password: "s3cure-password", role: "admin" });
     expect((await userRow("sneaky@example.com"))?.role ?? "user").toBe("user");
+  });
+});
+
+describe("the minimum age", () => {
+  const details = { name: "Asha", password: "s3cure-password" };
+  const refused = async (res: Response) => {
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "AGE_NOT_CONFIRMED" });
+  };
+
+  it.each([undefined, false, "true", 1, null])("refuses an email sign-up with ageConfirmed %s, stores nothing and sends nothing", async (ageConfirmed) => {
+    const before = sent.length;
+    await refused(await post("/sign-up/email", { ...details, email: "young@example.com", ageConfirmed }));
+    expect(await userRow("young@example.com")).toBeUndefined();
+    expect(sent).toHaveLength(before);
+  });
+
+  it.each([{}, { additionalData: {} }, { additionalData: { ageConfirmed: false } }, { additionalData: { ageConfirmed: "true" } }, { ageConfirmed: true }])("refuses a Google sign-up with %j before going to Google", async (over) => {
+    await refused(await post("/sign-in/social", { provider: "google", callbackURL: "/dashboard", requestSignUp: true, ...over }));
+  });
+
+  it("stores when it was confirmed, whatever time the client sends", async () => {
+    await post("/sign-up/email", { ...details, email: "adult@example.com", ageConfirmed: true, ageConfirmedAt: "2001-01-01T00:00:00Z" });
+    // Better Auth may refuse a field that no client can set, or leave it out. Either way the client's time is never stored.
+    const forged = await userRow("adult@example.com");
+    if (!forged) await post("/sign-up/email", { ...details, email: "adult@example.com", ageConfirmed: true });
+    expect(Date.now() - +(await userRow("adult@example.com"))!.ageConfirmedAt!).toBeLessThan(60_000);
+  });
+
+  it("answers a new and a registered address with the same fields", async () => {
+    const answer = async (email: string) => Object.keys(((await (await post("/sign-up/email", { ...details, email, ageConfirmed: true })).json()) as { user: object }).user).sort();
+    const fresh = await answer("fields@example.com");
+    expect(await answer("fields@example.com")).toEqual(fresh);
+    expect(fresh).not.toContain("ageConfirmedAt");
   });
 });
 
@@ -136,7 +170,7 @@ describe("redirects after auth", () => {
   });
 
   it("sends a used or forged verification link to /verify-email with the reason", async () => {
-    await post("/sign-up/email", { name: "Late", email: "late@example.com", password: "s3cure-password", callbackURL: verifyCallback("/jobs") });
+    await post("/sign-up/email", { ageConfirmed: true, name: "Late", email: "late@example.com", password: "s3cure-password", callbackURL: verifyCallback("/jobs") });
     const link = lastLinkTo("late@example.com", "verify-email");
     expect(link.searchParams.get("callbackURL")).toBe("/verify-email?next=%2Fjobs");
 
@@ -209,7 +243,7 @@ describe("Google sign-in and account linking", () => {
   const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 
   /** Runs the real OAuth callback; only Google's token endpoint is stubbed. */
-  async function googleSignIn(email: string, sub: string) {
+  async function googleSignIn(email: string, sub: string, over: object = { requestSignUp: true, additionalData: { ageConfirmed: true } }) {
     const realFetch = globalThis.fetch;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = input instanceof Request ? input.url : String(input);
@@ -219,7 +253,7 @@ describe("Google sign-in and account linking", () => {
     });
 
     const ip = freshIp();
-    const start = await post("/sign-in/social", { provider: "google", callbackURL: "/dashboard", newUserCallbackURL: "/resume", errorCallbackURL: "/login" }, { ip });
+    const start = await post("/sign-in/social", { provider: "google", callbackURL: "/dashboard", newUserCallbackURL: "/resume", errorCallbackURL: "/login", ...over }, { ip });
     const { url } = (await start.json()) as { url: string };
     const state = new URL(url).searchParams.get("state");
     const res = await get(`/callback/google?code=test-code&state=${state}`, { ip, cookie: cookiesFrom(start) });
@@ -230,7 +264,25 @@ describe("Google sign-in and account linking", () => {
     const r = await googleSignIn("newgoogle@example.com", "google-sub-1");
     expect(r.location).toBe("/resume");
     expect(await sessionUser(r.cookie)).toMatchObject({ email: "newgoogle@example.com", role: "user" });
-    expect((await userRow("newgoogle@example.com"))?.emailVerified).toBe(true);
+    const row = await userRow("newgoogle@example.com");
+    expect(row?.emailVerified).toBe(true);
+    expect(Date.now() - +row!.ageConfirmedAt!).toBeLessThan(60_000);
+  });
+
+  it("creates no account when someone only signs in, and says so", async () => {
+    const r = await googleSignIn("nobody@example.com", "google-sub-9", {});
+    expect(r.location).toMatch(/^\/login\?error=signup_disabled/);
+    expect(r.cookie).not.toMatch(/session_token/);
+    expect(await userRow("nobody@example.com")).toBeUndefined();
+  });
+
+  it("still signs in an account that exists, without asking for the age again", async () => {
+    await googleSignIn("returning@example.com", "google-sub-10");
+    const before = (await userRow("returning@example.com"))!.ageConfirmedAt;
+    const r = await googleSignIn("returning@example.com", "google-sub-10", {});
+    expect(r.location).toBe("/dashboard");
+    expect(await sessionUser(r.cookie)).toMatchObject({ email: "returning@example.com" });
+    expect((await userRow("returning@example.com"))!.ageConfirmedAt).toEqual(before);
   });
 
   it("links to an existing verified email account", async () => {
@@ -243,7 +295,7 @@ describe("Google sign-in and account linking", () => {
   });
 
   it("never links into an unverified sign-up at someone else's address", async () => {
-    await post("/sign-up/email", { name: "Squatter", email: "victim@example.com", password: "squatter-password" });
+    await post("/sign-up/email", { ageConfirmed: true, name: "Squatter", email: "victim@example.com", password: "squatter-password" });
     const r = await googleSignIn("victim@example.com", "google-sub-3");
     expect(r.location).toBe("/login?error=account_not_linked");
     expect(r.cookie).not.toMatch(/session_token/);

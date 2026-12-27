@@ -1,29 +1,13 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
-import { vector } from "@electric-sql/pglite-pgvector";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { migrationTarget } from "./helpers/migrations";
 
 // Runs migrations 0000-0004, adds users with the old profile columns, then runs
 // 0005 and checks what it carried over to `profiles`.
 
-const FOLDER = path.join(process.cwd(), "drizzle");
-const before = mkdtempSync(path.join(tmpdir(), "pm-migrations-"));
-afterAll(() => rmSync(before, { recursive: true, force: true }));
-
 describe("migration 0005 (profiles)", () => {
   it("copies profile values from user, leaves onboarding unfinished, drops the old columns", async () => {
-    cpSync(FOLDER, before, { recursive: true });
-    const journal = JSON.parse(readFileSync(path.join(FOLDER, "meta", "_journal.json"), "utf8"));
-    journal.entries = journal.entries.filter((e: { tag: string }) => e.tag < "0005");
-    writeFileSync(path.join(before, "meta", "_journal.json"), JSON.stringify(journal));
-
-    const client = new PGlite({ extensions: { vector } });
-    const db = drizzle(client);
-    await migrate(db, { migrationsFolder: before });
+    const { client, migrateTo } = migrationTarget();
+    await migrateTo("0004");
 
     await client.exec(`
       INSERT INTO "user" (id, name, email, target_role, experience, college, graduation_year) VALUES
@@ -32,7 +16,7 @@ describe("migration 0005 (profiles)", () => {
         ('00000000-0000-4000-8000-000000000003', 'C', 'c@example.com', NULL, 'entry', NULL, NULL);
     `);
 
-    await migrate(db, { migrationsFolder: FOLDER });
+    await migrateTo("0005");
 
     const { rows } = await client.query<Record<string, unknown>>(
       `SELECT user_id, status, college, graduation_year, target_roles, preferred_locations, onboarding_step, onboarding_completed_at FROM profiles ORDER BY user_id`,
