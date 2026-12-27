@@ -16,6 +16,8 @@ export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 export const DEFAULT_GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b";
 /** Chosen with npm run ai:probe on 2026-12-25. NVIDIA retires models: doctor fails once this one is no longer listed. */
 export const DEFAULT_NIM_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+/** Chosen with npm run embed:probe on 2026-12-27. Vectors of two models cannot be compared: another model means embedding everything again. */
+export const DEFAULT_EMBEDDING_MODEL = "@cf/qwen/qwen3-embedding-0.6b";
 
 const raw = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -50,6 +52,11 @@ const raw = z.object({
   NIM_IN_PRODUCTION: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim().toLowerCase() : undefined), z.enum(["true", "false"]).default("false")),
   AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50),
+
+  // Cloudflare Workers AI, for embeddings only. Without it, search uses keywords.
+  CLOUDFLARE_ACCOUNT_ID: text,
+  CLOUDFLARE_API_TOKEN: text,
+  EMBEDDING_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_EMBEDDING_MODEL)),
 
   // Job sync only (GitHub Actions and local scripts); never set in Vercel.
   JSEARCH_API_KEY: text,
@@ -150,6 +157,12 @@ const schema = raw
     } catch {
       issue("NIM_BASE_URL", "must be a full URL, such as https://integrate.api.nvidia.com/v1");
     }
+
+    if (!!e.CLOUDFLARE_ACCOUNT_ID !== !!e.CLOUDFLARE_API_TOKEN) {
+      issue(e.CLOUDFLARE_ACCOUNT_ID ? "CLOUDFLARE_API_TOKEN" : "CLOUDFLARE_ACCOUNT_ID", "is missing; embeddings need both the account id and the API token");
+    }
+    if (e.CLOUDFLARE_ACCOUNT_ID && !/^[0-9a-f]{32}$/.test(e.CLOUDFLARE_ACCOUNT_ID)) issue("CLOUDFLARE_ACCOUNT_ID", "should be 32 characters, 0-9 and a-f; copy it from the Workers AI page of the Cloudflare dashboard");
+    if (!e.EMBEDDING_MODEL.startsWith("@cf/")) issue("EMBEDDING_MODEL", "should start with @cf/, such as @cf/qwen/qwen3-embedding-0.6b");
 
     if (e.NODE_ENV === "production") {
       for (const name of REQUIRED_IN_PRODUCTION) if (!e[name]) issue(name, "is required in production");

@@ -7,7 +7,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | Area | What it does |
 |---|---|
 | **Dashboard** | Resume score trend, setup checklist, learning progress, top job matches |
-| **Career Intelligence** | Best-fit career paths with fit %, demand, trending skills, next actions |
+| **Career Intelligence** | Best-fit career paths with fit %, skills to learn next, next actions |
 | **Skill Analysis** | Readiness score for a target role, competency radar, matched vs. missing skills ranked by importance |
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
 | **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
@@ -110,9 +110,10 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | Local tests with invented data only. NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
 | `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Checked by doctor; the app does not use them yet. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
-Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM; JSearch with `--jsearch`), printing pass or fail with the likely fix.
+Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM, Cloudflare Workers AI; JSearch with `--jsearch`), printing pass or fail with the likely fix.
 
 ## Scripts
 
@@ -127,6 +128,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 | `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
+| `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
 
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
@@ -151,7 +153,7 @@ src/
                        calls.ts (llm_calls), schemas.ts (Zod contracts)
       prompts/         versioned prompts, one file each
       redact/          removes personal details before a prompt is built
-    analysis/          offline engine: taxonomy, scoring, question banks, market data, grading
+    analysis/          offline engine: taxonomy, scoring, question banks, career paths, grading
     auth/              Better Auth setup, session helpers, roles, client IP, browser client
     db/                Drizzle schema, connection (Neon | Postgres | PGlite), target selection, local seed
     email/             sending through Resend, React Email templates
@@ -215,4 +217,4 @@ The same run closes listings not seen for 14 days and deletes them after 45, exc
 - [ ] Ship logs (JSON to stdout) to your log platform; alert on `ai_call_failed_using_fallback` and `ai_model_gone`
 - [x] First run of the job sync against the production database
 - [x] Email verification and password reset (Resend)
-- [ ] Replace the general view of demand and trending skills in `lib/analysis/market.ts` with figures from our own job listings
+- [ ] Show demand on Career Intelligence, as numbers from our own job listings

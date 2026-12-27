@@ -116,6 +116,15 @@ describe("environment validation", () => {
       expect(issuesFor({ AI_DISABLED_PROVIDERS: "groq" }).some((i) => i.includes("groq-primary, groq-secondary, nim"))).toBe(true);
     });
 
+    it("wants the Cloudflare account id and token together, and well formed", () => {
+      const id = "0123456789abcdef".repeat(2);
+      expect(issuesFor({ CLOUDFLARE_ACCOUNT_ID: id, CLOUDFLARE_API_TOKEN: "token" })).toEqual([]);
+      expect(issuesFor({ CLOUDFLARE_ACCOUNT_ID: id })).toEqual([expect.stringMatching(/^CLOUDFLARE_API_TOKEN is missing/)]);
+      expect(issuesFor({ CLOUDFLARE_API_TOKEN: "token" })).toEqual([expect.stringMatching(/^CLOUDFLARE_ACCOUNT_ID is missing/)]);
+      expect(issuesFor({ CLOUDFLARE_ACCOUNT_ID: "my-account", CLOUDFLARE_API_TOKEN: "token" })).toEqual([expect.stringMatching(/^CLOUDFLARE_ACCOUNT_ID should be 32/)]);
+      expect(issuesFor({ EMBEDDING_MODEL: "bge-m3" })).toEqual([expect.stringMatching(/^EMBEDDING_MODEL should start/)]);
+    });
+
     it("flags keys pasted into the wrong variable", () => {
       const issues = issuesFor({ GROQ_API_KEY: "nvapi-abc", NVIDIA_API_KEY: "gsk_abc" });
       expect(issues.some((i) => i.startsWith("GROQ_API_KEY "))).toBe(true);

@@ -8,12 +8,12 @@
  *   npm run doctor -- --jsearch            also check JSearch (uses 1 request of the monthly quota)
  *
  * The AI checks send no user data: Groq and NIM list models, and NIM answers one
- * fixed one-token prompt to prove the key.
+ * fixed one-token prompt to prove the key. Cloudflare embeds one fixed phrase.
  */
 import { loadEnvConfig } from "@next/env";
 import pg from "pg";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
-import { DEFAULT_GROQ_FALLBACK_MODEL, DEFAULT_GROQ_MODEL, DEFAULT_NIM_MODEL, formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
+import { DEFAULT_EMBEDDING_MODEL, DEFAULT_GROQ_FALLBACK_MODEL, DEFAULT_GROQ_MODEL, DEFAULT_NIM_MODEL, formatEnvIssues, isNeonPooledUrl, parseEnv, senderAddress } from "../src/lib/env-schema";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -289,6 +289,37 @@ async function checkNim() {
   }
 }
 
+// ── Cloudflare Workers AI (embeddings) ───────────────────────────────────────
+async function checkEmbeddings() {
+  const account = e.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const token = e.CLOUDFLARE_API_TOKEN?.trim();
+  const model = e.EMBEDDING_MODEL?.trim() || DEFAULT_EMBEDDING_MODEL;
+  if (!account || !token) {
+    report("SKIP", "Cloudflare embeddings", "CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN not set, so search uses keywords only");
+    return;
+  }
+  try {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      // The models name their input differently.
+      body: JSON.stringify(model.includes("embeddinggemma-2") ? { input: ["learn SQL joins"] } : { text: ["learn SQL joins"] }),
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+    const body = (await res.json().catch(() => ({}))) as { result?: { data?: (number[] | { embedding: number[] })[] }; errors?: { message: string }[] };
+    const first = body.result?.data?.[0];
+    const size = (Array.isArray(first) ? first : first?.embedding)?.length;
+    if (res.ok && size) report("PASS", "Cloudflare embeddings", `key valid; ${model} answered with ${size} dimensions`);
+    else {
+      const message = body.errors?.map((x) => x.message).join("; ") || "no message";
+      const keyProblem = res.status === 401 || res.status === 403;
+      report("FAIL", "Cloudflare embeddings", `${model} returned ${res.status}: ${message}`, keyProblem ? "create a token with only the Workers AI permission, and check the account id" : "check EMBEDDING_MODEL; npm run embed:probe compares models");
+    }
+  } catch (err) {
+    report("FAIL", "Cloudflare embeddings", `could not reach Cloudflare: ${errMsg(err)}`, "check your network connection");
+  }
+}
+
 // ── JSearch (RapidAPI) ───────────────────────────────────────────────────────
 async function checkJsearch(enabled: boolean) {
   const key = e.JSEARCH_API_KEY?.trim();
@@ -337,6 +368,7 @@ async function main() {
   await checkResend(sendTo);
   await checkGroq();
   await checkNim();
+  await checkEmbeddings();
   await checkJsearch(args.includes("--jsearch"));
 
   const failed = results.filter((s) => s === "FAIL").length;
