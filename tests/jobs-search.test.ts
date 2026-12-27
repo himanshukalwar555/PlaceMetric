@@ -196,7 +196,7 @@ describe("the tracker", () => {
     await saveJob(db, session.user.id, a.id);
     for (const j of [a, b]) expect(await patch(j.id, { status: "applied" })).toBe(200);
     const first = new Date("2026-12-01T00:00:00Z");
-    await db.update(jobApplications).set({ appliedAt: first });
+    await db.update(jobApplications).set({ appliedAt: first, updatedAt: first });
     await patch(a.id, { status: "interviewing" });
     const { jobs: rows, counts } = await mine();
     expect(rows.map((r) => [r.title, r.status, r.appliedAt])).toEqual([["A", "interviewing", first.toISOString()], ["B", "applied", first.toISOString()]]);
