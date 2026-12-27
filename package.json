@@ -17,6 +17,7 @@
     "embed:probe": "tsx scripts/embed-probe.ts",
     "knowledge:check": "tsx scripts/check-knowledge.ts",
     "knowledge:sync": "tsx scripts/sync-knowledge.ts",
+    "search:eval": "tsx scripts/search-eval.ts",
     "jobs:sync": "tsx scripts/sync-jobs.ts",
     "jobs:verify-boards": "tsx scripts/verify-boards.ts",
     "dev:neon": "cross-env DB_TARGET=remote next dev"

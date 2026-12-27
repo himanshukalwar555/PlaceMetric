@@ -131,6 +131,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
 | `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
 | `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
+| `npm run search:eval` | Measure the search on 100 invented queries with labelled answers, read-only on `DATABASE_URL_DIRECT`. Baseline of 2026-12-27, recall@5: keyword 79.1%, vector 87.2%, hybrid 87.0% |
 
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
@@ -172,7 +173,7 @@ src/
   middleware.ts        sends visitors without a session cookie to /login
 knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, sync-jobs, verify-boards
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync
 ```
