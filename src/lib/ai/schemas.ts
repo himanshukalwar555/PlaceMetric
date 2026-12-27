@@ -7,10 +7,30 @@ import { z } from "zod";
 
 const score = z.number().int().min(0).max(100);
 const priority = z.enum(["high", "medium", "low"]);
+
+const PAY = /\b(?:salar(?:y|ies)|pay|ctc|compensation|packages?|earn(?:s|ings?)?)\b/i;
+const RUPEE_AMOUNT = /(?:₹|\b(?:[Rr]s|INR|inr)\b\.?) ?\d|\d ?(?:L|[Ll]akhs?|[Cc]r|[Cc]rores?)\b/;
+/** "₹6–16 LPA", "salaries start at 6 lakhs". An amount that is not pay, such as "saved ₹11 lakh a month", is fine. */
+const statesPay = (text: string) => /\d ?\+? ?LPA\b/i.test(text) || (PAY.test(text) && RUPEE_AMOUNT.test(text));
+/**
+ * Goes around every output: we have no source for salaries, so a figure would be the model's guess shown as a fact.
+ * It covers all text in the output, except under the keys in `quotes`, which repeat the person's own words.
+ */
+const withoutPay = <T extends z.ZodType>(schema: T, quotes: string[] = []) =>
+  schema.superRefine((output, ctx) => {
+    const walk = (value: unknown, path: (string | number)[]) => {
+      if (typeof value === "string") {
+        if (statesPay(value)) ctx.addIssue({ code: "custom", path, message: "We have no source for salaries, so leave out every salary or pay figure" });
+      } else if (Array.isArray(value)) value.forEach((item, i) => walk(item, [...path, i]));
+      else if (value && typeof value === "object") for (const [key, child] of Object.entries(value)) if (!quotes.includes(key)) walk(child, [...path, key]);
+    };
+    walk(output, []);
+  });
+
 const allDifferent = (values: unknown[]) => new Set(values).size === values.length;
 
 export const RESUME_SECTIONS = ["Impact", "Clarity", "Structure", "Keywords", "Contact & links"] as const;
-export const resumeAnalysisSchema = z.object({
+export const resumeAnalysisSchema = withoutPay(z.object({
   overallScore: score.describe("Holistic resume quality, 0-100"),
   atsScore: score.describe("How well applicant tracking systems will parse and rank it, 0-100"),
   headline: z.string().describe("One sentence verdict a recruiter would give"),
@@ -30,12 +50,12 @@ export const resumeAnalysisSchema = z.object({
     .max(4)
     .describe("Rewrite weak bullets from the resume using action verb + task + measurable result"),
   suggestedRoles: z.array(z.object({ title: z.string(), fit: score })).max(4),
-});
+}), ["bulletRewrites"]);
 export type ResumeAnalysis = z.infer<typeof resumeAnalysisSchema>;
 
 /** `areas` are those of the role profile that the prompt names. */
 export const skillGapSchema = (areas: readonly string[]) =>
-  z.object({
+  withoutPay(z.object({
     targetRole: z.string(),
     readiness: score.describe("How ready the candidate is for the role today"),
     summary: z.string(),
@@ -60,10 +80,10 @@ export const skillGapSchema = (areas: readonly string[]) =>
       )
       .min(3)
       .max(4),
-  });
+  }));
 export type SkillGap = z.infer<ReturnType<typeof skillGapSchema>>;
 
-export const jobMatchSchema = z.object({
+export const jobMatchSchema = withoutPay(z.object({
   jobTitle: z.string(),
   company: z.string().nullable(),
   matchScore: score,
@@ -78,12 +98,12 @@ export const jobMatchSchema = z.object({
     .string()
     .refine((s) => s.trim() !== "", "Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume")
     .describe("A specific, non-generic first paragraph for a cover letter"),
-});
+}));
 export type JobMatch = z.infer<typeof jobMatchSchema>;
 
 /** One review for each answer; answersToReview() in the prompt's file counts them. */
 export const interviewFeedbackSchema = (answers: { min: number; max: number }) =>
-  z.object({
+  withoutPay(z.object({
     score,
     summary: z.string(),
     strengths: z.array(z.string()).max(5),
@@ -92,7 +112,7 @@ export const interviewFeedbackSchema = (answers: { min: number; max: number }) =
       .array(z.object({ question: z.string(), rating: z.number().int().min(1).max(5), note: z.string() }))
       .min(answers.min)
       .max(answers.max),
-  });
+  }), ["question"]);
 export type InterviewFeedback = z.infer<ReturnType<typeof interviewFeedbackSchema>>;
 
 // ── Request bodies ──────────────────────────────────────
@@ -120,32 +140,22 @@ export const interviewReplyRequest = z.object({
 /** The pages an action may link to. The career page links to whatever the model wrote, so nothing else is valid. */
 export const actionPages = ["/resume", "/skills", "/learning", "/interview", "/jobs", "/assessments", "/ideas"] as const;
 
-const PAY = /\b(?:salar(?:y|ies)|pay|ctc|compensation|packages?|earn(?:s|ings?)?)\b/i;
-const RUPEE_AMOUNT = /(?:₹|\b(?:[Rr]s|INR|inr)\b\.?) ?\d|\d ?(?:L|[Ll]akhs?|[Cc]r|[Cc]rores?)\b/;
-/** "₹6–16 LPA", "salaries start at 6 lakhs". An amount that is not pay, such as "saved ₹11 lakh a month", is fine. */
-const statesPay = (text: string) => /\d ?\+? ?LPA\b/i.test(text) || (PAY.test(text) && RUPEE_AMOUNT.test(text));
-/** We have no source for salaries, so a figure here would be the model's guess shown as a fact. */
-const noPay = z.string().refine((s) => !statesPay(s), "We have no source for salaries, so leave out every salary or pay figure");
-
-export const careerInsightsSchema = z.object({
-  summary: noPay.describe("2-3 sentences on where this person stands in the market"),
+export const careerInsightsSchema = withoutPay(z.object({
+  summary: z.string().describe("2-3 sentences on how well this person fits their best paths, and what would help most"),
   marketPosition: score.describe("How competitive the profile is for its best-fit paths"),
   paths: z
     .array(
       z.object({
         title: z.string(),
         fit: score,
-        demand: z.enum(["very_high", "high", "moderate", "low"]),
-        growthOutlook: noPay,
-        why: noPay.describe("Why this path fits the person specifically"),
+        why: z.string().describe("Why this path fits the person specifically"),
         nextSkills: z.array(z.string()).max(4),
       }),
     )
     .length(3)
     .overwrite((paths) => [...paths].sort((a, b) => b.fit - a.fit)),
-  trendingSkills: z.array(z.object({ name: z.string(), momentum: z.enum(["rising", "steady", "cooling"]), haveIt: z.boolean() })).max(8),
-  actions: z.array(z.object({ title: noPay, detail: noPay, href: z.enum(actionPages) })).max(4),
-});
+  actions: z.array(z.object({ title: z.string(), detail: z.string(), href: z.enum(actionPages) })).max(4),
+}));
 export type CareerInsights = z.infer<typeof careerInsightsSchema>;
 
 // ── Assessments ─────────────────────────────────────────
@@ -179,7 +189,7 @@ export type QuizDraft = z.infer<typeof quizQuestionSchema>;
 export type QuizQuestion = { question: string; options: string[]; answer: number; explanation: string };
 
 export const QUIZ_QUESTIONS = 8;
-export const quizSchema = z.object({ questions: z.array(quizQuestionSchema).length(QUIZ_QUESTIONS) });
+export const quizSchema = withoutPay(z.object({ questions: z.array(quizQuestionSchema).length(QUIZ_QUESTIONS) }));
 
 export const assessmentLevels = ["beginner", "intermediate", "advanced"] as const;
 export const assessmentStartRequest = z.object({
@@ -205,7 +215,7 @@ const difficulties = ["beginner", "intermediate", "advanced"] as const;
 type Difficulty = (typeof difficulties)[number];
 /** `difficulty` is the one asked for. */
 export const ideasSchema = (difficulty: Difficulty) =>
-  z.object({
+  withoutPay(z.object({
     ideas: z
       .array(
         z.object({
@@ -224,7 +234,7 @@ export const ideasSchema = (difficulty: Difficulty) =>
         }),
       )
       .length(3),
-  });
+  }));
 export type ProjectIdea = z.infer<ReturnType<typeof ideasSchema>>["ideas"][number];
 export const ideasRequest = z.object({
   interest: z.string().trim().max(200).default(""),

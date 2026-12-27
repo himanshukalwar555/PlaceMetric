@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { Badge, Meter, Panel, PanelHeader, PageHeader, ScoreDial } from "@/components/ui/primitives";
 import { NeedResume } from "@/features/need-resume";
 import { RunButton } from "@/features/actions";
@@ -8,8 +7,6 @@ import { latestInsights, latestResume } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Career Intelligence" };
-const DEMAND = { very_high: { label: "Very high demand", tone: "good" }, high: { label: "High demand", tone: "good" }, moderate: { label: "Moderate demand", tone: "fair" }, low: { label: "Low demand", tone: "bad" } } as const;
-const MOMENTUM = { rising: TrendingUp, steady: Minus, cooling: TrendingDown } as const;
 
 export default async function CareerPage() {
   const user = await requireUser();
@@ -26,11 +23,11 @@ export default async function CareerPage() {
       />
       {stale && <p className="mb-4 rounded-md border border-fair/30 bg-fair/8 px-4 py-2.5 text-sm">You&apos;ve uploaded a newer resume since these insights were generated. Refresh to update them.</p>}
       {!i ? (
-        <Panel className="p-6 text-muted">Generate insights to see your best-fit career paths and trending skills.</Panel>
+        <Panel className="p-6 text-muted">Generate insights to see your best-fit career paths and what to learn next.</Panel>
       ) : (
         <div className="space-y-6">
           <Panel className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
-            <ScoreDial value={i.marketPosition} label="Market fit" />
+            <ScoreDial value={i.marketPosition} label="Profile fit" />
             <div>
               <p className="text-lg leading-relaxed">{i.summary}</p>
               <p className="mt-2 text-xs text-muted">Generated {formatDate(insights!.createdAt)}</p>
@@ -48,9 +45,7 @@ export default async function CareerPage() {
                       <span className="tabular text-2xl font-semibold">{p.fit}<span className="text-sm text-muted">%</span></span>
                     </div>
                     <Meter value={p.fit} className="mt-3" label={`${p.title} fit`} />
-                    <Badge tone={DEMAND[p.demand].tone} className="mt-4">{DEMAND[p.demand].label}</Badge>
                     <p className="mt-3 text-sm text-muted">{p.why}</p>
-                    <p className="mt-3 text-sm">{p.growthOutlook}</p>
                     {p.nextSkills.length > 0 && (
                       <div className="mt-4">
                         <div className="text-xs font-medium text-muted">Learn next</div>
@@ -63,35 +58,19 @@ export default async function CareerPage() {
             </div>
           </section>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Panel>
-              <PanelHeader title="Skills employers are hiring for" />
-              <ul className="divide-y divide-line">
-                {i.trendingSkills.map((t) => {
-                  const Icon = MOMENTUM[t.momentum];
-                  return (
-                    <li key={t.name} className="flex items-center justify-between px-5 py-2.5 text-sm">
-                      <span className="flex items-center gap-2"><Icon className={t.momentum === "rising" ? "size-4 text-good" : t.momentum === "cooling" ? "size-4 text-bad" : "size-4 text-muted"} aria-label={t.momentum} />{t.name}</span>
-                      {t.haveIt ? <Badge tone="good">On your resume</Badge> : <Badge tone="outline">Not yet</Badge>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Panel>
-            <Panel>
-              <PanelHeader title="Recommended next steps" />
-              <ul className="divide-y divide-line">
-                {i.actions.map((a) => (
-                  <li key={a.title}>
-                    <Link href={a.href} className="block px-5 py-3.5 hover:bg-sunken">
-                      <div className="font-medium">{a.title}</div>
-                      <div className="text-sm text-muted">{a.detail}</div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          </div>
+          <Panel>
+            <PanelHeader title="Recommended next steps" />
+            <ul className="divide-y divide-line">
+              {i.actions.map((a) => (
+                <li key={a.title}>
+                  <Link href={a.href} className="block px-5 py-3.5 hover:bg-sunken">
+                    <div className="font-medium">{a.title}</div>
+                    <div className="text-sm text-muted">{a.detail}</div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         </div>
       )}
     </>

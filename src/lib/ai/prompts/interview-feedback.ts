@@ -17,7 +17,7 @@ export function answersToReview(history: ChatMessage[]) {
 
 export const interviewFeedbackPrompt: Prompt<{ role: string; mode: InterviewMode; history: ChatMessage[] }> = {
   id: "interview-feedback",
-  version: 3,
+  version: 4,
   build: ({ role, mode, history }) =>
     ask(`Review this ${mode} practice interview for a ${role} role. Rate each answered question 1-5 and score the overall performance 0-100.
 

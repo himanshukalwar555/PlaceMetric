@@ -1,6 +1,7 @@
 /**
- * A general view of demand for our roles and skills in India. Used to ground AI output and in offline mode.
- * It has no salaries on purpose: we have no source for them. The only pay the app shows is what a job listing states.
+ * The offline engine for career insights, assessments and project ideas.
+ * It says nothing about salaries, demand or trends, because we have no source for them. Demand should come back only as
+ * counts from our own job listings.
  */
 import { QUIZ_QUESTIONS } from "../ai/schemas";
 import { shuffle } from "./quiz";
@@ -8,30 +9,6 @@ import type { CareerInsights, ProjectIdea, QuizDraft } from "../ai/schemas";
 import { clamp } from "../utils";
 import type { Subject } from "./subjects";
 import { extractSkills, ROLES, SKILLS } from "./taxonomy";
-
-export const MARKET: Record<string, { demand: CareerInsights["paths"][number]["demand"]; outlook: string }> = {
-  "Frontend Engineer": { demand: "high", outlook: "Steady demand; teams favour TypeScript, React and performance skills." },
-  "Backend Engineer": { demand: "very_high", outlook: "Consistently the largest share of engineering openings." },
-  "Full-Stack Engineer": { demand: "very_high", outlook: "Startups hire full-stack first; strong for early-career candidates." },
-  "Data Scientist": { demand: "high", outlook: "Shifting toward applied ML and GenAI; statistics depth matters." },
-  "Data Analyst": { demand: "high", outlook: "Broad demand across industries; SQL and BI tools are the entry ticket." },
-  "Machine Learning Engineer": { demand: "very_high", outlook: "Fastest-growing path, driven by LLM products and MLOps." },
-  "DevOps Engineer": { demand: "high", outlook: "Cloud and platform roles keep growing with Kubernetes adoption." },
-  "Product Manager": { demand: "moderate", outlook: "Competitive entry; APM programs and technical background help." },
-  "Product Designer": { demand: "moderate", outlook: "Portfolio quality decides offers more than credentials." },
-  "Mobile Developer": { demand: "moderate", outlook: "Cross-platform (Flutter, React Native) leads new openings." },
-};
-
-export const TRENDING: { name: string; momentum: "rising" | "steady" | "cooling" }[] = [
-  { name: "LLMs", momentum: "rising" },
-  { name: "TypeScript", momentum: "rising" },
-  { name: "Kubernetes", momentum: "rising" },
-  { name: "MLOps", momentum: "rising" },
-  { name: "Python", momentum: "steady" },
-  { name: "SQL", momentum: "steady" },
-  { name: "System Design", momentum: "steady" },
-  { name: "Angular", momentum: "cooling" },
-];
 
 export function careerInsightsHeuristically(resumeText: string, targetRole?: string | null): CareerInsights {
   const have = new Set(extractSkills(resumeText).map((s) => s.name));
@@ -42,14 +19,11 @@ export function careerInsightsHeuristically(resumeText: string, targetRole?: str
   }).sort((a, b) => b.fit - a.fit);
 
   const paths = ranked.slice(0, 3).map(({ r, fit }) => {
-    const m = MARKET[r.title]!;
     const matched = r.critical.filter((s) => have.has(s));
     return {
       title: r.title,
       fit,
-      demand: m.demand,
-      growthOutlook: m.outlook,
-      why: matched.length ? `You already have ${matched.slice(0, 3).join(", ")}, which employers screen for first.` : `Closest match to your current skills; the core skills are learnable in a few months.`,
+      why: matched.length ? `You already have ${matched.slice(0, 3).join(", ")}: core skills for this role.` : `Closest match to your current skills; the core skills are learnable in a few months.`,
       nextSkills: [...r.critical, ...r.important].filter((s) => !have.has(s)).slice(0, 4),
     };
   });
@@ -57,11 +31,10 @@ export function careerInsightsHeuristically(resumeText: string, targetRole?: str
   const position = clamp(paths.reduce((a, p) => a + p.fit, 0) / Math.max(1, paths.length));
   return {
     summary: have.size
-      ? `Your strongest fit is ${paths[0]!.title} (${paths[0]!.fit}% skill match). ${paths[0]!.nextSkills.length ? `Adding ${paths[0]!.nextSkills.slice(0, 2).join(" and ")} would make you competitive for most openings.` : "You cover the core skills; focus on proof through projects."}`
+      ? `Your strongest fit is ${paths[0]!.title} (${paths[0]!.fit}% skill match). ${paths[0]!.nextSkills.length ? `Adding ${paths[0]!.nextSkills.slice(0, 2).join(" and ")} would cover more of the core skills.` : "You cover the core skills; focus on proof through projects."}`
       : "Upload your resume so we can map your skills to career paths.",
     marketPosition: position,
     paths,
-    trendingSkills: TRENDING.map((t) => ({ ...t, haveIt: have.has(t.name) })),
     actions: [
       { title: "Fix your resume's weakest section", detail: "Raise your score before you apply anywhere.", href: "/resume" },
       { title: `Close gaps for ${paths[0]!.title}`, detail: "See exactly which skills you're missing.", href: "/skills" },

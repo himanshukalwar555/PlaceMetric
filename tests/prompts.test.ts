@@ -134,6 +134,15 @@ const RECORDED: Record<string, string> = {
   "ideas@4": "766b94f91a70872e",
   // No salary figures: they had no source.
   "career-insights@4": "f773473ffab08680",
+  // No pay figures in any prompt; career insights also has no view of demand and trends.
+  "resume-analysis@4": "23b7207390155b63",
+  "skill-gap@4": "91c7555e473cbb94",
+  "job-match@4": "b2a45f9f4d968ec7",
+  "career-insights@5": "edee75ae0a79087c",
+  "quiz@5": "f44bc87627037340",
+  "ideas@5": "9a7c4e223ea3f35b",
+  "interview-turn@3": "c63797e4bfe94dad",
+  "interview-feedback@4": "7a68c5cf68ed3c65",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -153,6 +162,12 @@ describe.each(Object.keys(PROMPTS) as Key[])("%s prompt", (key) => {
     const prompt: { build(input: Inputs[Key]): unknown } = PROMPTS[key];
     expect({ system, messages }).toEqual(prompt.build(INPUTS[key]));
     expect(Object.values(redactions).every((n) => n === 0)).toBe(true);
+  });
+
+  it("asks for no salaries, and names none", () => {
+    const { system, messages } = build(INPUTS[key]);
+    expect(system).toContain("Never state a salary, pay or CTC figure");
+    expect([system, ...messages.map((m) => m.content)].join("\n")).not.toMatch(/₹|LPA|lakh/i);
   });
 
   it("has a new version when its text changes", () => {

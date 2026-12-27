@@ -220,7 +220,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(new Set(saved.map((r) => r.requestId)).size).toBe(1);
     expect(saved.find((r) => r.provider === "groq-secondary")).toEqual({
       id: expect.any(String), userId, requestId: expect.any(String), createdAt: expect.any(Date), latencyMs: expect.any(Number),
-      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 3, provider: "groq-secondary", model: "vendor/second", attempt: 1, status: "ok", errorCode: null,
+      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 4, provider: "groq-secondary", model: "vendor/second", attempt: 1, status: "ok", errorCode: null,
       inputTokens: 100, outputTokens: 20,
       redactions: { name: expect.any(Number), email: 1, phone: 1, address: 0, linkedin: 1, github: 0, link: 0, birthDate: 0, relative: 0, idNumber: 0, personal: 0 },
     });

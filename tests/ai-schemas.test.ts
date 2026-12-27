@@ -43,6 +43,9 @@ const good = {
 
 const problems = (task: Task, output: object) => SCHEMAS[task].safeParse(output).error?.issues.map((i) => `${i.path.join(".")}: ${i.message}`) ?? [];
 
+const PAY = "This role starts at ₹6–16 LPA.";
+const NO_PAY = "We have no source for salaries, so leave out every salary or pay figure";
+
 describe("rules for outputs", () => {
   it.each(Object.keys(good) as Task[])("%s: an output that follows them all is accepted as it is", (task) => {
     expect(SCHEMAS[task].parse(good[task])).toEqual(good[task]);
@@ -70,11 +73,13 @@ describe("rules for outputs", () => {
     ["a roadmap of 5 phases", "skillGap", { roadmap: Array(5).fill(roadmap[0]) }, "roadmap: Too big: expected array to have <=4 items"],
     ["a blank cover letter opener", "jobMatch", { coverLetterOpener: " \n" }, "coverLetterOpener: Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume"],
     ["4 career paths", "careerInsights", { paths: [...paths, paths[0]] }, "paths: Too big: expected array to have exactly 3 items"],
-    ...(["why", "growthOutlook"] as const).map((field) => [
-      `a salary in ${field}`, "careerInsights", { paths: changed(paths, { [field]: "Strong demand at ₹6–16 LPA." }) },
-      `paths.0.${field}: We have no source for salaries, so leave out every salary or pay figure`,
-    ]),
-    ["a salary in the summary", "careerInsights", { summary: "Freshers earn about 6 lakhs." }, "summary: We have no source for salaries, so leave out every salary or pay figure"],
+    ["a salary in a resume verdict", "resumeAnalysis", { headline: PAY }, `headline: ${NO_PAY}`],
+    ["a salary in a roadmap", "skillGap", { roadmap: changed(roadmap, { goals: ["Learn Go", PAY] }) }, `roadmap.0.goals.1: ${NO_PAY}`],
+    ["a salary in a job match", "jobMatch", { summary: PAY }, `summary: ${NO_PAY}`],
+    ["a salary in a career path", "careerInsights", { paths: changed(paths, { why: PAY }) }, `paths.0.why: ${NO_PAY}`],
+    ["a salary in a quiz", "quiz", { questions: changed(questions, { explanation: PAY }) }, `questions.0.explanation: ${NO_PAY}`],
+    ["a salary in an idea", "ideas", { ideas: changed(ideas, { pitch: PAY }) }, `ideas.0.pitch: ${NO_PAY}`],
+    ["a salary in interview feedback", "interviewFeedback", { answerReviews: changed(answerReviews, { note: PAY }) }, `answerReviews.0.note: ${NO_PAY}`],
     ["an answer without a review", "interviewFeedback", { answerReviews: answerReviews.slice(1) }, "answerReviews: Too small: expected array to have >=2 items"],
     ["more reviews than answers", "interviewFeedback", { answerReviews: [...answerReviews, answerReviews[0]] }, "answerReviews: Too big: expected array to have <=2 items"],
     ["2 ideas", "ideas", { ideas: ideas.slice(1) }, "ideas: Too small: expected array to have exactly 3 items"],
@@ -112,6 +117,13 @@ describe("rules for outputs", () => {
     ["You saved ₹11 lakh a month through a basket analysis", true], ["Salaries grow with experience", true], ["You built a payment API for 5 lakh users", true], ["Published 3 npm packages", true],
   ])("career insights saying %j are accepted: %s", (summary, accepted) => {
     expect(problems("careerInsights", { ...good.careerInsights, summary }).length === 0).toBe(accepted);
+  });
+
+  it("leaves pay in the person's own words alone", () => {
+    const { bulletRewrites } = good.resumeAnalysis;
+    const own = { original: "Cut salary costs by ₹5 lakh", improved: "Cut salary costs by ₹5 lakh in [N] months", why: "Adds the time it took." };
+    expect(problems("resumeAnalysis", { ...good.resumeAnalysis, bulletRewrites: [own, ...bulletRewrites.slice(1)] })).toEqual([]);
+    expect(problems("interviewFeedback", { ...good.interviewFeedback, answerReviews: changed(answerReviews, { question: "Is a CTC of ₹12 lakh fine?" }) })).toEqual([]);
   });
 
   it("puts career paths in order of fit without sending them back", () => {

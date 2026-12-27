@@ -4,7 +4,7 @@ import { ask, type Prompt } from "./types";
 
 export const skillGapPrompt: Prompt<{ resumeText: string; targetRole: string; role: RoleProfile; readiness: number }> = {
   id: "skill-gap",
-  version: 3,
+  version: 4,
   build: ({ resumeText, targetRole, role, readiness }) =>
     ask(`Build a skill-gap report and learning roadmap for a candidate targeting: "${targetRole}".
 
