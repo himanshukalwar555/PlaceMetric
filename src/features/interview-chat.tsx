@@ -36,7 +36,10 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
   const [feedback, setFeedback] = useState(initialFeedback);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
+  useEffect(() => {
+    // In braces: newer browsers return a promise here, which React would take for a clean-up function and crash.
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
 
   async function send() {
     const text = answer.trim();
