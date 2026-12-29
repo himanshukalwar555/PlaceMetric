@@ -71,6 +71,30 @@
     "followUp": "The director wants an idea that came last on your list. What do you do?"
   },
   {
+    "id": "q-product-release-scope",
+    "roles": [
+      "Product Manager"
+    ],
+    "mode": "technical",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "Stakeholder Management"
+    ],
+    "question": "The release date is fixed, and the team can finish only half of the list. What stays in, and what goes?",
+    "strong": [
+      "Asks what the release is for, and what it would be useless without",
+      "Sorts into must, should, could and not this time, and keeps the first group small",
+      "Looks for a smaller version of a function before dropping it",
+      "Agrees the cut with the engineers and tells everyone who was promised something"
+    ],
+    "mistakes": [
+      "Calling everything a must",
+      "Keeping the whole list and hoping that the team works at weekends"
+    ],
+    "followUp": "Two weeks before the date a must turns out to be harder than expected. What now?"
+  },
+  {
     "id": "q-product-say-no",
     "roles": [
       "Product Manager"

@@ -56,6 +56,20 @@
     "summary": "Explains a score for ideas from reach, impact, confidence and effort. The value lies in talking about each part, not in the final number. Often asked about in interviews."
   },
   {
+    "id": "res-nng-prioritization-methods",
+    "title": "5 Prioritization Methods in UX Roadmapping",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/prioritization-methods/",
+    "kind": "article",
+    "cost": "free",
+    "level": "intermediate",
+    "skills": [
+      "Product Strategy",
+      "Stakeholder Management"
+    ],
+    "summary": "Compares five ways to rank a long list: the impact-effort matrix, a scorecard, RICE, MoSCoW and the Kano model, and says which team each one suits. Read it after RICE, and try two of the methods on the same list."
+  },
+  {
     "id": "res-user-stories",
     "title": "User stories with examples and a template",
     "by": "Atlassian",
@@ -313,6 +327,20 @@
       "Design Systems"
     ],
     "summary": "A book, free to read online, on building interfaces from small parts that are used again. It shaped how many teams talk about design systems, and it covers keeping one alive after the start."
+  },
+  {
+    "id": "res-nng-ux-portfolio",
+    "title": "5 Steps to Creating a UX-Design Portfolio",
+    "by": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/ux-design-portfolios/",
+    "kind": "article",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Interaction Design",
+      "Communication"
+    ],
+    "summary": "From a list of everything you have done to three to five detailed case studies, based on a survey of people who hire designers. Also covers work under a confidentiality agreement and students without paid projects."
   },
   {
     "id": "res-design-systems-blog",

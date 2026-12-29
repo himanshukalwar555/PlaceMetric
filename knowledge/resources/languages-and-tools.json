@@ -26,6 +26,20 @@
     "summary": "A game in the browser that draws the commit history while you type commands. The best way to see what merge, rebase and reset really do before you try them on work that matters."
   },
   {
+    "id": "res-github-pages",
+    "title": "Quickstart for GitHub Pages",
+    "by": "GitHub",
+    "url": "https://docs.github.com/en/pages/quickstart",
+    "kind": "docs",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "Git",
+      "HTML"
+    ],
+    "summary": "Put a personal site online at your own github.io address, free of charge from a public repository. Good for a page with your projects and resume. It serves fixed files only, so an app with a server needs another host."
+  },
+  {
     "id": "res-nodejs-learn",
     "title": "Introduction to Node.js",
     "by": "Node.js",

@@ -58,7 +58,7 @@ export const EVAL_QUERIES: EvalQuery[] = [
   resource("make an iPhone app", "swiftui-tutorials 100-days-swiftui swift-book"),
   resource("Android app banana seekhna hai", "android-basics-compose"),
   resource("one codebase for Android and iPhone", "flutter-pathway react-native-start expo-tutorial"),
-  resource("which features to build first", "rice"),
+  resource("which features to build first", "rice nng-prioritization-methods"),
   resource("write a PRD", "atlassian-prd"),
   resource("who has a say in my project and how to keep them happy", "mindtools-stakeholders stakeholder-analysis stakeholder-interviews"),
   resource("talk to users without leading them", "nng-user-interviews gov-uk-user-research"),
@@ -104,7 +104,7 @@ export const EVAL_QUERIES: EvalQuery[] = [
   question("Mobile Developer", "memory leaks on iPhone", "mobile-swift-arc"),
   question("Product Manager", "saying no to a powerful person", "product-say-no"),
   question("Product Manager", "market sizing", "product-estimate-riders product-estimate-storage"),
-  question("Product Designer", "show my portfolio", "designer-case-study"),
+  question("Product Designer", "show my portfolio", "designer-case-study designer-portfolio-choice"),
   question("Product Designer", "test a prototype with users", "designer-usability-test"),
 
   // Role guides

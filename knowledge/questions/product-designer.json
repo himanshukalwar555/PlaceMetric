@@ -24,6 +24,30 @@
     "followUp": "What would you do differently if you had one more week?"
   },
   {
+    "id": "q-designer-portfolio-choice",
+    "roles": [
+      "Product Designer"
+    ],
+    "mode": "technical",
+    "level": "beginner",
+    "skills": [
+      "Communication",
+      "Interaction Design"
+    ],
+    "question": "Which projects are in your portfolio, which did you leave out, and why?",
+    "strong": [
+      "Chose a few with this job in mind, not everything ever made",
+      "Each project shows something different, such as research, a flow or visual work",
+      "Names a project that was left out and the reason",
+      "Is open about which ones were courses or practice and which had real users"
+    ],
+    "mistakes": [
+      "Ten projects with the same process and only final screens",
+      "Showing confidential work without permission"
+    ],
+    "followUp": "Which of them would you take out first, and what would you put in its place?"
+  },
+  {
     "id": "q-designer-critique",
     "roles": [
       "Product Designer"

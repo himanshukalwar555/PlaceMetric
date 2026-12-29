@@ -165,6 +165,21 @@
     "summary": "Teaches headings, links, lists, tables and forms, and which element to use for what. Choosing the right element is the cheapest way to make a page accessible, so it is worth learning properly."
   },
   {
+    "id": "res-mdn-first-website",
+    "title": "Your first website",
+    "by": "MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website",
+    "kind": "course",
+    "cost": "free",
+    "level": "beginner",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "summary": "Plan, write, style and publish one simple page, with no knowledge needed before. Use a page about yourself and your work as the example, and you have something to send to people at the end."
+  },
+  {
     "id": "res-web-dev-html",
     "title": "Learn HTML",
     "by": "web.dev",
