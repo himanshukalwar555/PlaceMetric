@@ -227,7 +227,7 @@
     "skills": [
       "Security"
     ],
-    "summary": "Lessons with labs in which you attack a practice site and learn why the attack works. Do SQL injection, cross-site scripting and access control first. Try these methods only on sites made for it."
+    "summary": "Lessons with labs in which you attack a practice site and learn why the attack works. Do SQL injection, cross-site scripting and access control first. Try these methods only on sites made for that."
   },
   {
     "id": "res-owasp-top-ten",

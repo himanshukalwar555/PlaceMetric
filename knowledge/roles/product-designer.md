@@ -18,7 +18,7 @@ Layout, type and colour need practice more than talent. Add the basics of access
 
 ## Ways in
 
-Designers come from design schools, architecture, engineering, psychology and from teaching themselves. The portfolio decides, and the degree is rarely the point on which it fails.
+Designers come from design schools, architecture, engineering, psychology and from teaching themselves. The portfolio decides, and a missing degree is rarely what stops somebody.
 
 First jobs are often internships, small companies, agencies or paid work for a shop or an NGO. Real limits, such as a client who changes their mind, teach you what a course cannot.
 

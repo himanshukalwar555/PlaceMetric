@@ -14,7 +14,7 @@ Product strategy means choosing: for whom, which problem first, and what you wil
 
 Stakeholder management and communication are the daily tools. You explain the same decision to an engineer, a salesperson and a director, each in their own words, and you say no without losing them.
 
-Analytics keeps you honest: choose a few numbers, read them correctly, and write simple SQL yourself so that you need not wait. Know how agile teams plan, and how to talk to users without putting answers into their mouths. You need not write code, but you should understand what makes something hard to build.
+Analytics keeps you honest: choose a few numbers, read them correctly, and write simple SQL yourself so that you do not have to wait. Know how agile teams plan, and how to talk to users without putting answers into their mouths. You do not have to write code, but you should understand what makes something hard to build.
 
 ## Ways in
 
@@ -36,6 +36,6 @@ For estimates the steps matter more than the result. Say your assumptions aloud,
 
 A portfolio for this role is made of thinking, not of screens. Take a product you know, talk to five people who use it, and write two pages: the problem, the proof, what you would try first, and what you would not do.
 
-Better still, run something small: a tool for your college club, a newsletter, a group order for your building. Tell how you found out what people wanted, what you changed and what the numbers said.
+Better still, run something small: a tool for your college club, a newsletter, a group order for your building. Explain how you found out what people wanted, what you changed and what the numbers said.
 
 Show one decision against something. Explaining why you left out a popular idea says more about you than a long list of features.

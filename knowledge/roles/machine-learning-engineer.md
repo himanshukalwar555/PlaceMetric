@@ -14,7 +14,7 @@ Python is the main language, and you should write it as an engineer: with functi
 
 Then deep learning with PyTorch, up to the point where you can write a training loop yourself. For language models, learn how retrieval, prompts and evaluation work together.
 
-MLOps means everything that keeps a model alive: tracking experiments, versions of data and models, automatic training, monitoring. Docker, SQL and one cloud belong to it too. A little system design helps you to explain how all parts fit together.
+MLOps means everything that keeps a model alive: tracking experiments, versions of data and models, automatic training, monitoring. Docker, SQL and one cloud are part of it too. A little system design helps you to explain how all parts fit together.
 
 ## Ways in
 

@@ -227,7 +227,7 @@
     "question": "Build a form with ten fields in React. How do you organise its state and its errors?",
     "strong": [
       "One object or a form library, not ten unrelated variables",
-      "Checks on leaving a field or on sending, and shows each error at its field",
+      "Checks a field when the person leaves it or sends the form, and shows each error at its field",
       "Turns off the send button while sending, and lets the server refuse a repeat as well",
       "Keeps the values if sending fails"
     ],
@@ -250,7 +250,7 @@
     ],
     "question": "How do you make sure that the types in the browser match what the server really sends?",
     "strong": [
-      "Types are only a promise, so checks the answer at the border with a schema",
+      "Types are only a promise, so a schema checks each answer when it arrives",
       "Shares types from one place, or creates them from the description of the API",
       "Notices a mismatch in a test or in the build, before people do"
     ],
@@ -373,7 +373,7 @@
     ],
     "mistakes": [
       "Testing the easy helper functions first to raise the coverage",
-      "Tests that need a certain order or the data of yesterday"
+      "Tests that need a certain order or yesterday's data"
     ],
     "followUp": "One of these tests is slow and sometimes fails. Do you delete it?"
   },
@@ -561,7 +561,7 @@
       "Problem Solving",
       "Observability"
     ],
-    "question": "One customer writes: \"The page does not work.\" Everything works for you. How do you go on?",
+    "question": "One customer writes: \"The page does not work.\" Everything works for you. What do you do next?",
     "strong": [
       "Asks what they did, what they saw, when, and on which device",
       "Looks in the logs for that person and time, and follows the request by its id",

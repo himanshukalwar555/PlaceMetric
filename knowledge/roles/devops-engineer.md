@@ -4,7 +4,7 @@
 
 DevOps engineers make it safe and easy to change software that people depend on. You build the path from a commit to production, run the servers or the cloud account behind it, and make sure that somebody notices when something breaks, before the customers do.
 
-The work swings between two moods. Some days you automate something that others did by hand. On others something is down, and you have to stay calm, find the cause and write down what was learned.
+The work swings between two moods. Some days you automate something that others did by hand. On other days something is down, and you have to stay calm, find the cause and write down what was learned.
 
 The names differ. Site reliability engineer, platform engineer and cloud engineer often overlap with this role. Many teams have on-call weeks, so ask how often they come and how many alerts there are at night.
 

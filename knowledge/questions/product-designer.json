@@ -107,7 +107,7 @@
     "question": "Sketch the way through an app for booking a doctor's appointment.",
     "strong": [
       "Asks first: one clinic or many, for yourself or for your parents",
-      "Shows the main path in few steps, then what happens when no time is free",
+      "Shows the main path in a few steps, then what happens when no time is free",
       "Lets people see free times before asking them to sign up",
       "Thinks of the confirmation, a reminder, and moving or cancelling"
     ],
@@ -462,7 +462,7 @@
     "question": "How do you find out whether your design was better than the old one?",
     "strong": [
       "Agrees before the release on what should change, for example more finished bookings",
-      "Compares with the old version, best in a test with two groups",
+      "Compares with the old version, ideally in a test with two groups",
       "Watches a few people as well, because numbers do not say why",
       "Looks for damage elsewhere, such as more calls to support"
     ],
@@ -488,7 +488,7 @@
       "Says at the start what kind of feedback helps now",
       "Asks for the problem behind each suggestion",
       "Weighs them against the goal and what is known about the users",
-      "Tells everybody afterwards what was taken up and what not, and why"
+      "Tells everybody afterwards what was taken up, what was not, and why"
     ],
     "mistakes": [
       "Doing everything",
@@ -535,7 +535,7 @@
     "strong": [
       "Knows several users: residents, the caretaker, the committee",
       "Reporting takes a minute with a photo, and works for people who do not like apps",
-      "Shows what is happening, so that nobody has to ask, and that a neighbour has already reported it",
+      "Shows what is happening, so that nobody has to ask, and says when a neighbour has already reported the problem",
       "Tells apart an emergency and a dripping tap"
     ],
     "mistakes": [
@@ -582,7 +582,7 @@
     "question": "You are asked to hide the button for ending a subscription. What do you do?",
     "strong": [
       "Says clearly what it does to people and to trust in the company",
-      "Points out that such tricks can break rules on consumer protection",
+      "Points out that it can break the law: India's Central Consumer Protection Authority lists the \"subscription trap\" in its guidelines against dark patterns from 2023",
       "Asks why people leave, and offers better ways to keep them, such as a pause",
       "Knows where your own limit is"
     ],

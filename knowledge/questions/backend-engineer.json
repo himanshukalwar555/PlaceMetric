@@ -243,7 +243,7 @@
     ],
     "question": "You put a cache in front of a database query. What can go wrong?",
     "strong": [
-      "The cached value is old after a change: choose an expiry time, or delete the key when the data changes",
+      "The cached value goes stale after a change: choose an expiry time, or delete the key when the data changes",
       "When a popular key expires, many requests hit the database at once; let one refill it and the others wait",
       "The app must still work, more slowly, if the cache is down",
       "Keys need everything that changes the answer, such as the user, or one person sees another person's data"

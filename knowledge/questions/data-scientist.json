@@ -107,7 +107,7 @@
     ],
     "question": "Only 1% of your examples are positive. What do you do?",
     "strong": [
-      "Chooses a fitting measure first, such as recall at a fixed precision",
+      "Chooses a suitable measure first, such as recall at a fixed precision",
       "Gives the rare class more weight, or draws fewer examples of the common one, in the training data only",
       "Adjusts the threshold to the cost instead of using 0.5",
       "Remembers that the predicted probabilities are off after resampling"
@@ -132,7 +132,7 @@
     "question": "How does logistic regression work, and what does a coefficient tell you?",
     "strong": [
       "Adds up weighted columns and turns the sum into a probability between 0 and 1",
-      "A coefficient says how the odds change when that column grows by one and the others stay the same",
+      "A coefficient is the change in the log-odds when that column grows by one and the others stay the same: the odds are multiplied by e to the power of the coefficient",
       "Columns need a similar scale if you compare coefficients or use a penalty",
       "A good first model: quick, and easy to explain"
     ],
@@ -269,7 +269,7 @@
     "skills": [
       "Statistics"
     ],
-    "question": "A test for an illness finds 99% of the ill and is wrong for 5% of the healthy. One person in 1,000 is ill. You test positive. How likely are you ill?",
+    "question": "A test for an illness finds 99% of the ill and is wrong for 5% of the healthy. One person in 1,000 is ill. You test positive. How likely is it that you are ill?",
     "strong": [
       "Counts with people: of 100,000, 100 are ill and 99 of them test positive",
       "Of the 99,900 healthy, about 4,995 test positive too",
@@ -345,7 +345,7 @@
       "Filters and adds up in SQL, so that only what is needed arrives",
       "Takes a random sample to develop with, and runs everything at the end",
       "Loads only the needed columns, with smaller types",
-      "Thinks of Spark or a larger machine only after that"
+      "Considers Spark or a larger machine only after that"
     ],
     "mistakes": [
       "Asking for a larger machine first",
@@ -415,9 +415,9 @@
     "question": "You have one chart to show the result of three months of work. How do you choose it?",
     "strong": [
       "Starts from the decision that the audience has to make",
-      "Shows the comparison that matters, with a title that says the finding",
+      "Shows the comparison that matters, with a title that states the finding",
       "Shows the uncertainty in a simple way",
-      "Leaves the way to the result for the questions afterwards"
+      "Keeps the method for the questions afterwards"
     ],
     "mistakes": [
       "The chart with the most work in it",
@@ -439,13 +439,13 @@
     "question": "When do you use a neural network, and when not?",
     "strong": [
       "For text, pictures and sound, above all when a trained model exists that you can adapt",
-      "For tables with some thousand rows, boosting or a linear model is often as good, cheaper and easier to explain",
+      "For tables with a few thousand rows, boosting or a linear model is often as good, cheaper and easier to explain",
       "Asks what it costs to run and to look after",
       "Compares with a simple model before deciding"
     ],
     "mistakes": [
       "Choosing it because it is modern",
-      "Training from zero with a thousand pictures"
+      "Training from scratch with a thousand pictures"
     ],
     "followUp": "Your network is 1% better than the simple model. Do you use it?"
   },
@@ -559,13 +559,13 @@
     "question": "A colleague cannot repeat the result from your notebook. How do you prevent that?",
     "strong": [
       "Keeps the code in Git, with the versions of the libraries",
-      "Runs the notebook from top to bottom in a fresh start before sharing it",
+      "Runs the notebook from top to bottom in a fresh session before sharing it",
       "Fixes the random seed and notes which data was used, and from when",
       "Moves code that is used again into files with tests"
     ],
     "mistakes": [
       "Sending \"final_v3_new.ipynb\" by email",
-      "Putting the data with customers into the repository"
+      "Putting customer data into the repository"
     ],
     "followUp": "The data in the source table changes every day. How do you deal with that?"
   }

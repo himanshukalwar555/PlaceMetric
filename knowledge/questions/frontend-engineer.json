@@ -80,7 +80,7 @@
     ],
     "question": "You load a user, the orders and the offers for one page. How do you write this, and what happens when one request fails?",
     "strong": [
-      "Starts requests that do not depend on each other together, with Promise.all or Promise.allSettled",
+      "Starts independent requests together, with Promise.all or Promise.allSettled",
       "Promise.all fails as soon as one fails; allSettled lets the page show what did arrive",
       "Checks response.ok, because fetch does not throw for a 404 or a 500",
       "Shows an error in the part that failed, with a way to try again"
@@ -124,7 +124,7 @@
       "TypeScript",
       "React"
     ],
-    "question": "How would you describe with types that a request is loading, has failed with a message, or has succeeded with data?",
+    "question": "How would you use types to describe a request that is loading, has failed with a message, or has succeeded with data?",
     "strong": [
       "A union of three shapes with one common field, such as status",
       "After a check of that field, TypeScript knows which other fields exist",
@@ -338,7 +338,7 @@
     "strong": [
       "The login in a cookie that scripts cannot read, sent only over HTTPS",
       "The theme in localStorage, or in a cookie if the server needs it for the first paint",
-      "The draft in sessionStorage or localStorage, and delete it after it was sent",
+      "The draft in sessionStorage or localStorage, deleted once it has been sent",
       "Scripts on the page can read localStorage, so an injected script could steal a token from there"
     ],
     "mistakes": [
@@ -361,7 +361,7 @@
     "question": "A product page takes six seconds to show on a phone. How do you make it faster?",
     "strong": [
       "Measures first, on a slow phone and network, and with data from real visitors if there is any",
-      "Looks for the usual causes: large images, too much JavaScript, a slow server, fonts and scripts of others",
+      "Looks for the usual causes: large images, too much JavaScript, a slow server, fonts and third-party scripts",
       "Shows the main content first and loads the rest later, for example by rendering on the server",
       "Measures again, and adds a check so that it does not get slow again"
     ],
@@ -511,7 +511,7 @@
       "Big text, a sound for new orders, and buttons that work with wet hands"
     ],
     "mistakes": [
-      "Choosing WebSockets at once without asking for the need",
+      "Choosing WebSockets at once without asking whether they are needed",
       "Letting new orders push the list around while somebody is tapping"
     ],
     "followUp": "Two cooks tap \"done\" on the same order. What should happen?"

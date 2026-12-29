@@ -66,7 +66,7 @@
     "mode": "technical",
     "level": "beginner",
     "skills": [
-      "Problem Solving",
+      "Operating Systems",
       "Linux"
     ],
     "question": "What is the difference between a process and a thread?",
@@ -93,8 +93,8 @@
     "mode": "technical",
     "level": "intermediate",
     "skills": [
-      "Problem Solving",
-      "System Design"
+      "Operating Systems",
+      "Problem Solving"
     ],
     "question": "What is a deadlock, and how do you prevent one?",
     "strong": [

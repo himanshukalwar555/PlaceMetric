@@ -67,7 +67,7 @@
       "Problem Solving",
       "Communication"
     ],
-    "summary": "Covers the whole way through a software interview: resume, coding patterns, behavioural questions and what to ask at the end. Read the parts on how to talk while coding, which most practice sites leave out."
+    "summary": "Covers the whole software interview process: resume, coding patterns, behavioural questions and what to ask at the end. Read the parts on how to talk while coding, which most practice sites leave out."
   },
   {
     "id": "res-ostep",
@@ -78,9 +78,9 @@
     "cost": "free",
     "level": "intermediate",
     "skills": [
+      "Operating Systems",
       "Linux",
-      "C",
-      "Problem Solving"
+      "C"
     ],
     "summary": "A readable textbook on processes, memory, threads and files. The chapters on concurrency explain locks and deadlocks, which campus interviews like to ask about. Read those even if you skip the rest."
   },

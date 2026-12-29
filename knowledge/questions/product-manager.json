@@ -61,7 +61,7 @@
     "strong": [
       "Starts with the goal of this quarter, which already removes some",
       "Compares value, number of people reached, certainty and effort, for example with RICE",
-      "Treats the score as a start for the discussion and not as the answer",
+      "Treats the score as a starting point for the discussion and not as the answer",
       "Tells the others why their idea waits"
     ],
     "mistakes": [
@@ -133,7 +133,7 @@
     "strong": [
       "Asks what is going wrong today and for whom",
       "Looks at real cases, such as the last fifty messages to support",
-      "Describes the problem and how success would look, without the solution",
+      "Describes the problem and what success would look like, without the solution",
       "Compares the chatbot with simpler ways, such as better help pages"
     ],
     "mistakes": [
@@ -234,7 +234,7 @@
     ],
     "mistakes": [
       "Calling a meeting before looking at the data",
-      "Blaming the last release because it is near"
+      "Blaming the last release because it was recent"
     ],
     "followUp": "You find nothing, and the number stays low. What now?"
   },
@@ -371,7 +371,7 @@
     "strong": [
       "Starts with staff, then a small share of customers, with clear limits for stopping",
       "Support, sales and legal know what is coming and have answers ready",
-      "Decides in advance what success is after a week and after a month",
+      "Decides in advance what counts as success after a week and after a month",
       "Has a way back if payments fail"
     ],
     "mistakes": [
@@ -465,7 +465,7 @@
     "strong": [
       "Asks about the past: how did you get notes for the last exam, and what was annoying?",
       "Avoids \"would you use it?\", because people are polite",
-      "Listens more than talking, and asks why",
+      "Listens more than talks, and asks why",
       "Looks for what they already do or pay to solve the problem"
     ],
     "mistakes": [
@@ -543,7 +543,7 @@
       "Arguing that it cannot be that hard",
       "Promising three weeks and hoping"
     ],
-    "followUp": "A second engineer says that it would take four weeks. How do you go on?"
+    "followUp": "A second engineer says that it would take four weeks. What do you do next?"
   },
   {
     "id": "q-product-strategy-segment",

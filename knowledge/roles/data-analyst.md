@@ -4,7 +4,7 @@
 
 Data analysts answer questions with data. Why did orders drop in Pune last week? Which customers come back? Is the new page better than the old one? You find the data, check whether it can be trusted, work out the answer and explain it to people who will act on it.
 
-Cleaning and checking data takes more time than most beginners expect, and so does finding out what the question really is. A part of the work is routine: reports and dashboards that have to be right every Monday. The rest is one-off questions, often with a short deadline.
+Cleaning and checking data takes more time than most beginners expect, and so does finding out what the question really is. Part of the work is routine: reports and dashboards that have to be right every Monday. The rest is one-off questions, often with a short deadline.
 
 You will talk to people all the time. An analysis that nobody understands changes nothing, however good it is.
 

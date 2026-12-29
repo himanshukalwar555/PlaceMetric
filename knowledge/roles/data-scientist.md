@@ -12,7 +12,7 @@ The title covers very different jobs. In one company you write reports and run t
 
 Python and SQL are daily tools, together with pandas for tables. Learn them until they no longer slow you down, because the interesting part starts afterwards.
 
-Statistics is what makes the work trustworthy: samples, uncertainty, tests, and the difference between a link and a cause. Then machine learning, beginning with simple models for tables. Know well how to judge a model, since most mistakes happen there and not in the algorithm.
+Statistics is what makes the work trustworthy: samples, uncertainty, tests, and the difference between a link and a cause. Then machine learning, beginning with simple models for tables. Learn properly how to judge a model, since most mistakes happen there and not in the algorithm.
 
 Being able to draw a clear chart and to write a clear page matters as much as another library. Deep learning is useful for text, pictures and sound; for ordinary tables it is rarely the first choice.
 
@@ -28,7 +28,7 @@ Competitions teach you modelling, but they skip the hard beginning, where nobody
 
 Expect SQL and Python tasks, questions on statistics and machine learning, and a case about a business problem. Some companies give a data set to take home. Ask how much time you should spend on it, and keep to that.
 
-In the case, begin with the goal and the decision that hangs on it. Then talk about the data, a simple first version, how you would measure success and what could go wrong. A simple model that is judged correctly beats a complicated one that is not.
+In the case, begin with the goal and the decision that depends on it. Then talk about the data, a simple first version, how you would measure success and what could go wrong. A simple model that is judged correctly beats a complicated one that is not.
 
 Be ready to explain any model on your resume without formulas, and to say when you would not use it.
 

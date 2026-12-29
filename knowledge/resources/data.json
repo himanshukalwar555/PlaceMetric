@@ -365,7 +365,7 @@
       "LLMs",
       "PyTorch"
     ],
-    "summary": "Long videos in which a small language model is written from nothing, line by line. Pause and code along. After it you can explain how a model such as GPT works, and not only how to call one."
+    "summary": "Long videos in which a small language model is written from nothing, line by line. Pause and code along. Afterwards you can explain how a model such as GPT works, and not only how to call one."
   },
   {
     "id": "res-made-with-ml",

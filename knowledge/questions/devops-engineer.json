@@ -60,7 +60,7 @@
     "strong": [
       "The owner may read, write and run it, the group may read and run it, others may do nothing",
       "With 777 every account and every program that was broken into can change the file",
-      "Looks at owner and group first when something may not be read, and gives the smallest right that works"
+      "Looks at owner and group first when a file cannot be read, and gives the smallest right that works"
     ],
     "mistakes": [
       "Trying numbers until the error disappears",
@@ -151,7 +151,7 @@
     ],
     "question": "When you stop a container it takes ten seconds and requests are cut off. What is wrong?",
     "strong": [
-      "Docker sends a signal to end, waits ten seconds and then kills the process",
+      "Docker sends a signal that asks the process to end, waits ten seconds and then kills it",
       "The application never gets the signal, often because a shell runs as the first process, or it ignores it",
       "Starts the application directly, and lets it finish open requests when the signal comes",
       "The load balancer has to stop sending new requests first"
@@ -160,7 +160,7 @@
       "Raising the waiting time and calling it fixed",
       "Not knowing that a killed process cannot clean up"
     ],
-    "followUp": "Does it matter for a job that processes messages from a queue as well?"
+    "followUp": "Does this also matter for a job that processes messages from a queue?"
   },
   {
     "id": "q-devops-k8s-objects",
@@ -268,7 +268,7 @@
     "question": "Describe a pipeline from a commit to production for a web application.",
     "strong": [
       "Checks that fail quickly come first: style, types, unit tests",
-      "Builds one image once, tests it and releases exactly this one everywhere",
+      "Builds the image once, tests it and releases that same image everywhere",
       "Releases first to a test system, then to production, with a check afterwards",
       "The way back is one step and has been tried"
     ],

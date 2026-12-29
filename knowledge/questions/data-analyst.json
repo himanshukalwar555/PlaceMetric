@@ -64,7 +64,7 @@
       "Using limit 3, which gives three rows in total and not three for each city",
       "Not asking what to do with ties"
     ],
-    "followUp": "Show for each product how its sales changed compared with the month before."
+    "followUp": "For each product, show how its sales changed compared with the month before."
   },
   {
     "id": "q-analyst-sql-nulls",
@@ -374,7 +374,7 @@
       "Python",
       "SQL"
     ],
-    "question": "When do you use SQL, when Excel and when Python for a piece of analysis?",
+    "question": "How do you choose between SQL, Excel and Python for a piece of analysis?",
     "strong": [
       "SQL to filter and add up where the data is, instead of moving millions of rows",
       "Excel for a small, one-off job, or when others have to work on the file themselves",
@@ -420,7 +420,7 @@
     "skills": [
       "Communication"
     ],
-    "question": "Explain to a sales manager with two minutes to spare what you found in an analysis of falling sales.",
+    "question": "A sales manager has two minutes. Explain what you found in an analysis of falling sales.",
     "strong": [
       "Starts with the finding and what it means for the manager, not with the method",
       "One number that carries the point, compared with something familiar",

@@ -202,7 +202,8 @@
     "question": "Your Android app should upload photos even after the person has left it. How do you do that?",
     "strong": [
       "WorkManager for work that has to happen but not at once: it waits for a connection and survives a restart",
-      "A foreground service with a visible notification for something the person is waiting for",
+      "A foreground service for something the person is waiting for: it needs a visible notification and, for apps that target Android 14 or later, a declared type. From Android 15 the type dataSync may run for only 6 hours a day",
+      "For an upload that the person starts, Android 14 and later offer user-initiated data transfer jobs, which are made for exactly this",
       "The system limits background work to save battery, and some phone makers are stricter",
       "An upload can go on or start again without storing a photo twice"
     ],
@@ -517,10 +518,10 @@
     ],
     "question": "Design the screen where a customer follows a delivery rider on a map.",
     "strong": [
-      "The rider's phone sends its place every few seconds, less often when standing still, to save battery",
+      "The rider's phone sends its position every few seconds, less often when standing still, to save battery",
       "The customer's app moves the marker smoothly between two points",
       "Shows how old the position is when the signal is lost",
-      "Shares the place only during the delivery"
+      "Shares the position only during the delivery"
     ],
     "mistakes": [
       "Sending the position as often as the phone allows",

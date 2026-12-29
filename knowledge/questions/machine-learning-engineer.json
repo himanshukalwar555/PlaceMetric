@@ -159,7 +159,7 @@
       "Looks at the mistakes and collects more of those cases"
     ],
     "mistakes": [
-      "Training a large network from zero",
+      "Training a large network from scratch",
       "Testing with pictures that are almost the same as the training pictures"
     ],
     "followUp": "It works in the city and fails in villages. What do you do?"
@@ -344,7 +344,7 @@
     "strong": [
       "The columns are worked out in two places, for example SQL for training and another language live",
       "Missing values, units, time zones or the order of columns differ",
-      "In training, values were used that are not known yet at the time of a live request",
+      "The training used values that are not yet known when a live request arrives",
       "Records live inputs and runs them through the training code to compare"
     ],
     "mistakes": [
@@ -440,7 +440,7 @@
       "The first works: each row is multiplied by the three numbers",
       "The second fails, because shapes are compared from the end, and 3 does not fit 100",
       "With shape (100, 1) it works, and each row gets its own factor",
-      "Dangerous are cases that work but mean something else, so checks shapes in the code"
+      "The dangerous cases are those that work but mean something else, so a check of the shapes belongs in the code"
     ],
     "mistakes": [
       "Trying transposes until there is no error",
@@ -486,13 +486,13 @@
     "question": "Design the recommendations for an online shop.",
     "strong": [
       "Agrees on the goal and how it is measured, such as orders and not only clicks",
-      "Two steps: quickly find some hundred candidates, then order them with a better model",
+      "Two steps: quickly find a few hundred candidates, then order them with a better model",
       "Has an answer for new customers and new products, such as what sells well nearby",
       "Tests it live against a simple list of bestsellers"
     ],
     "mistakes": [
       "Speaking only about the model",
-      "Showing people again what they have just bought"
+      "Recommending what people have just bought"
     ],
     "followUp": "People only click what you show them. How does that affect the next training?"
   },

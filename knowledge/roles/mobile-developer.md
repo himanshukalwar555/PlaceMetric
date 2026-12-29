@@ -4,7 +4,7 @@
 
 Mobile developers build apps that live in somebody's pocket. The app has to start quickly, survive a phone call in the middle of a task, work on a train with no signal, and leave enough battery for the evening.
 
-You build screens, connect them to services, and look after what the phone gives you: camera, location, notifications and storage. A part of the work is the stores: reviews by Apple and Google, releases in steps, and users who stay on an old version for months.
+You build screens, connect them to services, and look after what the phone gives you: camera, location, notifications and storage. Part of the work is the stores: reviews by Apple and Google, releases in steps, and users who stay on an old version for months.
 
 That last point shapes the job. A website can be fixed in minutes. A broken app stays on phones until people update it, so testing and careful releases matter more.
 
@@ -14,7 +14,7 @@ Choose one way in first. Flutter and React Native let you build for both systems
 
 If you start with Flutter or React Native, still learn how Android and iOS treat permissions, notifications and background work, because that is where shared code ends.
 
-You also need Git, REST APIs including what to do when they fail, and unit tests for the logic. Look at apps with care: knowing how a good one behaves is a part of the skill.
+You also need Git, REST APIs including what to do when they fail, and unit tests for the logic. Look at apps with care: knowing how a good one behaves is part of the skill.
 
 ## Ways in
 

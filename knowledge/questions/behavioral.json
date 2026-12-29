@@ -285,7 +285,7 @@
       "What was promised, and what went wrong",
       "When you saw it coming, and whom you told",
       "What you did to limit the damage",
-      "What you do differently in planning since then"
+      "What you have done differently in planning since then"
     ],
     "mistakes": [
       "Blaming only others or bad luck",
@@ -327,7 +327,7 @@
       "Spoke to the person alone and soon",
       "Described what you saw and its effect, not the character",
       "Listened, and looked for a way forward together",
-      "How it went on afterwards"
+      "What happened afterwards"
     ],
     "mistakes": [
       "Avoiding it until it became a large problem",
@@ -747,7 +747,7 @@
     "strong": [
       "Which difference mattered for the work: language, age, field or way of working",
       "A misunderstanding, and how you cleared it up",
-      "What you do since then"
+      "What you have done differently since then"
     ],
     "mistakes": [
       "General words on how good differences are",
@@ -810,7 +810,7 @@
     "question": "Tell me about a task that you gave to somebody else. How did you do that?",
     "strong": [
       "Chose the person with a reason, not only because they were free",
-      "Explained the goal and the limits, and left the way open",
+      "Explained the goal and the limits, and left the method open",
       "Agreed on when to look at it together",
       "Let them have the credit"
     ],
@@ -1034,7 +1034,7 @@
       "Communication",
       "Stakeholder Management"
     ],
-    "question": "Two people whom you work for both want something from you today. What do you do?",
+    "question": "Two people you work for both want something from you today. What do you do?",
     "strong": [
       "Asks both what happens if it comes tomorrow",
       "Tells each of them about the other request instead of deciding secretly",
@@ -1062,7 +1062,7 @@
     ],
     "mistakes": [
       "A goal that somebody else set for you",
-      "Telling only the happy end"
+      "Telling only the happy ending"
     ],
     "followUp": "What did you do when you fell behind?"
   },
@@ -1078,7 +1078,7 @@
     "strong": [
       "Why it was important for the person or the team",
       "How you made room for it, and what waited",
-      "Helped in a way that the person can do it alone next time"
+      "Helped in a way that lets the person do it alone next time"
     ],
     "mistakes": [
       "Helping and then letting everybody know",
@@ -1099,7 +1099,7 @@
     "strong": [
       "Says what you want to reach, what you have tried and where exactly you are stuck",
       "Chooses the right person and a suitable moment",
-      "Tells the person afterwards what the solution was"
+      "Tells the person afterwards what solved it"
     ],
     "mistakes": [
       "\"It does not work\"",

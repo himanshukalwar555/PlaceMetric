@@ -13,7 +13,7 @@ const roleTitles = ROLES.map((r) => r.title);
 /** Our own texts follow the rule that we set for the models: nothing about pay or demand, because we have no source. */
 const CLAIMS_DEMAND = /\b(?:in|high|huge|growing|strong|rising) demand\b|\bfastest[- ]growing\b|\bdemand (?:for|is)\b/i;
 /** Skills that are ordinary words are lower case in a sentence; only the tags keep the capitals of the taxonomy. */
-const CAPITALS = /\b(?:System Design|Data Visualization|Unit Testing|End-to-end Testing|Machine Learning|Deep Learning|Web Performance|User Research|Design Systems|Interaction Design|Product Strategy|Stakeholder Management|Requirements Gathering|Problem Solving)\b/;
+const CAPITALS = /\b(?:System Design|Data Visualization|Unit Testing|End-to-end Testing|Machine Learning|Deep Learning|Web Performance|User Research|Design Systems|Interaction Design|Product Strategy|Stakeholder Management|Requirements Gathering|Operating Systems|Problem Solving)\b/;
 const prose = (min: number, max: number) =>
   z
     .string()

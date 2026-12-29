@@ -78,6 +78,7 @@ export const SKILLS: Skill[] = [
   { name: "Terraform", category: "Cloud & DevOps", aliases: ["infrastructure as code", "iac"] },
   { name: "CI/CD", category: "Cloud & DevOps", aliases: ["github actions", "jenkins", "gitlab ci", "continuous integration"] },
   { name: "Linux", category: "Cloud & DevOps" },
+  { name: "Operating Systems", category: "Cloud & DevOps", aliases: ["operating system concepts"] },
   { name: "Observability", category: "Cloud & DevOps", aliases: ["prometheus", "grafana", "datadog", "monitoring"] },
   { name: "Git", category: "Cloud & DevOps", aliases: ["github", "gitlab"] },
   // Data & ML
