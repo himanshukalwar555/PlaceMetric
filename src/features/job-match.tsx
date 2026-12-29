@@ -7,12 +7,14 @@ import { Badge, Panel, PanelHeader, ScoreDial, Textarea } from "@/components/ui/
 import type { SavedJobMatch } from "@/lib/ai/schemas";
 import { api } from "@/lib/client";
 import type { Source } from "@/lib/knowledge/context";
+import { NeedResume } from "./need-resume";
 import { SourceLink } from "./sources";
 import { toastError } from "./toast-error";
 
 const VERDICT = { strong_match: "Strong match", good_match: "Good match", stretch: "Stretch role", poor_match: "Weak match" };
 
-export function JobMatchTool({ latest, latestSources }: { latest: SavedJobMatch | null; latestSources: Record<string, Source> }) {
+/** Without a resume there is nothing to compare, but the last match is still shown. */
+export function JobMatchTool({ latest, latestSources, hasResume }: { latest: SavedJobMatch | null; latestSources: Record<string, Source>; hasResume: boolean }) {
   const router = useRouter();
   const [jd, setJd] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +24,7 @@ export function JobMatchTool({ latest, latestSources }: { latest: SavedJobMatch 
 
   return (
     <div className="space-y-6">
-      <Panel>
+      {!hasResume ? <NeedResume what="Job matching" /> : <Panel>
         <PanelHeader title="Check your fit for a specific job" description="Paste a job description to see your match score and how to tailor your resume." />
         <form
           className="p-5"
@@ -45,7 +47,7 @@ export function JobMatchTool({ latest, latestSources }: { latest: SavedJobMatch 
           <Textarea aria-label="Job description" value={jd} onChange={(e) => setJd(e.target.value)} className="min-h-40" placeholder="Paste the full job description…" />
           <div className="mt-3 flex justify-end"><Button type="submit" loading={loading} disabled={jd.trim().length < 80}>{loading ? "Comparing…" : "Check my fit"}</Button></div>
         </form>
-      </Panel>
+      </Panel>}
       {result && (
         <Panel>
           <div className="grid gap-6 border-b border-line p-6 md:grid-cols-[auto_1fr] md:items-center">

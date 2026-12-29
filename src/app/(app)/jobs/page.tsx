@@ -7,7 +7,6 @@ import { JobMatchTool } from "@/features/job-match";
 import { JobSort } from "@/features/job-sort";
 import { JobSiteCard, JobSiteStrip, NoJobs } from "@/features/job-sites";
 import { JobTracker } from "@/features/job-tracker";
-import { NeedResume } from "@/features/need-resume";
 import { Pagination } from "@/features/pagination";
 import { requireUser } from "@/lib/auth/session";
 import { createEmbedder } from "@/lib/ai/embeddings";
@@ -110,7 +109,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           )}
         </section>
         <section aria-label="Job description match" className="min-w-0">
-          {skills ? <JobMatchTool latest={match} latestSources={matchSources} /> : <NeedResume what="Job matching" />}
+          <JobMatchTool latest={match} latestSources={matchSources} hasResume={Boolean(resume)} />
         </section>
       </div>
     </>

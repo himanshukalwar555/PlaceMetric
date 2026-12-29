@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           A second provider, <strong>Cloudflare</strong> (its Workers AI service), turns text into vectors, so that we can compare texts by meaning. It writes no results. We send it:
         </p>
         <ul>
-          <li>the text of your latest resume, the first time you sort job listings by Best match. We store the vector in our database with the resume, and it is deleted together with the resume;</li>
+          <li>the text of your latest resume, the first time you sort job listings by Best match. We store the vector in our database with the resume. It is deleted when you upload a new resume, or together with the resume;</li>
           <li>what we search our learning resources and interview questions for: a job description you paste, or the role and skills of your learning plan or interview. We don&apos;t store these vectors.</li>
         </ul>
         <p>
@@ -87,9 +87,15 @@ export default function PrivacyPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="How long we keep it, and deleting your account">
+      <LegalSection title="How long we keep it, and deleting your data">
         <p>
-          We keep the AI request records described above for 90 days, and the record of an Apply link you open for as long as we keep the listing. Otherwise we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes and their vectors, reports, interview transcripts, assessments, certificates, saved and tracked jobs, records of Apply links and support messages. It can&apos;t be undone.
+          We keep the AI request records described above for 90 days, and the record of an Apply link you open for as long as we keep the listing. Otherwise we keep your data until you delete it.
+        </p>
+        <p>
+          To delete your resume, open <strong>Resume Analyzer</strong> and choose <strong>Delete resume</strong>. This permanently removes every version you uploaded, their scores and feedback, and the resume vector. Learning paths, job matches, skill analyses and career insights made from the resume stay in your account until you delete the account.
+        </p>
+        <p>
+          To delete your account, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes and their vectors, reports, interview transcripts, assessments, certificates, saved and tracked jobs, records of Apply links and support messages. It can&apos;t be undone.
         </p>
         <p>
           Deleted data may remain in our database provider&apos;s short-term backups for a limited time, after which it is overwritten.

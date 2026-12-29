@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { getDb, schema } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { ApiError, route } from "@/lib/http";
 import { requireApiUser } from "@/lib/auth/session";
 import { aiQuota } from "@/lib/guards";
 import { analyzeResume } from "@/lib/ai/service";
 import { extractResumeText, normalizeResumeText } from "@/lib/resume/extract";
+import { deleteResumes, saveResume } from "@/lib/resume/store";
 
 export const maxDuration = 60;
 
@@ -29,14 +30,11 @@ export const POST = route(async (req) => {
   }
 
   const { result, provider } = await analyzeResume(content, user);
-  const db = await getDb();
-  const analysis = await db.transaction(async (tx) => {
-    const [resume] = await tx.insert(schema.resumes).values({ userId: user.id, fileName, content }).returning({ id: schema.resumes.id });
-    const [row] = await tx
-      .insert(schema.resumeAnalyses)
-      .values({ userId: user.id, resumeId: resume!.id, overallScore: result.overallScore, result, provider })
-      .returning();
-    return row!;
-  });
+  const analysis = await saveResume(await getDb(), user.id, { fileName, content, result, provider });
   return NextResponse.json({ analysis }, { status: 201 });
+});
+
+export const DELETE = route(async () => {
+  const user = await requireApiUser();
+  return NextResponse.json({ deleted: await deleteResumes(await getDb(), user.id) });
 });

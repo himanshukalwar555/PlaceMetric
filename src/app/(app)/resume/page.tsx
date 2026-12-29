@@ -1,4 +1,5 @@
 import { Panel, PanelHeader, PageHeader } from "@/components/ui/primitives";
+import { DeleteResume } from "@/features/resume-delete";
 import { ResumeUpload } from "@/features/resume-upload";
 import { ResumeReport } from "@/features/resume-report";
 import { requireUser } from "@/lib/auth/session";
@@ -15,7 +16,7 @@ export default async function ResumePage() {
       <PageHeader title="Resume Analyzer" description="Upload your resume to get an ATS score, section feedback and rewrites for weak bullets." />
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <Panel>
-          <PanelHeader title={resume ? "Upload a new version" : "Upload your resume"} description={resume ? `Current: ${resume.fileName ?? "pasted text"}, ${formatDate(resume.createdAt)}` : undefined} />
+          <PanelHeader title={resume ? "Upload a new version" : "Upload your resume"} description={resume ? `Current: ${resume.fileName ?? "pasted text"}, ${formatDate(resume.createdAt)}` : undefined} action={resume && <DeleteResume />} />
           <ResumeUpload hasExisting={!!resume} />
         </Panel>
         <Panel>

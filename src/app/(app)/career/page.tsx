@@ -11,17 +11,19 @@ export const metadata = { title: "Career Intelligence" };
 export default async function CareerPage() {
   const user = await requireUser();
   const [resume, insights] = await Promise.all([latestResume(user.id), latestInsights(user.id)]);
-  if (!resume) return (<><PageHeader title="Career Intelligence" /><NeedResume what="Career intelligence" /></>);
-  const stale = insights && +insights.createdAt < +resume.createdAt;
+  if (!resume && !insights) return (<><PageHeader title="Career Intelligence" /><NeedResume what="Career intelligence" /></>);
+  // Insights outlive a deleted resume, but new ones need one.
+  const stale = insights && resume && +insights.createdAt < +resume.createdAt;
   const i = insights?.result;
   return (
     <>
       <PageHeader
         title="Career Intelligence"
         description="The career paths your profile fits best, and the skills that would move you forward."
-        action={<RunButton url="/api/insights" label={insights ? "Refresh insights" : "Generate insights"} busyLabel="Analysing your profile…" success="Insights updated" variant={insights && !stale ? "secondary" : "primary"} />}
+        action={resume && <RunButton url="/api/insights" label={insights ? "Refresh insights" : "Generate insights"} busyLabel="Analysing your profile…" success="Insights updated" variant={insights && !stale ? "secondary" : "primary"} />}
       />
       {stale && <p className="mb-4 rounded-md border border-fair/30 bg-fair/8 px-4 py-2.5 text-sm">You&apos;ve uploaded a newer resume since these insights were generated. Refresh to update them.</p>}
+      {!resume && <p className="mb-4 rounded-md border border-line bg-surface px-4 py-2.5 text-sm">You deleted the resume these insights were made from. <Link href="/resume" className="text-brand hover:underline">Upload a new one</Link> to refresh them.</p>}
       {!i ? (
         <Panel className="p-6 text-muted">Generate insights to see your best-fit career paths and what to learn next.</Panel>
       ) : (

@@ -16,15 +16,16 @@ const IMPORTANCE = { critical: { tone: "bad", label: "Critical" }, important: { 
 export default async function SkillsPage() {
   const user = await requireUser();
   const [resume, report, profile] = await Promise.all([latestResume(user.id), latestSkillGap(user.id), getProfile(user.id)]);
-  if (!resume) return (<><PageHeader title="Skill Analysis" /><NeedResume what="Skill analysis" /></>);
+  if (!resume && !report) return (<><PageHeader title="Skill Analysis" /><NeedResume what="Skill analysis" /></>);
   const g = report?.result;
   return (
     <>
       <PageHeader title="Skill Analysis" description="Compare the skills on your resume with what employers expect for a role." />
-      <Panel className="mb-6">
+      {!resume && <div className="mb-6"><NeedResume what="A new skill analysis" /></div>}
+      {resume && <Panel className="mb-6">
         <PanelHeader title="Which role are you aiming for?" description={report ? `Last analysed: ${report.targetRole}, ${formatDate(report.createdAt)}` : undefined} />
         <SkillForm roles={ROLES.map((r) => r.title)} defaultRole={report?.targetRole ?? profile?.targetRoles[0] ?? ""} />
-      </Panel>
+      </Panel>}
       {g && (
         <div className="space-y-6">
           <Panel className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">

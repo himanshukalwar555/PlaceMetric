@@ -360,9 +360,14 @@ describe("saved reports", { timeout: 30_000 }, () => {
     const { JobMatchTool } = await import("@/features/job-match");
     const before: SavedJobMatch = jobMatchHeuristically(RESUME, JD);
     delete before.resources;
-    const html = renderToStaticMarkup(createElement(JobMatchTool, { latest: before, latestSources: {} }));
+    const html = renderToStaticMarkup(createElement(JobMatchTool, { latest: before, latestSources: {}, hasResume: true }));
     expect(html).toContain("Cover letter opening");
     expect(html).not.toContain("Learn what is missing");
+    // And after the resume was deleted, without the form.
+    const kept = renderToStaticMarkup(createElement(JobMatchTool, { latest: before, latestSources: {}, hasResume: false }));
+    expect(kept).toContain("Cover letter opening");
+    expect(kept).toContain("Upload your resume first");
+    expect(kept).not.toContain("<textarea");
   });
 });
 
