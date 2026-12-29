@@ -17,13 +17,16 @@ const RESUME = "EXPERIENCE\n- Built the Ledgerbird payments service in Java and 
 const AREAS = resolveRole("Backend Engineer").areas.map((a) => a.area);
 const interview = (answers: string[]) => answers.flatMap((content) => [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content }]);
 
+/** What the reports may cite, as R1 to R3. */
+const OFFERED = [{ skills: ["Docker"] }, { skills: ["Kafka"] }, { skills: ["SQL"] }];
+
 type Task = Exclude<keyof typeof PROMPTS, "interviewTurn">;
 
 /** For every prompt with a structured output: one without an entry here fails the typecheck. */
 const SCHEMAS: Record<Task, z.ZodType> = {
   resumeAnalysis: resumeAnalysisSchema,
-  skillGap: skillGapSchema(AREAS),
-  jobMatch: jobMatchSchema,
+  skillGap: skillGapSchema(AREAS, OFFERED.length),
+  jobMatch: jobMatchSchema(OFFERED.length),
   careerInsights: careerInsightsSchema,
   quiz: quizSchema,
   ideas: ideasSchema("beginner"),
@@ -33,8 +36,8 @@ const SCHEMAS: Record<Task, z.ZodType> = {
 /** An output for each that follows every rule. */
 const good = {
   resumeAnalysis: analyzeResumeHeuristically(RESUME),
-  skillGap: skillGapHeuristically(RESUME, "Backend Engineer"),
-  jobMatch: jobMatchHeuristically(RESUME, "Ledgerline needs a backend engineer with Java and Kafka."),
+  skillGap: skillGapHeuristically(RESUME, "Backend Engineer", OFFERED),
+  jobMatch: jobMatchHeuristically(RESUME, "Ledgerline needs a backend engineer with Java and Kafka.", OFFERED),
   careerInsights: careerInsightsHeuristically(RESUME, "Backend Engineer"),
   quiz: quizDraft(),
   ideas: { ideas: ideasHeuristically(RESUME, "", "beginner") },
@@ -71,6 +74,10 @@ describe("rules for outputs", () => {
     ["an area the role does not have", "skillGap", { radar: changed(radar, { area: "Charisma" }) }, `radar.0.area: Invalid option: expected one of ${oneOf(AREAS)}`],
     ["a roadmap of 2 phases", "skillGap", { roadmap: roadmap.slice(0, 2) }, "roadmap: Too small: expected array to have >=3 items"],
     ["a roadmap of 5 phases", "skillGap", { roadmap: Array(5).fill(roadmap[0]) }, "roadmap: Too big: expected array to have <=4 items"],
+    ["an invented source in a roadmap", "skillGap", { roadmap: changed(roadmap, { resources: ["R1", "R4"] }) }, 'roadmap.0.resources.1: Invalid option: expected one of "R1"|"R2"|"R3"'],
+    ["a title in place of a source", "skillGap", { roadmap: changed(roadmap, { resources: ["Docker docs"] }) }, 'roadmap.0.resources.0: Invalid option: expected one of "R1"|"R2"|"R3"'],
+    ["a link in place of a source", "jobMatch", { resources: [{ resource: "https://example.com/kafka", why: "Teaches Kafka." }] }, 'resources.0.resource: Invalid option: expected one of "R1"|"R2"|"R3"'],
+    ["more sources than were offered", "skillGap", { roadmap: changed(roadmap, { resources: ["R1", "R2", "R3", "R1"] }) }, "roadmap.0.resources: Too big: expected array to have <=3 items"],
     ["a blank cover letter opener", "jobMatch", { coverLetterOpener: " \n" }, "coverLetterOpener: Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume"],
     ["4 career paths", "careerInsights", { paths: [...paths, paths[0]] }, "paths: Too big: expected array to have exactly 3 items"],
     ["a salary in a resume verdict", "resumeAnalysis", { headline: PAY }, `headline: ${NO_PAY}`],
@@ -104,6 +111,16 @@ describe("rules for outputs", () => {
     ]),
   ] as [string, Task, object, string][])("%s is sent back", (_, task, change, problem) => {
     expect(problems(task, { ...good[task], ...change })).toEqual([problem]);
+  });
+
+  it("accept no source at all when none was offered", () => {
+    const roadmap = good.skillGap.roadmap.map((p) => ({ ...p, resources: [] as string[] }));
+    const accepts = (resources: string[]) => skillGapSchema(AREAS).safeParse({ ...good.skillGap, roadmap: changed(roadmap, { resources }) }).success;
+    expect([accepts([]), accepts(["R1"]), accepts(["Docker docs"])]).toEqual([true, false, false]);
+    const { resources, ...match } = good.jobMatch;
+    expect(resources).toHaveLength(1);
+    expect(jobMatchSchema().safeParse({ ...match, resources }).success).toBe(false);
+    expect(jobMatchSchema().safeParse({ ...match, resources: [] }).success).toBe(true);
   });
 
   it("reports everything that is wrong at once, because there is only one more try", () => {

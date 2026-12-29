@@ -5,6 +5,7 @@ import { EmptyState, Panel, PageHeader } from "@/components/ui/primitives";
 import { LearningPath } from "@/features/learning-path";
 import { requireUser } from "@/lib/auth/session";
 import { latestSkillGap, learningProgressFor } from "@/lib/data";
+import { sourcesById } from "@/lib/knowledge/context";
 
 export const metadata = { title: "Learning Path" };
 
@@ -20,11 +21,13 @@ export default async function LearningPage() {
         </Panel>
       </>
     );
-  const progress = await learningProgressFor(report.id);
+  const { roadmap } = report.result;
+  const cited = roadmap.flatMap((p) => p.resources.filter((r) => typeof r === "string"));
+  const [progress, sources] = await Promise.all([learningProgressFor(report.id), sourcesById(cited)]);
   return (
     <>
       <PageHeader title={`Learning Path: ${report.targetRole}`} description="Work through each phase in order. Every phase ends with a project you can put on your resume." action={<Button asChild variant="secondary"><Link href="/skills">Change role</Link></Button>} />
-      <LearningPath reportId={report.id} roadmap={report.result.roadmap} done={progress.map((p) => `${p.phase}:${p.goal}`)} />
+      <LearningPath reportId={report.id} roadmap={roadmap} sources={sources} done={progress.map((p) => `${p.phase}:${p.goal}`)} />
     </>
   );
 }

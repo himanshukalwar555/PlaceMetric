@@ -18,7 +18,7 @@ it("shows the reply in browsers where scrollIntoView returns a promise, as Chrom
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   const box = document.body.appendChild(document.createElement("div"));
   const root = createRoot(box);
-  await act(async () => root.render(createElement(InterviewChat, { id: "i1", initial: [{ role: "assistant", content: "Hi.\n\nNext question: What is an index?" }], feedback: null })));
+  await act(async () => root.render(createElement(InterviewChat, { id: "i1", initial: [{ role: "assistant", content: "Hi.\n\nNext question: What is an index?" }], feedback: null, notes: [] })));
 
   const input = box.querySelector("textarea")!;
   await act(async () => {

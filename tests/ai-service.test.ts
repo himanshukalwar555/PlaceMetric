@@ -157,7 +157,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     ["career insights", (s) => s.careerInsights(RESUME, null, me())],
     ["a quiz", (s) => s.generateQuiz(typed, "beginner", me())],
     ["ideas", (s) => s.generateIdeas(RESUME, typed, "beginner", me())],
-    ["interview feedback", (s) => s.interviewFeedback(typed, "technical", talk, me())],
+    ["interview feedback", (s) => s.interviewFeedback(typed, "technical", talk, [], me())],
   ])("sends no personal details for %s, neither in the prompt nor in the schema", async (_, ask) => {
     const service = await load(NIM);
     answer({ "groq-primary": status(503), "groq-secondary": status(503), nim: status(503) });
@@ -335,7 +335,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     const turn = async (service: Awaited<ReturnType<typeof load>>, read: (s: ReadableStream<Uint8Array>) => Promise<string>) => {
       let done!: (text: string) => void;
       const finished = new Promise<string>((resolve) => (done = resolve));
-      const shown = await read(service.interviewTurn("Backend Engineer", "technical", history, me(), async (text) => done(text)));
+      const shown = await read(service.interviewTurn("Backend Engineer", "technical", history, { notes: null, next: null }, me(), async (text) => done(text)));
       return { shown, saved: await finished };
     };
     const readAll = (s: ReadableStream<Uint8Array>) => new Response(s).text();
@@ -365,7 +365,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     it("ends with an error when the reply cannot be saved, without quoting the interview", async () => {
       const service = await load({ AI_PROVIDER: "offline" });
       const failing = async (text: string) => void (await db.insert(schema.resumes).values({ userId: NOBODY, content: `Ledgerbird ${text}` }));
-      await expect(readAll(service.interviewTurn("Backend Engineer", "technical", history, me(), failing))).rejects.toThrow("The interview reply could not be saved");
+      await expect(readAll(service.interviewTurn("Backend Engineer", "technical", history, { notes: null, next: null }, me(), failing))).rejects.toThrow("The interview reply could not be saved");
       expect(printed.filter((l) => l.includes("interview_reply_not_saved"))).toEqual([expect.stringContaining('"code":"23503"')]);
       expect(printed.join()).not.toContain("Ledgerbird");
     });
@@ -386,6 +386,6 @@ describe("AI service", { timeout: 30_000 }, () => {
     const { interviewFeedback } = await load();
     const history = [{ role: "assistant" as const, content: "Next question: why?" }, { role: "user" as const, content: "I built it for 40 users." }];
     answer({ "groq-primary": completion({ ...interviewFeedbackHeuristically(history), summary: "[CANDIDATE] answered well." }) });
-    expect((await interviewFeedback("Backend Engineer", "technical", history, me())).result.summary).toBe("Priya Sharma answered well.");
+    expect((await interviewFeedback("Backend Engineer", "technical", history, [], me())).result.summary).toBe("Priya Sharma answered well.");
   });
 });

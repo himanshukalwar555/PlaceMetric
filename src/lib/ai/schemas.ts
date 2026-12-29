@@ -29,6 +29,15 @@ const withoutPay = <T extends z.ZodType>(schema: T, quotes: string[] = []) =>
 
 const allDifferent = (values: unknown[]) => new Set(values).size === values.length;
 
+/**
+ * What a model may cite is offered to it as R1, R2 and so on, and nothing else is valid, so an invented source goes back
+ * for the repair. Not by id: an id can hold a word that redaction takes out, as "khan" for a person of that name.
+ */
+export const refOf = (index: number) => `R${index + 1}`;
+const refs = (offered: number) => (offered ? z.enum(Array.from({ length: offered }, (_, i) => refOf(i))) : z.string());
+/** At most as many as there are to cite, so none when there is nothing. */
+const MAX_CITED = 4;
+
 export const RESUME_SECTIONS = ["Impact", "Clarity", "Structure", "Keywords", "Contact & links"] as const;
 export const resumeAnalysisSchema = withoutPay(z.object({
   overallScore: score.describe("Holistic resume quality, 0-100"),
@@ -53,8 +62,8 @@ export const resumeAnalysisSchema = withoutPay(z.object({
 }), ["bulletRewrites"]);
 export type ResumeAnalysis = z.infer<typeof resumeAnalysisSchema>;
 
-/** `areas` are those of the role profile that the prompt names. */
-export const skillGapSchema = (areas: readonly string[]) =>
+/** `areas` are those of the role profile that the prompt names, `offered` is the number of resources in it. */
+export const skillGapSchema = (areas: readonly string[], offered = 0) =>
   withoutPay(z.object({
     targetRole: z.string(),
     readiness: score.describe("How ready the candidate is for the role today"),
@@ -75,15 +84,18 @@ export const skillGapSchema = (areas: readonly string[]) =>
           weeks: z.number().int().min(1).max(16),
           goals: z.array(z.string()).max(5),
           project: z.string().describe("A portfolio project that proves this phase"),
-          resources: z.array(z.object({ title: z.string(), kind: z.enum(["course", "docs", "book", "practice", "video"]) })).max(4),
+          resources: z.array(refs(offered)).max(Math.min(MAX_CITED, offered)).describe("The offered resources that teach the goals of this phase"),
         }),
       )
       .min(3)
       .max(4),
   }));
 export type SkillGap = z.infer<ReturnType<typeof skillGapSchema>>;
+/** As saved: with the ids of knowledge base entries. A report from before 2026-12-29 has titles that the model wrote. */
+export type SavedSkillGap = Omit<SkillGap, "roadmap"> & { roadmap: (Omit<SkillGap["roadmap"][number], "resources"> & { resources: (string | { title: string; kind: string })[] })[] };
 
-export const jobMatchSchema = withoutPay(z.object({
+/** `offered` is the number of resources in the prompt. */
+export const jobMatchSchema = (offered = 0) => withoutPay(z.object({
   jobTitle: z.string(),
   company: z.string().nullable(),
   matchScore: score,
@@ -98,8 +110,14 @@ export const jobMatchSchema = withoutPay(z.object({
     .string()
     .refine((s) => s.trim() !== "", "Must not be empty, also when the match is weak: name the company or role and one real achievement from the resume")
     .describe("A specific, non-generic first paragraph for a cover letter"),
+  resources: z
+    .array(z.object({ resource: refs(offered), why: z.string().describe("One short sentence: which missing requirement it teaches") }))
+    .max(Math.min(MAX_CITED, offered))
+    .describe("The offered resources that close the most important gaps"),
 }));
-export type JobMatch = z.infer<typeof jobMatchSchema>;
+export type JobMatch = z.infer<ReturnType<typeof jobMatchSchema>>;
+/** As saved: with the ids of knowledge base entries, and without any before 2026-12-29. */
+export type SavedJobMatch = Omit<JobMatch, "resources"> & Partial<Pick<JobMatch, "resources">>;
 
 /** One review for each answer; answersToReview() in the prompt's file counts them. */
 export const interviewFeedbackSchema = (answers: { min: number; max: number }) =>

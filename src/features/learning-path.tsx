@@ -1,15 +1,16 @@
 "use client";
-import { BookOpen, Check, Code2, FileText, PlayCircle, Target } from "lucide-react";
+import { Check, FileText, Target } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Panel } from "@/components/ui/primitives";
-import type { SkillGap } from "@/lib/ai/schemas";
+import type { SavedSkillGap } from "@/lib/ai/schemas";
 import { api } from "@/lib/client";
+import type { Source } from "@/lib/knowledge/context";
 import { cn } from "@/lib/utils";
+import { SourceLink } from "./sources";
 
-const KIND_ICON = { course: PlayCircle, video: PlayCircle, docs: FileText, book: BookOpen, practice: Code2 } as const;
-
-export function LearningPath({ reportId, roadmap, done: initial }: { reportId: string; roadmap: SkillGap["roadmap"]; done: string[] }) {
+/** `sources` are the cited resources by id. One that has left the knowledge base is not shown. */
+export function LearningPath({ reportId, roadmap, sources, done: initial }: { reportId: string; roadmap: SavedSkillGap["roadmap"]; sources: Record<string, Source>; done: string[] }) {
   const [done, setDone] = useState(() => new Set(initial));
   const total = roadmap.reduce((n, p) => n + p.goals.length, 0);
   const pct = total ? Math.round((done.size / total) * 100) : 0;
@@ -43,6 +44,7 @@ export function LearningPath({ reportId, roadmap, done: initial }: { reportId: s
         {roadmap.map((p, pi) => {
           const from = weekCursor;
           weekCursor += p.weeks;
+          const resources = p.resources.filter((r) => typeof r !== "string" || sources[r]);
           const phaseDone = p.goals.every((_, gi) => done.has(`${pi}:${gi}`));
           return (
             <li key={pi} className="relative pl-12">
@@ -73,13 +75,17 @@ export function LearningPath({ reportId, roadmap, done: initial }: { reportId: s
                       <div className="flex items-center gap-2 text-xs font-medium text-muted"><Target className="size-3.5" /> Proof project</div>
                       <p className="mt-1.5 text-sm">{p.project}</p>
                     </div>
-                    {p.resources.length > 0 && (
-                      <ul className="space-y-1.5 text-sm">
-                        {p.resources.map((r, ri) => {
-                          const Icon = KIND_ICON[r.kind];
-                          return <li key={ri} className="flex items-center gap-2 text-muted"><Icon className="size-4 shrink-0" aria-hidden /> <span className="text-ink">{r.title}</span></li>;
-                        })}
-                      </ul>
+                    {resources.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-medium text-muted">Learn from</h4>
+                        <ul className="mt-2 space-y-2.5">
+                          {resources.map((r, ri) => (
+                            <li key={ri}>
+                              {typeof r === "string" ? <SourceLink source={sources[r]!} /> : <div className="flex items-center gap-2 text-sm"><FileText className="size-4 shrink-0 text-muted" aria-hidden /> {r.title}</div>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
                 </div>

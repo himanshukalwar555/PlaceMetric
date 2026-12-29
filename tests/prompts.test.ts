@@ -57,6 +57,8 @@ const history: schema.ChatMessage[] = [
   { role: "user", content: "It speeds up reads and slows down writes." },
 ];
 
+const resources = [{ title: "Kafka documentation", kind: "docs" as const, level: "intermediate" as const, skills: ["Kafka"] }];
+
 /** Input with no personal details, for every prompt: one without an entry here fails the typecheck. */
 const INPUTS: Inputs = {
   resumeAnalysis: {
@@ -72,13 +74,14 @@ const INPUTS: Inputs = {
     targetRole: "Backend Engineer",
     role: { title: "Backend Engineer", aliases: ["sde"], critical: ["Java"], important: ["Docker"], niceToHave: ["Kafka"], areas: [{ area: "APIs", skills: ["REST APIs"] }] },
     readiness: 40,
+    resources,
   },
-  jobMatch: { resumeText, jobDescription: "Acme needs a backend engineer with Java and Kafka." },
+  jobMatch: { resumeText, jobDescription: "Acme needs a backend engineer with Java and Kafka.", resources },
   careerInsights: { resumeText, profile },
   quiz: { skill: "Java", level: "beginner" },
   ideas: { resumeText, interest: "public transport", difficulty: "intermediate" },
-  interviewTurn: { role: "Backend Engineer", mode: "technical", history },
-  interviewFeedback: { role: "Backend Engineer", mode: "behavioral", history },
+  interviewTurn: { role: "Backend Engineer", mode: "technical", history, notes: { question: "What does an index do?", strong: ["Names the cost of writes"], mistakes: ["Indexes every column"] }, next: { kind: "follow_up", text: "When would you leave an index out?" } },
+  interviewFeedback: { role: "Backend Engineer", mode: "behavioral", history, notes: [{ question: "What does an index do?", strong: ["Names the cost of writes"] }] },
 };
 
 /** What a person might type into any field. Only the last sentence may reach a model, without the name. */
@@ -143,6 +146,11 @@ const RECORDED: Record<string, string> = {
   "ideas@5": "9a7c4e223ea3f35b",
   "interview-turn@3": "c63797e4bfe94dad",
   "interview-feedback@4": "7a68c5cf68ed3c65",
+  // Resources and interview questions come from the knowledge base.
+  "skill-gap@5": "d65414254336ba12",
+  "job-match@5": "181be89b7549b1a8",
+  "interview-turn@4": "6f17501f74cc319a",
+  "interview-feedback@5": "feb5263c1a714d79",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -175,6 +183,11 @@ describe.each(Object.keys(PROMPTS) as Key[])("%s prompt", (key) => {
     const sent = hash(JSON.stringify([system, messages]));
     expect(RECORDED[`${id}@${version}`], `The text of ${id}@${version} is not the recorded one. If you changed it, raise the version, then record "${id}@<version>": "${sent}".`).toBe(sent);
   });
+});
+
+it("records the interviewer's other instructions, which depend on what comes next", () => {
+  const steps = [{ kind: "question" as const, text: "Why?" }, { kind: "end" as const }, null].map((next) => PROMPTS.interviewTurn.build({ role: "Backend Engineer", mode: "technical", history, notes: null, next }).system);
+  expect(hash(JSON.stringify(steps)), "Raise the version of interview-turn, then record the new hash.").toBe("4ccfaec4a0a47168");
 });
 
 it("records the note on placeholders, which goes with every prompt", () => {

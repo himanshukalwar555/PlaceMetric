@@ -66,11 +66,19 @@ async function connect(): Promise<Database> {
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
   await seedIfEmpty(db as unknown as Database);
+  if (target.persist) await loadLocalKnowledge(db as unknown as Database);
   logger.info("db_connected", { driver: "pglite", dataDir });
   if (env.DATABASE_URL && env.NODE_ENV === "development") {
     logger.info("db_local_by_default", { note: "DATABASE_URL is set but ignored; run `npm run dev:neon` to use it" });
   }
   return db as unknown as Database;
+}
+
+/** Without vectors, so local search is by keyword only. Tests load it themselves when they need it. */
+async function loadLocalKnowledge(db: Database) {
+  const { loadKnowledge } = await import("../knowledge/load");
+  const { syncKnowledge } = await import("../knowledge/sync");
+  await syncKnowledge(db, loadKnowledge().knowledge, null, env.EMBEDDING_MODEL);
 }
 
 // Reuse one connection across hot reloads and route invocations.

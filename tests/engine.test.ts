@@ -48,7 +48,7 @@ describe("structured outputs match the LLM schemas (offline mode parity)", () =>
   it.each(["Data Scientist", "Quantum Gardener"])("skill gap for a %s", (role) => {
     expect(() => skillGapSchema(resolveRole(role).areas.map((a) => a.area)).parse(skillGapHeuristically(resume, role))).not.toThrow();
   });
-  it("job match", () => expect(() => jobMatchSchema.parse(jobMatchHeuristically(resume, JD))).not.toThrow());
+  it("job match", () => expect(() => jobMatchSchema().parse(jobMatchHeuristically(resume, JD))).not.toThrow());
   it("career insights", () => expect(() => careerInsightsSchema.parse(careerInsightsHeuristically(resume, "Backend Engineer"))).not.toThrow());
   // Not quizSchema: two banks have 6 questions.
   it.each(ASSESSMENT_SKILLS)("%s quiz", (skill) => quizHeuristically(skill)!.forEach((q) => expect(() => quizQuestionSchema.parse(q)).not.toThrow()));

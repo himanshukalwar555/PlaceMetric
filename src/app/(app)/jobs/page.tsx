@@ -10,6 +10,7 @@ import { NeedResume } from "@/features/need-resume";
 import { Pagination } from "@/features/pagination";
 import { requireUser } from "@/lib/auth/session";
 import { recentMatches, resumeSkills } from "@/lib/data";
+import { sourcesById } from "@/lib/knowledge/context";
 import { getDb } from "@/lib/db";
 import { defaultLevel, jobsUrl, LEVEL_LABELS, loadJobParams, POSTED_LABELS, STATUS_LABELS, STATUSES, type JobParams } from "@/lib/jobs/filters";
 import { searchJobs, trackedJobs, trackerCounts, type Tracker } from "@/lib/jobs/search";
@@ -63,6 +64,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   }
 
   const [profile, skills, counts, matches] = await Promise.all([getProfile(user.id), resumeSkills(user.id), trackerCounts(db, user.id), recentMatches(user.id, 1)]);
+  const match = matches[0]?.result ?? null;
+  const matchSources = await sourcesById(match?.resources?.map((r) => r.resource) ?? []);
   const defaultExp = defaultLevel(profile?.status);
   const { role, exp, ...rest } = params;
   const level = exp ?? defaultExp;
@@ -92,7 +95,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           )}
         </section>
         <section aria-label="Job description match" className="min-w-0">
-          {skills ? <JobMatchTool latest={matches[0]?.result ?? null} /> : <NeedResume what="Job matching" />}
+          {skills ? <JobMatchTool latest={match} latestSources={matchSources} /> : <NeedResume what="Job matching" />}
         </section>
       </div>
     </>

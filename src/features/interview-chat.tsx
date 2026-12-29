@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Panel, PanelHeader, ScoreDial, Textarea } from "@/components/ui/primitives";
 import type { InterviewFeedback } from "@/lib/ai/schemas";
 import { api, responseError } from "@/lib/client";
+import type { AnswerNote } from "@/lib/interview";
 import { cn } from "@/lib/utils";
 import { toastError } from "./toast-error";
 
@@ -28,12 +29,13 @@ function Bubble({ m }: { m: Msg }) {
   );
 }
 
-export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: string; initial: Msg[]; feedback: InterviewFeedback | null }) {
+export function InterviewChat({ id, initial, feedback: initialFeedback, notes: initialNotes }: { id: string; initial: Msg[]; feedback: InterviewFeedback | null; notes: AnswerNote[] }) {
   const [messages, setMessages] = useState<Msg[]>(initial);
   const [answer, setAnswer] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [ending, setEnding] = useState(false);
   const [feedback, setFeedback] = useState(initialFeedback);
+  const [notes, setNotes] = useState(initialNotes);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -75,7 +77,8 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
   async function finish() {
     setEnding(true);
     try {
-      const r = await api<{ feedback: InterviewFeedback }>(`/api/interview/${id}/feedback`, { method: "POST" });
+      const r = await api<{ feedback: InterviewFeedback; notes: AnswerNote[] }>(`/api/interview/${id}/feedback`, { method: "POST" });
+      setNotes(r.notes);
       setFeedback(r.feedback);
     } catch (e) {
       toastError(e, "Couldn't generate feedback");
@@ -112,6 +115,28 @@ export function InterviewChat({ id, initial, feedback: initialFeedback }: { id: 
             ))}
           </ul>
         </Panel>
+        {notes.length > 0 && (
+          <Panel>
+            <PanelHeader title="What strong answers cover" description="Notes from our question bank on the main questions you answered." />
+            <ul className="divide-y divide-line">
+              {notes.map((n) => (
+                <li key={n.id} className="px-5 py-4">
+                  <h3 className="font-medium">{n.question}</h3>
+                  <div className="mt-3 grid gap-4 text-sm md:grid-cols-[1.4fr_1fr]">
+                    <div>
+                      <h4 className="text-xs font-medium text-muted">A strong answer</h4>
+                      <ul className="mt-1.5 list-disc space-y-1.5 pl-4">{n.strong.map((s) => <li key={s}>{s}</li>)}</ul>
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-medium text-muted">Common mistakes</h4>
+                      <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-muted">{n.mistakes.map((s) => <li key={s}>{s}</li>)}</ul>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
       </div>
     );
 

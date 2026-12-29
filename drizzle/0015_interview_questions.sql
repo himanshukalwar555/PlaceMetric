@@ -1,0 +1,1 @@
+ALTER TABLE "interview_sessions" ADD COLUMN "question_ids" text[] DEFAULT '{}' NOT NULL;

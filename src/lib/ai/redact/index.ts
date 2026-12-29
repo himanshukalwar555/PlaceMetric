@@ -79,6 +79,12 @@ export function redactText(text: string, candidateName: string) {
   return { text: safe.text, counts: count(safe.text, safe.dropped), names };
 }
 
+/** Redacts a search: something a person typed or pasted that is not a resume. Placeholders are left out, since nothing matches them. */
+export function redactQuery(text: string, candidateName: string): string {
+  const details = redactDetails(text);
+  return redactNames(details, findNames(candidateName, { texts: [details] })).replace(/\[[A-Z]+(?:_[A-Z0-9]+)*\]/g, " ").trim();
+}
+
 /**
  * Builds a prompt from redacted input. The input is redacted before build() sees it, not the
  * finished prompt, so our own instructions are never altered and text is cut to length only

@@ -3,7 +3,7 @@
  * - Runs standalone when no LLM key is configured (so the product always works).
  * - Supplies measured signals to the LLM so its scores stay grounded and consistent.
  */
-import type { InterviewFeedback, JobMatch, ResumeAnalysis, SkillGap } from "../ai/schemas";
+import { refOf, type InterviewFeedback, type JobMatch, type ResumeAnalysis, type SkillGap } from "../ai/schemas";
 import { clamp } from "../utils";
 import { extractSkills, findRole, ROLES, SKILLS, type RoleProfile } from "./taxonomy";
 
@@ -205,7 +205,27 @@ export function resolveRole(targetRole: string): RoleProfile {
   );
 }
 
-export function skillGapHeuristically(resumeText: string, targetRole: string): SkillGap {
+/** The skills of the three phases of the roadmap: what is missing, or else what the role asks for, to go deeper. */
+export function roadmapSkills(resumeText: string, targetRole: string) {
+  const role = resolveRole(targetRole);
+  const have = new Set(extractSkills(resumeText).map((s) => s.name));
+  return [role.critical, role.important, role.niceToHave].map((skills) => {
+    const missing = skills.filter((s) => !have.has(s));
+    return missing.length ? missing : skills;
+  });
+}
+
+type Teaches = { skills: string[] };
+/** The first offered resource for each skill, one that is mainly about it if there is one. */
+const citeFor = (skills: string[], offered: Teaches[]) =>
+  skills.flatMap((skill) => {
+    const main = offered.findIndex((r) => r.skills[0] === skill);
+    const index = main >= 0 ? main : offered.findIndex((r) => r.skills.includes(skill));
+    return index >= 0 ? [{ skill, ref: refOf(index) }] : [];
+  });
+
+/** `offered` are the resources that the roadmap may cite, as in the prompt. */
+export function skillGapHeuristically(resumeText: string, targetRole: string, offered: Teaches[] = []): SkillGap {
   const role = resolveRole(targetRole);
   const have = new Set(extractSkills(resumeText).map((s) => s.name));
   const freq = (name: string) => {
@@ -246,23 +266,22 @@ export function skillGapHeuristically(resumeText: string, targetRole: string): S
   }));
 
   const critical = missing.filter((m) => m.importance === "critical").map((m) => m.name);
-  const important = missing.filter((m) => m.importance === "important").map((m) => m.name);
-  const nice = missing.filter((m) => m.importance === "nice_to_have").map((m) => m.name);
+  const [first, important, nice] = roadmapSkills(resumeText, targetRole) as [string[], string[], string[]];
 
   const phase = (title: string, skills: string[], weeks: number, project: string) => ({
     title,
     weeks,
     goals: skills.slice(0, 4).map((s) => `Get to working proficiency in ${s}`),
     project,
-    resources: skills.slice(0, 3).map((s, i) => ({ title: `${s} — ${i === 0 ? "official documentation" : "hands-on practice set"}`, kind: (i === 0 ? "docs" : "practice") as "docs" | "practice" })),
+    resources: [...new Set(citeFor(skills.slice(0, 4), offered).map((c) => c.ref))],
   });
 
   const roadmap = [
     critical.length
       ? phase("Close the screening gaps", critical, Math.min(8, 2 + critical.length * 2), `A small ${role.title.toLowerCase()} project that uses ${critical.slice(0, 2).join(" and ")} end to end.`)
-      : phase("Deepen your strongest skills", role.critical, 3, `Rebuild a past project with production-quality tests and documentation.`),
-    phase("Build interview depth", important.length ? important : role.important, 4, `Ship a portfolio piece featuring ${(important.length ? important : role.important).slice(0, 2).join(" + ")} and write up the trade-offs.`),
-    phase("Stand out", nice.length ? nice : role.niceToHave, 3, `Contribute to an open-source project or publish a technical case study.`),
+      : phase("Deepen your strongest skills", first, 3, `Rebuild a past project with production-quality tests and documentation.`),
+    phase("Build interview depth", important, 4, `Ship a portfolio piece featuring ${important.slice(0, 2).join(" + ")} and write up the trade-offs.`),
+    phase("Stand out", nice, 3, `Contribute to an open-source project or publish a technical case study.`),
   ];
 
   return {
@@ -278,11 +297,17 @@ export function skillGapHeuristically(resumeText: string, targetRole: string): S
 
 const STOP = new Set("the and for with you our are will that this from have your who all can job role team work able ability strong experience years year plus using use etc including within across about more must should".split(" "));
 
-export function jobMatchHeuristically(resumeText: string, jd: string): JobMatch {
+/** The skills that a job description names, by whether the resume has them. */
+export function compareSkills(resumeText: string, jd: string) {
   const jdSkills = extractSkills(jd).map((s) => s.name);
   const resumeSkills = new Set(extractSkills(resumeText).map((s) => s.name));
-  const matched = jdSkills.filter((s) => resumeSkills.has(s));
-  const missing = jdSkills.filter((s) => !resumeSkills.has(s));
+  return { jdSkills, matched: jdSkills.filter((s) => resumeSkills.has(s)), missing: jdSkills.filter((s) => !resumeSkills.has(s)) };
+}
+
+/** `offered` are the resources that it may cite, as in the prompt. */
+export function jobMatchHeuristically(resumeText: string, jd: string, offered: Teaches[] = []): JobMatch {
+  const { jdSkills, matched, missing } = compareSkills(resumeText, jd);
+  const cited = citeFor(missing, offered);
 
   // Secondary signal: overlap of meaningful words (catches domain terms outside the taxonomy).
   const words = (t: string) => new Set((t.toLowerCase().match(/[a-z][a-z+#.-]{3,}/g) ?? []).filter((w) => !STOP.has(w)));
@@ -319,6 +344,10 @@ export function jobMatchHeuristically(resumeText: string, jd: string): JobMatch 
       `Move your most relevant project to the top of the experience section.`,
     ],
     coverLetterOpener: `I'm applying for the ${jobTitle} role because it sits where my experience is strongest: ${matched.slice(0, 3).join(", ") || "building and shipping real projects"}. In my recent work I [one concrete result with a number], and I'd like to bring that same focus to your team.`,
+    resources: cited
+      .filter((c, i) => cited.findIndex((d) => d.ref === c.ref) === i)
+      .slice(0, 4)
+      .map(({ ref, skill }) => ({ resource: ref, why: `Teaches ${skill}, which the posting asks for.` })),
   };
 }
 
@@ -360,16 +389,16 @@ export function scoreAnswer(answer: string) {
   return Math.max(1, Math.min(5, length + (hasNumbers ? 1 : 0) + (star >= 2 ? 1 : 0)));
 }
 
-export function mockInterviewReply(mode: keyof typeof QUESTION_BANK, answer: string, asked: number) {
+export function mockCoaching(answer: string) {
   const rating = scoreAnswer(answer);
-  const coach =
-    rating >= 4
+  return rating >= 4
       ? "Good — that answer has a clear structure and a concrete outcome."
       : rating === 3
         ? "Decent answer. To make it land harder, finish with the measurable result and what you learned."
         : "Let's tighten that. Try the STAR shape: the situation, your task, the actions *you* took, and the result with a number.";
-  return `${coach}\n\nNext question: ${nextMockQuestion(mode, asked)}`;
 }
+
+export const mockInterviewReply = (mode: keyof typeof QUESTION_BANK, answer: string, asked: number) => `${mockCoaching(answer)}\n\nNext question: ${nextMockQuestion(mode, asked)}`;
 
 export function interviewFeedbackHeuristically(messages: { role: "user" | "assistant"; content: string }[]): InterviewFeedback {
   const pairs: { question: string; answer: string }[] = [];

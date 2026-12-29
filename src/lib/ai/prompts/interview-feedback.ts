@@ -15,12 +15,16 @@ export function answersToReview(history: ChatMessage[]) {
   return { min: transcript(history).length > MAX_TRANSCRIPT * 0.9 ? 1 : max, max };
 }
 
-export const interviewFeedbackPrompt: Prompt<{ role: string; mode: InterviewMode; history: ChatMessage[] }> = {
+export const interviewFeedbackPrompt: Prompt<{ role: string; mode: InterviewMode; history: ChatMessage[]; notes?: { question: string; strong: string[] }[] }> = {
   id: "interview-feedback",
-  version: 4,
-  build: ({ role, mode, history }) =>
+  version: 5,
+  build: ({ role, mode, history, notes = [] }) =>
     ask(`Review this ${mode} practice interview for a ${role} role. Rate each answered question 1-5 and score the overall performance 0-100.
-
+${
+      notes.length
+        ? `Judge the answers to these questions by what a strong answer covers:\n${notes.map((n) => `${n.question}\n${n.strong.map((s) => `- ${s}`).join("\n")}`).join("\n")}\n`
+        : ""
+    }
 <transcript>
 ${clip(transcript(history), MAX_TRANSCRIPT)}
 </transcript>`),

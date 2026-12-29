@@ -4,17 +4,21 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Panel, PanelHeader, ScoreDial, Textarea } from "@/components/ui/primitives";
-import type { JobMatch } from "@/lib/ai/schemas";
+import type { SavedJobMatch } from "@/lib/ai/schemas";
 import { api } from "@/lib/client";
+import type { Source } from "@/lib/knowledge/context";
+import { SourceLink } from "./sources";
 import { toastError } from "./toast-error";
 
 const VERDICT = { strong_match: "Strong match", good_match: "Good match", stretch: "Stretch role", poor_match: "Weak match" };
 
-export function JobMatchTool({ latest }: { latest: JobMatch | null }) {
+export function JobMatchTool({ latest, latestSources }: { latest: SavedJobMatch | null; latestSources: Record<string, Source> }) {
   const router = useRouter();
   const [jd, setJd] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<JobMatch | null>(latest);
+  const [result, setResult] = useState(latest);
+  const [sources, setSources] = useState(latestSources);
+  const cited = result?.resources?.filter((r) => sources[r.resource]) ?? [];
 
   return (
     <div className="space-y-6">
@@ -26,8 +30,9 @@ export function JobMatchTool({ latest }: { latest: JobMatch | null }) {
             e.preventDefault();
             setLoading(true);
             try {
-              const r = await api<{ match: { result: JobMatch } }>("/api/jobs/match", { method: "POST", json: { jobDescription: jd } });
+              const r = await api<{ match: { result: SavedJobMatch }; sources: Record<string, Source> }>("/api/jobs/match", { method: "POST", json: { jobDescription: jd } });
               setResult(r.match.result);
+              setSources(r.sources);
               setJd("");
               router.refresh();
             } catch (err) {
@@ -63,6 +68,14 @@ export function JobMatchTool({ latest }: { latest: JobMatch | null }) {
               <ul className="mt-2 space-y-2 text-sm">{result.tailoringTips.map((t) => <li key={t} className="flex gap-2"><span className="text-brand">→</span>{t}</li>)}</ul>
             </div>
           </div>
+          {cited.length > 0 && (
+            <div className="border-t border-line p-6">
+              <h4 className="text-sm font-medium">Learn what is missing</h4>
+              <ul className="mt-3 grid gap-4 md:grid-cols-2">
+                {cited.map((r) => <li key={r.resource}><SourceLink source={sources[r.resource]!}><p className="mt-1 text-muted">{r.why}</p></SourceLink></li>)}
+              </ul>
+            </div>
+          )}
           <div className="border-t border-line p-6">
             <h4 className="text-sm font-medium">Cover letter opening</h4>
             <p className="mt-2 rounded-lg bg-sunken p-4 text-[15px] leading-relaxed">{result.coverLetterOpener}</p>

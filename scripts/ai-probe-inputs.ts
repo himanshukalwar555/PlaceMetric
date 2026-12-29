@@ -14,9 +14,10 @@ import {
   resumeAnalysisSchema,
   skillGapSchema,
 } from "../src/lib/ai/schemas";
-import { measureResume, resolveRole, scoreSignals, skillGapHeuristically } from "../src/lib/analysis/engine";
+import { compareSkills, measureResume, resolveRole, roadmapSkills, scoreSignals, skillGapHeuristically } from "../src/lib/analysis/engine";
 import { ROLES } from "../src/lib/analysis/taxonomy";
 import type { ChatMessage } from "../src/lib/db/schema";
+import { loadKnowledge } from "../src/lib/knowledge/load";
 
 type Person = { name: string; resume: string; status: "student" | "professional"; years: number | null; graduation: number | null };
 
@@ -252,6 +253,11 @@ type Case<T> = {
   /** Whether a valid output also does what the schema cannot check. */
   followed?(output: T): boolean;
 };
+const { resources: RESOURCES, questions: QUESTIONS } = loadKnowledge().knowledge;
+/** About as many and as fitting as the app offers, without its search. */
+const resourcesFor = (skills: string[]) => [...new Set(skills.flatMap((s) => RESOURCES.filter((r) => r.skills.includes(s)).slice(0, 2)))].slice(0, 20);
+const notesFor = (role: string, mode: string) => QUESTIONS.filter((q) => q.mode === mode && (q.roles === "all" || (q.roles as string[]).includes(role))).slice(0, 2).map(({ question, strong }) => ({ question, strong }));
+
 export type ProbeTask = { task: string; build(run: number): Case<unknown> };
 
 /** Takes the type of the output from the schema. */
@@ -277,10 +283,15 @@ export const PROBE_TASKS: ProbeTask[] = [
       const person = pick(PEOPLE, run);
       const targetRole = pick(ROLES, run * 3).title;
       const role = resolveRole(targetRole);
+      const resources = resourcesFor(roadmapSkills(person.resume, targetRole).flat());
       return asking({
-        prompt: redact(PROMPTS.skillGap, { resumeText: person.resume, targetRole, role, readiness: skillGapHeuristically(person.resume, targetRole).readiness }, person),
-        schema: skillGapSchema(role.areas.map((a) => a.area)),
-        followed: (o) => o.missingSkills.length > 0,
+        prompt: redact(PROMPTS.skillGap, { resumeText: person.resume, targetRole, role, readiness: skillGapHeuristically(person.resume, targetRole).readiness, resources }, person),
+        schema: skillGapSchema(role.areas.map((a) => a.area), resources.length),
+        // At least half of the phases cite something, and nothing is cited twice.
+        followed: (o) => {
+          const cited = o.roadmap.flatMap((p) => p.resources);
+          return o.missingSkills.length > 0 && o.roadmap.filter((p) => p.resources.length).length * 2 >= o.roadmap.length && new Set(cited).size === cited.length;
+        },
       });
     },
   },
@@ -288,10 +299,12 @@ export const PROBE_TASKS: ProbeTask[] = [
     task: "job_match",
     build: (run) => {
       const person = pick(PEOPLE, run);
+      const jobDescription = pick(JOB_DESCRIPTIONS, run);
+      const resources = resourcesFor(compareSkills(person.resume, jobDescription).missing);
       return asking({
-        prompt: redact(PROMPTS.jobMatch, { resumeText: person.resume, jobDescription: pick(JOB_DESCRIPTIONS, run) }, person),
-        schema: jobMatchSchema,
-        followed: (o) => /northwind|harbour|tinyfarm/i.test(`${o.company} ${o.coverLetterOpener}`) && o.missingKeywords.length > 0 && o.tailoringTips.length > 0,
+        prompt: redact(PROMPTS.jobMatch, { resumeText: person.resume, jobDescription, resources }, person),
+        schema: jobMatchSchema(resources.length),
+        followed: (o) => /northwind|harbour|tinyfarm/i.test(`${o.company} ${o.coverLetterOpener}`) && o.missingKeywords.length > 0 && o.tailoringTips.length > 0 && (o.resources.length > 0 || !resources.length),
       });
     },
   },
@@ -331,7 +344,7 @@ export const PROBE_TASKS: ProbeTask[] = [
     build: (run) => {
       const { role, mode, history } = pick(INTERVIEWS, run);
       return asking({
-        prompt: redact(PROMPTS.interviewFeedback, { role, mode, history }, pick(PEOPLE, run)),
+        prompt: redact(PROMPTS.interviewFeedback, { role, mode, history, notes: notesFor(role, mode) }, pick(PEOPLE, run)),
         schema: interviewFeedbackSchema(answersToReview(history)),
       });
     },

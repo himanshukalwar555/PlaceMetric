@@ -14,6 +14,8 @@ export type SearchOptions = {
   /** Title of a role: leaves out what is only for other roles. */
   role?: string;
   kinds?: KnowledgeKind[];
+  /** Only questions of this kind of interview. */
+  mode?: Question["mode"];
   limit?: number;
 };
 export type Hit = { id: string; itemId: string; kind: KnowledgeKind; title: string; text: string; url: string | null; skills: string[]; data: Resource | Question | Guide };
@@ -33,7 +35,10 @@ const MAX_WORDS = 200;
 const fields = { id: c.id, itemId: c.itemId, kind: i.kind, title: c.title, text: c.text, url: i.url, skills: c.skills, data: i.data };
 
 const array = (values: string[]) => sql`array[${sql.join(values.map((v) => sql`${v}`), sql`, `)}]::text[]`;
-const filters = ({ role, kinds }: SearchOptions): (SQL | undefined)[] => [role ? sql`(${c.roles} is null or ${role} = any(${c.roles}))` : undefined, kinds ? inArray(i.kind, kinds) : undefined];
+const filters = ({ role, kinds, mode }: SearchOptions): (SQL | undefined)[] => [
+  mode ? sql`${i.data} ->> 'mode' = ${mode}` : undefined,
+  role ? sql`(${c.roles} is null or ${role} = any(${c.roles}))` : undefined, kinds ? inArray(i.kind, kinds) : undefined,
+];
 
 /** Any of the first distinct words, each quoted as a tsquery wants it. A pasted job description has too many for one tsquery. */
 const anyWord = (query: string) => sql`(
@@ -64,7 +69,7 @@ export async function searchKeywords(db: Database, options: SearchOptions): Prom
  */
 export async function searchVectors(db: Database, vector: number[], model: string, options: SearchOptions): Promise<Hit[]> {
   const distance = cosineDistance(c.embedding, vector);
-  const filtered = Boolean(options.role || options.kinds);
+  const filtered = Boolean(options.role || options.kinds || options.mode);
   return db
     .select(fields)
     .from(c)

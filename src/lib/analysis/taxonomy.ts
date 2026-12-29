@@ -298,11 +298,14 @@ export function extractSkills(text: string): Skill[] {
   return COMPILED.filter(({ skill, patterns }) => (skill.name === "C" ? mentionsC(text) : patterns.some((p) => p.test(text)))).map(({ skill }) => skill);
 }
 
+/** The role that a title names, such as Backend Engineer for "Senior backend developer". */
+export function namedRole(query: string): RoleProfile | undefined {
+  const q = query.toLowerCase().trim();
+  return ROLES.find((r) => r.title.toLowerCase() === q) ?? ROLES.find((r) => r.aliases.some((a) => q.includes(a)) || q.includes(r.title.toLowerCase()));
+}
+
+/** Also the first role that shares any word, so "Game Developer" gives Mobile Developer. */
 export function findRole(query: string): RoleProfile | undefined {
   const q = query.toLowerCase().trim();
-  return (
-    ROLES.find((r) => r.title.toLowerCase() === q) ??
-    ROLES.find((r) => r.aliases.some((a) => q.includes(a)) || q.includes(r.title.toLowerCase())) ??
-    ROLES.find((r) => r.title.toLowerCase().split(" ").some((w) => w.length > 3 && q.includes(w)))
-  );
+  return namedRole(query) ?? ROLES.find((r) => r.title.toLowerCase().split(" ").some((w) => w.length > 3 && q.includes(w)));
 }

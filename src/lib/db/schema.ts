@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar, vector } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
-import type { CareerInsights, InterviewFeedback, JobMatch, ProjectIdea, QuizQuestion, ResumeAnalysis, SkillGap } from "../ai/schemas";
+import type { CareerInsights, InterviewFeedback, ProjectIdea, QuizQuestion, ResumeAnalysis, SavedJobMatch, SavedSkillGap } from "../ai/schemas";
 import type { Guide, Question, Resource } from "../knowledge/schema";
 import type { LOCATION_OPTIONS } from "../profile/rules";
 
@@ -157,7 +157,7 @@ export const skillGapReports = pgTable(
     userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
     targetRole: varchar("target_role", { length: 120 }).notNull(),
     readiness: integer("readiness").notNull(),
-    result: jsonb("result").$type<SkillGap>().notNull(),
+    result: jsonb("result").$type<SavedSkillGap>().notNull(),
     provider: varchar("provider", { length: 32 }).notNull(),
     ...timestamps,
   },
@@ -172,7 +172,7 @@ export const jobMatches = pgTable(
     jobTitle: varchar("job_title", { length: 200 }).notNull(),
     company: varchar("company", { length: 200 }),
     matchScore: integer("match_score").notNull(),
-    result: jsonb("result").$type<JobMatch>().notNull(),
+    result: jsonb("result").$type<SavedJobMatch>().notNull(),
     provider: varchar("provider", { length: 32 }).notNull(),
     ...timestamps,
   },
@@ -189,6 +189,8 @@ export const interviewSessions = pgTable(
     role: varchar("role", { length: 120 }).notNull(),
     mode: interviewMode("mode").notNull(),
     messages: jsonb("messages").$type<ChatMessage[]>().default([]).notNull(),
+    /** The planned questions from the knowledge base, in order. Empty: the interviewer thinks of its own. */
+    questionIds: text("question_ids").array().default([]).notNull(),
     feedback: jsonb("feedback").$type<InterviewFeedback>(),
     score: integer("score"),
     ...timestamps,

@@ -4,12 +4,15 @@ import { env } from "../env";
 import { errorForLog, logger } from "../logger";
 import {
   analyzeResumeHeuristically,
+  compareSkills,
   interviewFeedbackHeuristically,
   jobMatchHeuristically,
   measureResume,
+  mockCoaching,
   mockInterviewReply,
   nextMockQuestion,
   resolveRole,
+  roadmapSkills,
   scoreSignals,
   skillGapHeuristically,
 } from "../analysis/engine";
@@ -17,10 +20,13 @@ import { careerInsightsHeuristically, ideasHeuristically, quizHeuristically } fr
 import { arrangeQuiz } from "../analysis/quiz";
 import type { ChatMessage, Profile } from "../db/schema";
 import type { AIProviderName } from "../env-schema";
+import { resourcesFor } from "../knowledge/context";
+import type { Resource } from "../knowledge/schema";
 import { callLog, withoutGoneModels } from "./calls";
 import { generate, stream } from "./chain";
 import { PROMPTS } from "./prompts";
 import { answersToReview } from "./prompts/interview-feedback";
+import type { TurnStep } from "./prompts/interview-turn";
 import type { Prompt } from "./prompts/types";
 import { providerChain, type Provider } from "./providers";
 import { redact, type RedactedPrompt } from "./redact";
@@ -30,10 +36,13 @@ import {
   interviewFeedbackSchema,
   jobMatchSchema,
   quizSchema,
+  refOf,
   resumeAnalysisSchema,
   skillGapSchema,
   type InterviewMode,
   type ProjectIdea,
+  type SavedJobMatch,
+  type SavedSkillGap,
 } from "./schemas";
 
 const providers = providerChain(env);
@@ -106,28 +115,42 @@ export function analyzeResume(resumeText: string, candidate: Candidate) {
   );
 }
 
-export function skillGap(resumeText: string, targetRole: string, candidate: Candidate) {
-  const baseline = skillGapHeuristically(resumeText, targetRole);
+/** From the reference in an output, which the schema has checked, to the id in the knowledge base. */
+const citing = (offered: Resource[]) => {
+  const ids = new Map(offered.map((r, i) => [refOf(i), r.id]));
+  return (ref: string) => ids.get(ref)!;
+};
+
+export async function skillGap(resumeText: string, targetRole: string, candidate: Candidate): Promise<AIResult<SavedSkillGap>> {
+  const skills = roadmapSkills(resumeText, targetRole);
+  const resources = await resourcesFor(skills.flat(), `${targetRole}: ${skills.flat().join(", ")}`, candidate.name);
+  const baseline = skillGapHeuristically(resumeText, targetRole, resources);
   const role = resolveRole(targetRole);
-  return structured(
+  const { result, provider } = await structured(
     "skill_gap",
     PROMPTS.skillGap,
-    { resumeText, targetRole, role, readiness: baseline.readiness },
-    skillGapSchema(role.areas.map((a) => a.area)),
+    { resumeText, targetRole, role, readiness: baseline.readiness, resources },
+    skillGapSchema(role.areas.map((a) => a.area), resources.length),
     candidate,
     () => baseline,
   );
+  const id = citing(resources);
+  return { result: { ...result, roadmap: result.roadmap.map((phase) => ({ ...phase, resources: [...new Set(phase.resources.map(id))] })) }, provider };
 }
 
-export function jobMatch(resumeText: string, jobDescription: string, candidate: Candidate) {
-  return structured(
+export async function jobMatch(resumeText: string, jobDescription: string, candidate: Candidate): Promise<AIResult<SavedJobMatch>> {
+  const resources = await resourcesFor(compareSkills(resumeText, jobDescription).missing, jobDescription, candidate.name);
+  const { result, provider } = await structured(
     "job_match",
     PROMPTS.jobMatch,
-    { resumeText, jobDescription },
-    jobMatchSchema,
+    { resumeText, jobDescription, resources },
+    jobMatchSchema(resources.length),
     candidate,
-    () => jobMatchHeuristically(resumeText, jobDescription),
+    () => jobMatchHeuristically(resumeText, jobDescription, resources),
   );
+  const id = citing(resources);
+  const cited = result.resources.map((r) => ({ ...r, resource: id(r.resource) }));
+  return { result: { ...result, resources: cited.filter((r, i) => cited.findIndex((o) => o.resource === r.resource) === i) }, provider };
 }
 
 export function careerInsights(resumeText: string, profile: Profile | null, candidate: Candidate) {
@@ -168,9 +191,35 @@ export async function generateIdeas(resumeText: string, interest: string, diffic
 }
 
 // ── Interview ───────────────────────────────────────────
-export function openingQuestion(role: string, mode: InterviewMode) {
+/** `first` is the first planned question, if there is a plan. */
+export function openingQuestion(role: string, mode: InterviewMode, first = nextMockQuestion(mode, 0)) {
   const label = { behavioral: "behavioural", technical: "technical", system_design: "system design" }[mode];
-  return `Welcome — this is a ${label} practice interview for a ${role} role. Answer as you would in the real thing; I'll coach you after each answer.\n\nNext question: ${nextMockQuestion(mode, 0)}`;
+  return `Welcome — this is a ${label} practice interview for a ${role} role. Answer as you would in the real thing; I'll coach you after each answer.\n\nNext question: ${first}`;
+}
+
+const MARKER = "next question:";
+const LAST = "That was the last question. End the interview to get your feedback.";
+
+/** Passes streamed text on until a model announces a question although we add our own. Spaces and marks before that are left out as well. */
+export function coachingOnly(send: (text: string) => void) {
+  let held = "";
+  let ended = false;
+  return {
+    push(text: string) {
+      if (ended) return;
+      held += text;
+      const at = held.toLowerCase().indexOf(MARKER);
+      ended = at >= 0;
+      const end = held.slice(0, ended ? at : Math.max(0, held.length - MARKER.length + 1)).replace(/[\s*_#]+$/, "").length;
+      if (end) send(held.slice(0, end));
+      held = held.slice(end);
+    },
+    flush() {
+      const rest = held.trimEnd();
+      if (!ended && rest) send(rest);
+      ended = true;
+    },
+  };
 }
 
 /** Streams the interviewer's next turn as plain text. Calls `onDone` with the full reply for persistence. */
@@ -178,6 +227,7 @@ export function interviewTurn(
   role: string,
   mode: InterviewMode,
   history: ChatMessage[],
+  { notes, next }: TurnStep,
   candidate: Candidate,
   onDone: (text: string) => Promise<void>,
 ): ReadableStream<Uint8Array> {
@@ -197,19 +247,24 @@ export function interviewTurn(
         }
       };
 
-      const ready = prepare(task, PROMPTS.interviewTurn, { role, mode, history }, candidate);
-      const answered = ready && (await stream({ providers, prompt: ready, send, onAttempt: (a) => log.add(a, ready.redactions) }));
+      const ready = prepare(task, PROMPTS.interviewTurn, { role, mode, history, notes, next }, candidate);
+      const coaching = next && next.kind !== "follow_up" ? coachingOnly(send) : null;
+      const answered = ready && (await stream({ providers, prompt: ready, send: coaching?.push ?? send, onAttempt: (a) => log.add(a, ready.redactions) }));
+      coaching?.flush();
       if (!answered) {
         if (ready) logger.error("ai_call_failed_using_fallback", { task });
         const started = performance.now();
         const asked = history.filter((m) => m.role === "assistant").length;
-        const reply = mockInterviewReply(mode, history.at(-1)?.content ?? "", asked);
+        const last = history.at(-1)?.content ?? "";
+        const reply = next ? mockCoaching(last) : mockInterviewReply(mode, last, asked);
         log.add(offlineRow(started));
         for (const chunk of reply.match(/\S+\s*/g) ?? []) {
           send(chunk);
           await new Promise((r) => setTimeout(r, 18));
         }
       }
+      // Also when a model was to ask a follow-up and did not, or its reply broke off.
+      if (next && !full.toLowerCase().includes(MARKER)) send(`${full ? "\n\n" : ""}${next.kind === "end" ? LAST : `Next question: ${next.text}`}`);
       const [saved] = await Promise.allSettled([onDone(full), log.saved()]);
       if (saved.status === "rejected") {
         // Next.js prints whatever error ends the stream, and a failed query's message quotes the whole interview.
@@ -226,11 +281,12 @@ export function interviewTurn(
   });
 }
 
-export function interviewFeedback(role: string, mode: InterviewMode, history: ChatMessage[], candidate: Candidate) {
+/** `notes` are those on the questions from the knowledge base that were answered. */
+export function interviewFeedback(role: string, mode: InterviewMode, history: ChatMessage[], notes: { question: string; strong: string[] }[], candidate: Candidate) {
   return structured(
     "interview_feedback",
     PROMPTS.interviewFeedback,
-    { role, mode, history },
+    { role, mode, history, notes: notes.map(({ question, strong }) => ({ question, strong })) },
     interviewFeedbackSchema(answersToReview(history)),
     candidate,
     () => interviewFeedbackHeuristically(history),
