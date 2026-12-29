@@ -15,6 +15,12 @@
   --good: #1f7a4d;
   --fair: #a8650f;
   --bad: #b4372f;
+  /* Steps of the heatmap, few to many, with the text that is readable on each. */
+  --heat-1: #9fafed; --heat-ink-1: #16263a;
+  --heat-2: #8597e8; --heat-ink-2: #16263a;
+  --heat-3: #4f68d6; --heat-ink-3: #ffffff;
+  --heat-4: #3550c4; --heat-ink-4: #ffffff;
+  --heat-5: #1f3a9a; --heat-ink-5: #ffffff;
   --rail: #16263a;
   --rail-ink: #b9c4d2;
   --rail-active: #22385a;
@@ -33,6 +39,11 @@
   --good: #4fbf86;
   --fair: #e3a64a;
   --bad: #ef7d73;
+  --heat-1: #475ca4; --heat-ink-1: #ffffff;
+  --heat-2: #6a83d8; --heat-ink-2: #0e1825;
+  --heat-3: #8aa1ff; --heat-ink-3: #0e1825;
+  --heat-4: #aebdff; --heat-ink-4: #0e1825;
+  --heat-5: #d5ddff; --heat-ink-5: #0e1825;
   --rail: #0a121d;
   --rail-ink: #8d9bb0;
   --rail-active: #17263b;

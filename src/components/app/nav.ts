@@ -1,5 +1,5 @@
 import {
-  Award, Briefcase, ClipboardCheck, Compass, FileText, LayoutDashboard, Lightbulb, LifeBuoy, MessagesSquare, Radar, Route, Settings,
+  Award, Briefcase, ChartColumn, ClipboardCheck, Compass, FileText, LayoutDashboard, Lightbulb, LifeBuoy, MessagesSquare, Radar, Route, Settings, TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -7,12 +7,14 @@ export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/progress", label: "Your Progress", icon: TrendingUp },
   { href: "/career", label: "Career Intelligence", icon: Compass },
   { href: "/skills", label: "Skill Analysis", icon: Radar },
   { href: "/learning", label: "Learning Path", icon: Route },
   { href: "/resume", label: "Resume Analyzer", icon: FileText },
   { href: "/interview", label: "Mock Interview", icon: MessagesSquare },
   { href: "/jobs", label: "Job Recommendations", icon: Briefcase },
+  { href: "/market", label: "Job Market", icon: ChartColumn },
 ];
 
 export const TOOLS_NAV: NavItem[] = [

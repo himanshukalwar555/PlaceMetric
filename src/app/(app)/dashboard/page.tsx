@@ -2,14 +2,13 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Meter, Panel, PanelHeader, ScoreDial } from "@/components/ui/primitives";
-import { ScoreTrend } from "@/features/score-trend";
+import { TrendChart } from "@/features/trend-chart";
 import { requireUser } from "@/lib/auth/session";
 import { analysisHistory, dashboardStats, latestAnalysis, latestSkillGap, learningProgressFor, resumeSkills } from "@/lib/data";
 import { getDb } from "@/lib/db";
 import { defaultLevel } from "@/lib/jobs/filters";
 import { searchJobs } from "@/lib/jobs/search";
 import { getProfile } from "@/lib/profile";
-import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 
@@ -59,7 +58,7 @@ export default async function Dashboard() {
               <div className="min-w-0">
                 <p className="font-medium">{analysis.result.headline}</p>
                 {history.length > 1 ? (
-                  <ScoreTrend data={[...history].reverse().map((h) => ({ date: formatDate(h.createdAt).replace(/, \d{4}$/, ""), score: h.score }))} />
+                  <TrendChart name="Resume score" outOf={100} data={[...history].reverse().map((h) => ({ at: h.createdAt.toISOString(), value: h.score }))} />
                 ) : (
                   <p className="mt-2 text-sm text-muted">Upload an improved version to start tracking your progress over time.</p>
                 )}

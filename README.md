@@ -7,12 +7,14 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | Area | What it does |
 |---|---|
 | **Dashboard** | Resume score trend, setup checklist, learning progress, top job matches |
+| **Your Progress** | Resume, readiness and interview scores over time, best score per assessment subject, learning goals and applications by status |
 | **Career Intelligence** | Best-fit career paths with fit %, skills to learn next, next actions |
 | **Skill Analysis** | Readiness score for a target role, competency radar, matched vs. missing skills ranked by importance |
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
-| **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
+| **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history; the resume can be deleted with its scores |
 | **Mock Interview** | Behavioural / technical / system-design interviews with streamed coaching and a scored debrief |
 | **Job Recommendations** | The newest openings with their skill match, or the best match first (by skills and by the meaning of the resume), filters kept in the URL, look-alike openings grouped into one card, an application tracker with notes, and links to the same search on LinkedIn, Naukri and Indeed, plus a "paste a JD" fit check with a cover-letter opener |
+| **Job Market** | Counted from our own listings: the skills that openings for a role name most, openings by role and city, and the weekly trend, each with its sample size and hidden while there is too little data |
 | **Assessments** | Timed MCQ tests; answers graded server-side; ≥70% issues a certificate |
 | **Certificates** | Earned and external certificates; printable certificate view |
 | **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
@@ -21,7 +23,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 ## Tech stack
 
 - **Framework:** Next.js 15 (App Router, React Server Components, Route Handlers), React 19, TypeScript (strict, `noUncheckedIndexedAccess`), Node.js 22+
-- **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts, Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
+- **UI:** Tailwind CSS v4 with design tokens, Radix primitives (dialog, dropdown), Recharts and Apache ECharts (loaded only on the job market page), Sonner toasts, next-themes (light/dark), self-hosted Schibsted Grotesk
 - **Data:** Neon Postgres (serverless driver) through Drizzle ORM, with SQL migrations and pgvector for the search over the knowledge base; embedded **PGlite** (Postgres in WASM, with pgvector) for zero-setup local development and tests
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
