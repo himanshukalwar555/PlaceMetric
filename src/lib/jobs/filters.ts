@@ -10,6 +10,7 @@ export const MODE_LABELS = { onsite: "On-site", hybrid: "Hybrid", remote: "Remot
 export const LEVEL_LABELS = { entry: "Entry (0–2 years)", mid: "Mid (3–5 years)", senior: "Senior (6+ years)" } as const;
 export const POSTED_LABELS = { "1": "Last 24 hours", "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", any: "Any time" } as const;
 export const SOURCE_LABELS = { company: "Company careers pages", sites: "Job sites" } as const;
+export const SORT_LABELS = { newest: "Newest first", match: "Best match" } as const;
 export const STATUS_LABELS = { saved: "Saved", applied: "Applied", interviewing: "Interviewing", offer: "Offer", rejected: "Rejected" } as const;
 export const MAX_NOTES = 2000;
 export const SALARY_OPTIONS = [3, 6, 10, 15, 25, 40] as const;
@@ -33,6 +34,8 @@ export const jobParams = {
   posted: parseAsStringLiteral(keysOf(POSTED_LABELS)).withDefault("90"),
   salary: parseAsNumberLiteral(SALARY_OPTIONS),
   source: parseAsStringLiteral(keysOf(SOURCE_LABELS)),
+  /** Not a filter: clearing the filters keeps it. Without a resume, the page shows the newest first whatever it says. */
+  sort: parseAsStringLiteral(keysOf(SORT_LABELS)).withDefault("newest"),
   /** Given: the tracker, with this status or all of them. Not given: the openings. */
   status: parseAsStringLiteral(["all", ...STATUSES]),
   page: parseAsInteger.withDefault(1),

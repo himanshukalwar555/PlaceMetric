@@ -79,10 +79,16 @@ export function redactText(text: string, candidateName: string) {
   return { text: safe.text, counts: count(safe.text, safe.dropped), names };
 }
 
-/** Redacts a search: something a person typed or pasted that is not a resume. Placeholders are left out, since nothing matches them. */
+/** Placeholders say nothing about the meaning of a text, so they are left out of what is embedded or searched for. */
+const withoutPlaceholders = (text: string) => text.replace(/\[[A-Z]+(?:_[A-Z0-9]+)*\]/g, " ").trim();
+
+/** Redacts a resume that is going to be embedded. */
+export const redactResume = (text: string, candidateName: string) => withoutPlaceholders(redactText(text, candidateName).text);
+
+/** Redacts a search: something a person typed or pasted that is not a resume. */
 export function redactQuery(text: string, candidateName: string): string {
   const details = redactDetails(text);
-  return redactNames(details, findNames(candidateName, { texts: [details] })).replace(/\[[A-Z]+(?:_[A-Z0-9]+)*\]/g, " ").trim();
+  return withoutPlaceholders(redactNames(details, findNames(candidateName, { texts: [details] })));
 }
 
 /**

@@ -67,6 +67,16 @@ describe("a sync", () => {
     expect(recorded.find((r) => r.source === "jsearch")!.queries).toBe(s.of("jsearch").length);
   });
 
+  it("embeds the listings, and reports those left without a vector but keeps them", async () => {
+    const vectorOf = Array.from({ length: 1024 }, (_, i) => (i ? 0 : 1));
+    const down = await sync(services(), { embedder: { model: "m", query: async () => null, documents: async (t) => t.map(() => null) } });
+    expect(down.errors).toEqual(["vectors: 18 listings have none yet"]);
+    expect(await real()).toHaveLength(18);
+    const up = await sync(services(), { embedder: { model: "m", query: async () => null, documents: async (t) => t.map(() => vectorOf) } });
+    expect(up).toMatchObject({ errors: [], vectors: { missing: 0 } });
+    expect((await db.select().from(schema.jobEmbeddings)).length).toBeGreaterThanOrEqual(18);
+  });
+
   it("refreshes what it knows instead of adding it again", async () => {
     await sync();
     const before = await real();

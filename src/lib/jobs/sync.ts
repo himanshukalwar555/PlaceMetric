@@ -1,15 +1,18 @@
 /**
  * One sync: the company boards, then JSearch within its daily cap, then the cleanup. Each source has its own row in
- * `job_sync_runs`, and one that fails does not stop the others. The first run of a week also takes the market snapshot. Run by scripts/sync-jobs.ts, which makes sure that
+ * `job_sync_runs`, and one that fails does not stop the others. The first run of a week also takes the market snapshot,
+ * and every run embeds new and changed listings for Best match. Run by scripts/sync-jobs.ts, which makes sure that
  * two never run at once.
  */
 import { and, eq, getTableColumns, gte, inArray, lt, ne, notExists, sql } from "drizzle-orm";
 import { ROLES } from "../analysis/taxonomy";
+import type { Embedder } from "../ai/embeddings";
 import type { Database } from "../db";
 import { jobApplications, jobs, jobSyncRuns, llmCalls, profiles } from "../db/schema";
 import { deleteOldCounters } from "../limits";
 import { LOCATION_OPTIONS } from "../profile/rules";
 import { BOARDS, BOARD_SOURCES, type Board } from "./boards";
+import { embedJobs, type Embedded } from "./match";
 import { agreesWithPay, isAbroad, isPlaceholder, PLAUSIBLE_LPA, roleForTitle, type Listing } from "./normalise";
 import { takeSnapshot, type Snapshot } from "./snapshot";
 import { fetchBoard, searchJsearch, searchText, SourceError, type Search } from "./sources";
@@ -167,9 +170,9 @@ export async function cleanUp(db: Database): Promise<Cleanup> {
 // ── The run ──────────────────────────────────────────────────────────────────
 
 export type SourceReport = { source: Source; queries: number; fetched: number; kept: number; inserted: number; updated: number; errors: string[] };
-export type SyncReport = { sources: SourceReport[]; recheck: { closed: number; salaries: number } | null; cleanup: Cleanup | null; snapshot: Snapshot | null; errors: string[] };
+export type SyncReport = { sources: SourceReport[]; recheck: { closed: number; salaries: number } | null; cleanup: Cleanup | null; snapshot: Snapshot | null; vectors: Embedded | null; errors: string[] };
 
-type Options = { fetch?: typeof fetch; jsearchKey?: string; boards?: Board[]; retryAfterMs?: number[] };
+type Options = { fetch?: typeof fetch; jsearchKey?: string; boards?: Board[]; retryAfterMs?: number[]; embedder?: Embedder | null };
 
 const AT_ONCE = 4;
 
@@ -244,7 +247,7 @@ export async function syncJobs(db: Database, options: Options = {}): Promise<Syn
   // The database's clock, because `last_seen_at` uses it.
   const { rows } = (await db.execute(sql`select now() as now`)) as unknown as { rows: { now: string | Date }[] };
   const started = new Date(rows[0]!.now);
-  const result: SyncReport = { sources: [], recheck: null, cleanup: null, snapshot: null, errors: [] };
+  const result: SyncReport = { sources: [], recheck: null, cleanup: null, snapshot: null, vectors: null, errors: [] };
   for (const source of BOARD_SOURCES) {
     const boards = (options.boards ?? BOARDS).filter((b) => b.source === source);
     result.sources.push(await record(db, source, async (report) => void Object.assign(report, await saveListings(db, await readBoards(boards, report, options)))));
@@ -264,6 +267,15 @@ export async function syncJobs(db: Database, options: Options = {}): Promise<Syn
       result.snapshot = await takeSnapshot(db);
     } catch (err) {
       result.errors.push(`snapshot: ${errorCode(err)}`);
+    }
+  }
+  // Last, because it needs another service. Without a vector, Best match ranks a listing by its skills until the next run.
+  if (options.embedder) {
+    try {
+      result.vectors = await embedJobs(db, options.embedder);
+      if (result.vectors.missing) result.errors.push(`vectors: ${result.vectors.missing} listings have none yet`);
+    } catch (err) {
+      result.errors.push(`vectors: ${errorCode(err)}`);
     }
   }
   result.errors.unshift(...result.sources.flatMap((s) => s.errors.map((e) => `${s.source}: ${e}`)));

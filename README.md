@@ -12,7 +12,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | **Learning Path** | Phased roadmap with goals, a proof project per phase and resources; progress is saved per goal |
 | **Resume Analyzer** | PDF/text upload, overall + ATS score, section scores, prioritised fixes, bullet rewrites, score history |
 | **Mock Interview** | Behavioural / technical / system-design interviews with streamed coaching and a scored debrief |
-| **Job Recommendations** | The newest openings with their skill match, filters kept in the URL, look-alike openings grouped into one card, an application tracker with notes, and links to the same search on LinkedIn, Naukri and Indeed, plus a "paste a JD" fit check with a cover-letter opener |
+| **Job Recommendations** | The newest openings with their skill match, or the best match first (by skills and by the meaning of the resume), filters kept in the URL, look-alike openings grouped into one card, an application tracker with notes, and links to the same search on LinkedIn, Naukri and Indeed, plus a "paste a JD" fit check with a cover-letter opener |
 | **Assessments** | Timed MCQ tests; answers graded server-side; ≥70% issues a certificate |
 | **Certificates** | Earned and external certificates; printable certificate view |
 | **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
@@ -50,7 +50,7 @@ Browser
 
 Drizzle ──▶ Neon Postgres (production) or embedded PGlite (development, tests)
 
-GitHub Actions, twice a day ──▶ scripts/sync-jobs.ts ──▶ jobs, job_sync_runs, market_snapshots
+GitHub Actions, twice a day ──▶ scripts/sync-jobs.ts ──▶ jobs, job_sync_runs, market_snapshots, job_embeddings
      company boards (Greenhouse, Lever, Ashby) and JSearch, then the cleanup
 ```
 
@@ -111,7 +111,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `NVIDIA_API_KEY` / `NIM_MODEL` / `NIM_BASE_URL` | no | Local tests with invented data only. NVIDIA NIM key, model (default `nvidia/nemotron-3.5-super-vl-120b-a12b`) and base URL (default `https://integrate.api.nvidia.com/v1`). |
 | `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
-| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Used by `npm run knowledge:sync` and checked by doctor. The app also searches the knowledge base by meaning with them; without them it searches by keyword. |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Used by `npm run knowledge:sync` and `npm run jobs:sync`, and checked by doctor. The app also searches the knowledge base by meaning and embeds the resume for Best match with them; without them it searches by keyword and matches by skills. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM, Cloudflare Workers AI; JSearch with `--jsearch`), printing pass or fail with the likely fix.
@@ -134,7 +134,8 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
 | `npm run search:eval` | Measure the search on 100 invented queries with labelled answers, read-only on `DATABASE_URL_DIRECT`. Baseline of 2026-12-27, recall@5: keyword 79.1%, vector 87.2%, hybrid 87.0% |
 
-| `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` |
+| `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` and embed new and changed listings |
+| `npm run match:eval` | Measure the Best match sort: 10 invented resumes with labelled roles on a copy of the open listings, read-only on `DATABASE_URL_DIRECT`. On 2026-12-29 the right role filled 83% of the first 10 places, against 66% by skills alone |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
 
 ## Project structure
@@ -174,7 +175,7 @@ src/
   middleware.ts        sends visitors without a session cookie to /login
 knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, match-eval, sync-jobs, verify-boards
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync
 ```
@@ -195,7 +196,7 @@ Vercel Production environment variables: `DATABASE_URL` (Neon pooled), `AUTH_SEC
 
 ### Job sync
 
-`.github/workflows/sync-jobs.yml` runs at 01:47 and 13:47 UTC, or by hand from the Actions tab (**Sync jobs** > **Run workflow**). Two runs never overlap. The first run of each week (from Monday, UTC) also counts the open listings by source, company, role, place and skill in `market_snapshots`, because closed listings are deleted later and a trend could not be rebuilt. If a source, a single board or the cleanup fails, the rest still runs, and then the run ends red and names what failed.
+`.github/workflows/sync-jobs.yml` runs at 01:47 and 13:47 UTC, or by hand from the Actions tab (**Sync jobs** > **Run workflow**). Two runs never overlap. The first run of each week (from Monday, UTC) also counts the open listings by source, company, role, place and skill in `market_snapshots`, because closed listings are deleted later and a trend could not be rebuilt. Each run ends by embedding new and changed listings for Best match. If a source, a single board, the cleanup or the embedding fails, the rest still runs, and then the run ends red and names what failed.
 
 The same run closes listings not seen for 14 days and deletes them after 45, except those in anyone's tracker. It also deletes AI call records older than 90 days and rate limit counters older than 2 days.
 

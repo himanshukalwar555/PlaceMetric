@@ -514,6 +514,23 @@ export const knowledgeChunks = pgTable(
   ],
 );
 
+/** One vector per listing, of its title and text, made by the job sync. A closed listing keeps it, because it can open again. */
+export const jobEmbeddings = pgTable("job_embeddings", {
+  jobId: uuid("job_id").primaryKey().references(() => jobs.id, { onDelete: "cascade" }),
+  /** Of the text that was embedded. Another hash means that the vector is out of date. */
+  hash: varchar("hash", { length: 32 }).notNull(),
+  embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+  embeddingModel: varchar("embedding_model", { length: 120 }).notNull(),
+});
+
+/** One vector per resume, of its redacted text, made when the person first sorts by Best match. A stored resume never changes. */
+export const resumeEmbeddings = pgTable("resume_embeddings", {
+  resumeId: uuid("resume_id").primaryKey().references(() => resumes.id, { onDelete: "cascade" }),
+  embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+  embeddingModel: varchar("embedding_model", { length: 120 }).notNull(),
+  ...timestamps,
+});
+
 export type User = typeof user.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type Job = typeof jobs.$inferSelect;

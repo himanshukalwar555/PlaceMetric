@@ -256,13 +256,13 @@ describe("the URL", () => {
   const load = (query: string) => loadJobParams(new URLSearchParams(query));
 
   it("has defaults, and takes a value that is not on a list as not given", () => {
-    const none = { q: "", role: null, city: null, mode: null, type: null, exp: null, posted: "90", salary: null, source: null, status: null, page: 1 };
+    const none = { q: "", role: null, city: null, mode: null, type: null, exp: null, posted: "90", salary: null, source: null, sort: "newest", status: null, page: 1 };
     expect(load("")).toEqual(none);
     expect(load("role=Astronaut&city=Paris&mode=x&type=x&exp=x&posted=5000&salary=7&source=demo&status=x&page=abc")).toEqual(none);
   });
 
   it("holds every filter and reads it back", () => {
-    const params = { q: "java & go", role: "Data Analyst", city: "Delhi NCR", mode: "hybrid", type: "contract", exp: "any", posted: "any", salary: 10, source: "sites", status: "all", page: 3 } as const;
+    const params = { q: "java & go", role: "Data Analyst", city: "Delhi NCR", mode: "hybrid", type: "contract", exp: "any", posted: "any", salary: 10, source: "sites", sort: "match", status: "all", page: 3 } as const;
     expect(load(jobsUrl(params).split("?")[1]!)).toEqual(params);
     expect(jobsUrl({ posted: "90", page: 1 })).toBe("/jobs");
     expect(jobsUrl({ role: "any", page: 2 })).toBe("/jobs?role=any&page=2");

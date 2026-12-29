@@ -4,11 +4,12 @@
  * card. Everything about a person is filtered by `userId`.
  */
 import { and, count, countDistinct, desc, eq, gte, ilike, inArray, max, ne, or, sql, type SQL } from "drizzle-orm";
-import { schema, type Database } from "../db";
+import type { Database } from "../db";
+import * as schema from "../db/schema";
 import type { ApplicationStatus, JobParams, Level, MODE_LABELS, TYPE_LABELS } from "./filters";
 import { cityPattern } from "./normalise";
 
-const { jobs, jobApplications: applications, jobClicks: clicks } = schema;
+const { jobs, jobApplications: applications, jobClicks: clicks, jobEmbeddings, resumes, resumeEmbeddings } = schema;
 
 export const PAGE_SIZE = 20;
 
@@ -44,7 +45,7 @@ end`;
 const contains = (word: string) => `%${word.replace(/[\\%_]/g, "\\$&")}%`;
 
 /** `roles` instead of one role is for the dashboard, which shows all of a person's target roles. */
-export type JobFilters = Omit<JobParams, "exp" | "status" | "page" | "role"> & { exp: Level | "any"; roles: string[] };
+export type JobFilters = Omit<JobParams, "exp" | "status" | "page" | "role" | "sort"> & { exp: Level | "any"; roles: string[] };
 
 function matching(f: JobFilters): SQL | undefined {
   const words = f.q.trim().slice(0, 100).split(/\s+/).filter(Boolean).slice(0, 8);
@@ -69,16 +70,57 @@ const clampPage = (page: number, total: number) => {
   return { pages, page: Math.min(Math.max(1, page), pages) };
 };
 
-/** `skills` are those of the person's resume, or null without one. */
-export async function searchJobs(db: Database, userId: string, filters: JobFilters, wantedPage: number, skills: ReadonlySet<string> | null): Promise<JobPage> {
+/** The resume to sort by, and the model of the vectors that may be compared. */
+export type BestMatch = { resumeId: string; model: string };
+
+/** As in the knowledge search: a first place counts only a little more than a second. */
+const RRF_K = 60;
+
+/**
+ * The cards of a page, best match first: reciprocal rank fusion of two orders of all filtered cards, by the share of the
+ * wanted skills that the person has and by how close the listing's text is to the resume's. A card counts with its best
+ * opening. One that is in only one of the orders (it names no skill, or has no vector) counts there twice, so it is
+ * neither hidden nor favoured. Without a vector of the resume, skills alone decide.
+ */
+function bestCards(db: Database, userId: string, where: SQL | undefined, skills: ReadonlySet<string>, { resumeId, model }: BestMatch, page: number) {
+  const has = sql`array[${sql.join([...skills].map((s) => sql`${s}`), sql`, `)}]::text[]`;
+  const fit = sql`(select count(*) from jsonb_array_elements_text(${jobs.skills}) as wanted where wanted = any(${has}))::float / nullif(jsonb_array_length(${jobs.skills}), 0)`;
+  const resume = db
+    .select({ embedding: resumeEmbeddings.embedding })
+    .from(resumeEmbeddings)
+    .innerJoin(resumes, eq(resumes.id, resumeEmbeddings.resumeId))
+    .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId), eq(resumeEmbeddings.embeddingModel, model)));
+  const cards = db
+    .select({ key: jobs.dedupeKey, newest: max(jobs.postedAt).as("newest"), fit: sql`max(${fit})`.as("fit"), distance: sql`min(${jobEmbeddings.embedding} <=> ${resume})`.as("distance") })
+    .from(jobs)
+    .leftJoin(jobEmbeddings, and(eq(jobEmbeddings.jobId, jobs.id), eq(jobEmbeddings.embeddingModel, model)))
+    .where(where)
+    .groupBy(jobs.dedupeKey)
+    .as("cards");
+  const points = (value: SQL.Aliased, order: SQL) => sql`case when ${value} is not null then 1.0 / (${RRF_K}::int + rank() over (order by ${order})) end`;
+  const ranked = db
+    .select({ key: cards.key, newest: cards.newest, skill: points(cards.fit, sql`${cards.fit} desc nulls last`).as("skill"), text: points(cards.distance, sql`${cards.distance} asc nulls last`).as("text") })
+    .from(cards)
+    .as("ranked");
+  return db
+    .select({ key: ranked.key })
+    .from(ranked)
+    .orderBy(sql`coalesce(${ranked.skill}, ${ranked.text}, 0) + coalesce(${ranked.text}, ${ranked.skill}, 0) desc`, desc(ranked.newest), ranked.key)
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
+}
+
+/** `skills` are those of the person's resume, or null without one. Newest first, unless `best` is given. */
+export async function searchJobs(db: Database, userId: string, filters: JobFilters, wantedPage: number, skills: ReadonlySet<string> | null, best: BestMatch | null = null): Promise<JobPage> {
   const where = matching(filters);
   const [totals] = await db.select({ groups: countDistinct(jobs.dedupeKey), openings: count() }).from(jobs).where(where);
   const total = totals!.groups;
   const { page, pages } = clampPage(wantedPage, total);
   if (!total) return { groups: [], total, openings: 0, page, pages };
 
-  const newest = max(jobs.postedAt);
-  const keys = await db.select({ key: jobs.dedupeKey }).from(jobs).where(where).groupBy(jobs.dedupeKey).orderBy(desc(newest), jobs.dedupeKey).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE);
+  const keys = await (best && skills
+    ? bestCards(db, userId, where, skills, best, page)
+    : db.select({ key: jobs.dedupeKey }).from(jobs).where(where).groupBy(jobs.dedupeKey).orderBy(desc(max(jobs.postedAt)), jobs.dedupeKey).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE));
   const rows = keys.length
     ? await db
         .select({
@@ -104,6 +146,8 @@ export async function searchJobs(db: Database, userId: string, filters: JobFilte
       matched, missing: skills ? wanted.filter((k) => !skills.has(k)) : wanted, fit: skills && wanted.length ? Math.round((matched.length / wanted.length) * 100) : null,
     });
   }
+  // The first opening is the one that the card shows.
+  if (best) for (const g of groups.values()) g.openings.sort((a, b) => (b.fit ?? -1) - (a.fit ?? -1));
   return { groups: [...groups.values()].filter((g) => g.openings.length), total, openings: totals!.openings, page, pages };
 }
 

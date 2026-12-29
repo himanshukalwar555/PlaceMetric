@@ -91,8 +91,10 @@ export async function savedIdeas(userId: string) {
 /** The skills on the person's latest resume, or null without one. */
 export async function resumeSkills(userId: string): Promise<Set<string> | null> {
   const resume = await latestResume(userId);
-  return resume && new Set(extractSkills(resume.content).map((k) => k.name));
+  return resume && skillsIn(resume);
 }
+
+export const skillsIn = (resume: { content: string }) => new Set(extractSkills(resume.content).map((k) => k.name));
 
 export async function dashboardStats(userId: string) {
   const db = await getDb();
