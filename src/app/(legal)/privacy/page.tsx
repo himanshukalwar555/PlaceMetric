@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy Policy" };
 export default function PrivacyPage() {
   return (
     <article>
-      <LegalHeader title="Privacy Policy" updated="27 December 2026">
+      <LegalHeader title="Privacy Policy" updated="29 December 2026">
         <p>
           PlaceMetric is a free career tool for students and working professionals, built and run by an individual developer as a portfolio project. This page explains what we store, who processes it, and how to delete it.
         </p>
@@ -17,6 +17,7 @@ export default function PrivacyPage() {
           <li><strong>Account:</strong> your name and email address, and a hashed password if you sign up with email. If you continue with Google, we receive your name, email address and profile picture from Google. We also store when you confirmed that you are 18 or older.</li>
           <li><strong>Profile:</strong> what you enter during onboarding and in Settings, such as whether you are a student or working, your college, degree, graduation year, current role, years of experience, target roles and preferred locations.</li>
           <li><strong>Resume text:</strong> the text of each resume you upload or paste, so you can come back to your reports.</li>
+          <li><strong>Resume vector:</strong> a list of numbers that stands for the meaning of a resume, used to compare it with job listings. We make it the first time you sort job listings by Best match, from the text after personal details are removed, as described under AI processing.</li>
           <li><strong>What you create:</strong> resume reports, skill analyses, learning plans, mock interview transcripts and feedback, assessment results, certificates, saved jobs and applications you track with your notes, and messages you send to support.</li>
           <li><strong>Apply links you open:</strong> when you open a job&apos;s Apply link, we record which job it was and when, so that we can ask whether you applied. The record is deleted with your account, or when the listing is deleted.</li>
           <li><strong>Security data:</strong> the IP address and browser of each signed-in session, and IP addresses used to limit repeated sign-in and sign-up attempts.</li>
@@ -25,7 +26,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Resume files">
         <p>
-          When you upload a PDF, we read the text out of it and then discard the file. The PDF itself is never saved. Only the extracted text is stored, as described above.
+          When you upload a PDF, we read the text out of it and then discard the file. The PDF itself is never saved. Only the extracted text is stored, and its vector if you use Best match, as described above.
         </p>
       </LegalSection>
 
@@ -33,7 +34,7 @@ export default function PrivacyPage() {
         <p>
           Resume analysis, skill analysis, career insights, job matching, project ideas, mock interviews and assessment questions use AI models. To write a result, we send the model the text it needs: your resume text, the job description or interview answers you enter, your target role, and for career insights also whether you are a student or working, your years of experience and, for students, your graduation year. For assessment questions we send only the subject and level.
         </p>
-        <p>Before anything is sent, our server removes these details from the text:</p>
+        <p>Before any of this text is sent to an AI provider, our server removes these details from it:</p>
         <ul>
           <li>your name, which is replaced with a placeholder and put back in the result on our server;</li>
           <li>email addresses, phone numbers and postal addresses;</li>
@@ -46,13 +47,23 @@ export default function PrivacyPage() {
           The rest of the text is sent, including your education, employers, projects, skills and the name of a city on its own. The removal is automatic and follows rules, so a detail written in an unusual way can be missed. Leave out of your resume and answers anything you don&apos;t want processed. Your account email address and password are never sent.
         </p>
         <p>
-          The text goes to one AI provider, <strong>Groq</strong>, which runs the two models we use. We have turned on Groq&apos;s Zero Data Retention setting, so Groq does not keep the text we send or the answers it returns. It does record usage details, such as the number of requests and tokens, which do not include either. Groq&apos;s agreement does not allow it to train AI models on the text or the answers unless we give permission, and we have not. See <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Your Data in GroqCloud</a> and the <a href="https://console.groq.com/docs/legal/services-agreement" target="_blank" rel="noopener noreferrer">Groq Services Agreement</a>.
+          The results are written by models that run at <strong>Groq</strong>. We have turned on Groq&apos;s Zero Data Retention setting, so Groq does not keep the text we send or the answers it returns. It does record usage details, such as the number of requests and tokens, which do not include either. Groq&apos;s agreement does not allow it to train AI models on the text or the answers unless we give permission, and we have not. See <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Your Data in GroqCloud</a> and the <a href="https://console.groq.com/docs/legal/services-agreement" target="_blank" rel="noopener noreferrer">Groq Services Agreement</a>.
         </p>
         <p>
-          If Groq gives no usable answer, PlaceMetric uses its own offline analysis engine, which runs on our server and sends nothing to an AI provider.
+          If Groq gives no usable answer, PlaceMetric writes the result with its own offline analysis engine, which runs on our server.
         </p>
         <p>
-          For each AI request, we keep a record of how it went: your account ID, the feature, the prompt version, the AI model, whether it worked, how long it took, its size in tokens, and how many details of each kind were removed. The record never contains the text we sent or the answer. We keep these records for 90 days, or until you delete your account if that is sooner. The results themselves are saved in your account, as described under What we store.
+          A second provider, <strong>Cloudflare</strong> (its Workers AI service), turns text into vectors, so that we can compare texts by meaning. It writes no results. We send it:
+        </p>
+        <ul>
+          <li>the text of your latest resume, the first time you sort job listings by Best match. We store the vector in our database with the resume, and it is deleted together with the resume;</li>
+          <li>what we search our learning resources and interview questions for: a job description you paste, or the role and skills of your learning plan or interview. We don&apos;t store these vectors.</li>
+        </ul>
+        <p>
+          The same personal details are removed first, and we don&apos;t tell Cloudflare whose text it is. Cloudflare does not use the text or the vectors to train AI models, and does not keep them after it has answered, unless the law or its legal commitments require it to. It does record usage details, such as the time and size of a request, which do not include either. See <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/" target="_blank" rel="noopener noreferrer">Workers AI data usage</a>. We also have Cloudflare make vectors of the job listings and of our own learning content, which contain nothing about you.
+        </p>
+        <p>
+          For each result you ask for, we keep a record of every attempt to write it: your account ID, the feature, the prompt version, the AI model, whether it worked, how long it took, its size in tokens, and how many details of each kind were removed. The record never contains the text we sent or the answer. We keep these records for 90 days, or until you delete your account if that is sooner. The results themselves are saved in your account, as described under What we store.
         </p>
       </LegalSection>
 
@@ -78,7 +89,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it, and deleting your account">
         <p>
-          We keep the AI request records described above for 90 days, and the record of an Apply link you open for as long as we keep the listing. Otherwise we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes, reports, interview transcripts, assessments, certificates, saved and tracked jobs, records of Apply links and support messages. It can&apos;t be undone.
+          We keep the AI request records described above for 90 days, and the record of an Apply link you open for as long as we keep the listing. Otherwise we keep your data until you delete your account. To delete it, go to <strong>Settings</strong> and choose <strong>Delete account</strong>. You can also delete it during onboarding. This permanently removes your account, profile, resumes and their vectors, reports, interview transcripts, assessments, certificates, saved and tracked jobs, records of Apply links and support messages. It can&apos;t be undone.
         </p>
         <p>
           Deleted data may remain in our database provider&apos;s short-term backups for a limited time, after which it is overwritten.
