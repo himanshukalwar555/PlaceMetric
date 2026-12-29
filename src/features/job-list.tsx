@@ -57,7 +57,7 @@ function OtherOpening({ opening }: { opening: Opening }) {
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1 text-sm text-muted"><MapPin className="size-3.5 shrink-0" aria-hidden />{opening.location}</p>
-          <p className="text-sm text-muted">{facts(opening)}{opening.fit !== null && ` · ${opening.fit}% skill match`}</p>
+          <p className="text-sm text-muted">{facts(opening)}{opening.fit !== null && ` · Skill match ${opening.fit}%`}</p>
         </div>
         <SaveButton title={`${opening.title}, posted ${dayLabel(opening.postedAt)}`} job={job} />
       </div>
@@ -83,10 +83,9 @@ function JobCard({ group: { openings } }: { group: JobGroup }) {
           <p className="mt-0.5 text-sm text-muted">{facts(first)}</p>
         </div>
         {first.fit !== null && (
-          <div className="text-right">
-            <div className={cn("tabular text-2xl font-semibold", first.fit >= 70 ? "text-good" : first.fit >= 40 ? "text-fair" : "text-muted")}>{first.fit}%</div>
-            <div className="text-xs text-muted">skill match</div>
-          </div>
+          <p className="whitespace-nowrap text-sm text-muted">
+            Skill match <span className={cn("tabular text-2xl font-semibold", first.fit >= 70 ? "text-good" : first.fit >= 40 ? "text-fair" : "text-muted")}>{first.fit}%</span>
+          </p>
         )}
         <SaveButton title={first.title} job={job} />
       </div>

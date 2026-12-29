@@ -96,7 +96,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             <p role="status" className="text-sm text-muted tabular">
               {result.openings} {result.openings === 1 ? "opening" : "openings"} · {level === "any" ? "any level" : LEVEL_LABELS[level]} · {POSTED_LABELS[params.posted].toLowerCase()}
             </p>
-            <JobSort hasResume={Boolean(resume)} />
+            <JobSort hasResume={Boolean(resume)} byText={Boolean(byText)} />
           </div>
           {best && <p className="text-sm text-muted">{byText ? "Sorted by your skills and by how close each listing is to the text of your resume." : "Sorted by your skills only. We can't compare the text of your resume right now."}</p>}
           {result.groups.length ? (

@@ -50,6 +50,12 @@ describe("a job card", () => {
     expect(render({})).not.toContain("openings");
   });
 
+  it("labels the percentage as the skill match, and shows none without a resume", () => {
+    const [withFit, without] = [render({ fit: 60 }), render({ fit: null })].map((html) => html.replace(/<[^>]+>/g, ""));
+    expect(withFit).toContain("Skill match 60%");
+    expect(without).not.toContain("Skill match");
+  });
+
   it("says when the experience is not stated, and marks a predicted salary", () => {
     expect(render({})).toContain("Experience not stated");
     expect(render({ level: "senior" })).not.toContain("Experience");
