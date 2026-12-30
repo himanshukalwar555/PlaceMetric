@@ -1,13 +1,14 @@
 import type { RoleProfile } from "../../analysis/taxonomy";
-import { clip } from "../text";
+import { data } from "./data";
 import { offer, type Offered } from "./resources";
 import { ask, type Prompt } from "./types";
 
 export const skillGapPrompt: Prompt<{ resumeText: string; targetRole: string; role: RoleProfile; readiness: number; resources: Offered[] }> = {
   id: "skill-gap",
-  version: 5,
+  version: 6,
   build: ({ resumeText, targetRole, role, readiness, resources }) =>
-    ask(`Build a skill-gap report and learning roadmap for a candidate targeting: "${targetRole}".
+    ask(`Build a skill-gap report and learning roadmap for the candidate below and their target role:
+${data("target_role", targetRole)}
 
 Reference profile for this role: ${JSON.stringify({ critical: role.critical, important: role.important, niceToHave: role.niceToHave, areas: role.areas.map((a) => a.area) })}
 Baseline readiness from keyword analysis: ${readiness}. Use the same radar areas.
@@ -16,7 +17,5 @@ For each phase choose up to 4 of the resources below by their number, such as R1
 
 ${offer(resources)}
 
-<resume>
-${clip(resumeText, 12_000)}
-</resume>`),
+${data("resume", resumeText, 12_000)}`),
 };

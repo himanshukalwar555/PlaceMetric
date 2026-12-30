@@ -1,4 +1,4 @@
-import { clip } from "../text";
+import { data } from "./data";
 import { ask, type Prompt } from "./types";
 
 type ProfileLike = {
@@ -24,14 +24,12 @@ function toInsightsProfile(p: ProfileLike | null) {
 
 export const careerInsightsPrompt: Prompt<{ resumeText: string; profile: ProfileLike | null }> = {
   id: "career-insights",
-  version: 5,
+  version: 6,
   build: ({ resumeText, profile }) =>
     ask(`Produce career intelligence for this person.
 Profile: ${JSON.stringify(toInsightsProfile(profile))}
 Recommend 3 paths ranked by fit. action hrefs must be one of /resume /skills /learning /interview /jobs /assessments /ideas.
 Judge fit only from the resume and what each path needs. Do not say how much demand there is for a role or skill, or how it is growing: we have no source for that either.
 
-<resume>
-${clip(resumeText, 10_000)}
-</resume>`),
+${data("resume", resumeText, 10_000)}`),
 };

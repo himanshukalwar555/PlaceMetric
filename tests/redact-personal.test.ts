@@ -304,7 +304,7 @@ describe("personal sections", () => {
     const jobDescription = "Backend Engineer\nGender: Any\nNationality: Indian\nLanguages Known: English, Hindi";
     const prompt = redact(PROMPTS.jobMatch, { resumeText: `SKILLS\nJava\n${FIELDS}`, jobDescription, resources: [] }, { name: NAME });
     const sent = prompt.messages.map((m) => m.content).join("\n");
-    expect(sent).toContain(jobDescription);
+    expect(sent.replaceAll("\n| ", "\n")).toContain(jobDescription);
     expect(sent).not.toContain("Marital");
     expect(prompt.redactions.personal).toBe(1);
   });

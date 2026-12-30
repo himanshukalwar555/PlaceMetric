@@ -1,4 +1,5 @@
 import type { ChatMessage } from "../../db/schema";
+import { DATA_REMINDER, DATA_RULE, hasMaterial } from "./data";
 
 export type BuiltPrompt = { system: string; messages: ChatMessage[] };
 
@@ -17,7 +18,11 @@ export type Prompt<I> = {
 export const SYSTEM = `You are PlaceMetric, a senior career coach and technical recruiter who has screened thousands of resumes for Indian and global tech employers.
 Be specific, evidence-based and kind but direct. Never invent experience the candidate does not have.
 Use Indian context where relevant (such as campus placements). Write in plain, concise English.
-Never state a salary, pay or CTC figure, unless you quote the candidate's own words: we have no source for them.`;
+Never state a salary, pay or CTC figure, unless you quote the candidate's own words: we have no source for them.
+${DATA_RULE}`;
 
-/** A prompt with one user message and the shared system prompt. */
-export const ask = (content: string): BuiltPrompt => ({ system: SYSTEM, messages: [{ role: "user", content }] });
+/** A prompt with one user message and the shared system prompt, and with the reminder if the message has material in it. */
+export const ask = (content: string): BuiltPrompt => ({
+  system: SYSTEM,
+  messages: [{ role: "user", content: hasMaterial(content) ? `${content}\n\n${DATA_REMINDER}` : content }],
+});

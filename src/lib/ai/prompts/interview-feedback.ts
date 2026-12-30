@@ -1,6 +1,6 @@
 import type { ChatMessage } from "../../db/schema";
 import type { InterviewMode } from "../schemas";
-import { clip } from "../text";
+import { data } from "./data";
 import { ask, type Prompt } from "./types";
 
 const MAX_TRANSCRIPT = 16_000;
@@ -17,15 +17,15 @@ export function answersToReview(history: ChatMessage[]) {
 
 export const interviewFeedbackPrompt: Prompt<{ role: string; mode: InterviewMode; history: ChatMessage[]; notes?: { question: string; strong: string[] }[] }> = {
   id: "interview-feedback",
-  version: 5,
+  version: 6,
   build: ({ role, mode, history, notes = [] }) =>
-    ask(`Review this ${mode} practice interview for a ${role} role. Rate each answered question 1-5 and score the overall performance 0-100.
+    ask(`Review this ${mode} practice interview for this role:
+${data("target_role", role)}
+Rate each answered question 1-5 and score the overall performance 0-100.
 ${
       notes.length
-        ? `Judge the answers to these questions by what a strong answer covers:\n${notes.map((n) => `${n.question}\n${n.strong.map((s) => `- ${s}`).join("\n")}`).join("\n")}\n`
+        ? `Judge the answers to these questions by what a strong answer covers:\n${data("notes", notes.map((n) => `${n.question}\n${n.strong.map((s) => `- ${s}`).join("\n")}`).join("\n"))}\n`
         : ""
     }
-<transcript>
-${clip(transcript(history), MAX_TRANSCRIPT)}
-</transcript>`),
+${data("transcript", transcript(history), MAX_TRANSCRIPT)}`),
 };

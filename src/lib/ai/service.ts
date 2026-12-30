@@ -23,7 +23,8 @@ import type { AIProviderName } from "../env-schema";
 import { resourcesFor } from "../knowledge/context";
 import type { Resource } from "../knowledge/schema";
 import { callLog, withoutGoneModels } from "./calls";
-import { generate, stream } from "./chain";
+import { stream } from "./chain";
+import { generateGuarded } from "./guard";
 import { PROMPTS } from "./prompts";
 import { answersToReview } from "./prompts/interview-feedback";
 import type { TurnStep } from "./prompts/interview-turn";
@@ -89,7 +90,16 @@ async function structured<I extends object, T, F extends T | null = T>(
   const log = callLog(task, prompt, candidate.id);
   const ready = useModels ? prepare(task, prompt, input, candidate) : null;
   if (ready) {
-    const answer = await generate({ providers, prompt: ready, schema, onAttempt: (a) => log.add(a, ready.redactions) });
+    const answer = await generateGuarded({
+      providers,
+      prompt: ready,
+      schema,
+      rebuild: (orders) => {
+        logger.warn("ai_orders_in_input", { task, found: orders.length });
+        return redact(prompt, input, candidate, orders);
+      },
+      onAttempt: (a) => log.add(a, ready.redactions),
+    });
     if (answer) {
       await log.saved();
       return { result: ready.restore(answer.output), provider: answer.provider };

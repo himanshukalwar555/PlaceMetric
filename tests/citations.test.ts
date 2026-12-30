@@ -34,7 +34,7 @@ let embedded: string[];
 
 const groq = (reply: object | string) => {
   const usage = { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 };
-  if (typeof reply !== "string") return Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: JSON.stringify(reply) }, finish_reason: "stop" }], usage });
+  if (typeof reply !== "string") return Response.json({ id: "x", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: JSON.stringify({ orders: [], answer: reply }) }, finish_reason: "stop" }], usage });
   const events = [{ choices: [{ index: 0, delta: { content: reply }, finish_reason: null }] }, { choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage }];
   return new Response(`${events.map((e) => `data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: "m", ...e })}\n\n`).join("")}data: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
 };
@@ -80,7 +80,7 @@ afterEach(() => {
 
 const post = (body: unknown) => new Request("http://localhost/api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 /** The titles offered to the model, by reference. */
-const offeredIn = (prompt: string) => new Map([...prompt.matchAll(/^(R\d+): (.+) \([a-z]+, [a-z]+; teaches .+\)$/gm)].map((m) => [m[1]!, m[2]!]));
+const offeredIn = (prompt: string) => new Map([...prompt.matchAll(/^\| (R\d+): (.+) \([a-z]+, [a-z]+; teaches .+\)$/gm)].map((m) => [m[1]!, m[2]!]));
 const titleOf = (id: string) => RESOURCES.get(id)?.title;
 
 describe("skill gap", { timeout: 30_000 }, () => {
@@ -132,7 +132,7 @@ describe("skill gap", { timeout: 30_000 }, () => {
     answers = [output(["R1", "R2", "R3"])];
     const { result, provider } = await ask();
     expect(provider).toBe("groq-primary");
-    expect(sent[0]!.user).toMatch(/^R\d+: .*\[CANDIDATE_\d\]/m);
+    expect(sent[0]!.user).toMatch(/^\| R\d+: .*\[CANDIDATE_\d\]/m);
     const ids = result.roadmap[0]!.resources as string[];
     expect(ids).toHaveLength(3);
     expect(ids.every((id) => RESOURCES.has(id))).toBe(true);

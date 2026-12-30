@@ -1,11 +1,11 @@
 import type { ResumeSignals, scoreSignals } from "../../analysis/engine";
 import { RESUME_SECTIONS } from "../schemas";
-import { clip } from "../text";
+import { data } from "./data";
 import { ask, type Prompt } from "./types";
 
 export const resumeAnalysisPrompt: Prompt<{ resumeText: string; signals: ResumeSignals; scores: ReturnType<typeof scoreSignals> }> = {
   id: "resume-analysis",
-  version: 4,
+  version: 5,
   build: ({ resumeText, signals, scores }) =>
     ask(`Analyse this resume.
 
@@ -28,7 +28,5 @@ ${JSON.stringify({
 Score sections named exactly: ${RESUME_SECTIONS.join(", ")}.
 For bulletRewrites, quote the original bullet verbatim and use [X%]/[N] placeholders where a metric is unknown — never fabricate numbers.
 
-<resume>
-${clip(resumeText, 14_000)}
-</resume>`),
+${data("resume", resumeText, 14_000)}`),
 };

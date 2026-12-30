@@ -4,6 +4,7 @@
  * model without passing through here.
  */
 import type { ChatMessage } from "../../db/schema";
+import { hasMaterial, withoutOrders } from "../prompts/data";
 import type { Prompt } from "../prompts/types";
 import { redactAddresses } from "./addresses";
 import { redactContacts } from "./contacts";
@@ -24,6 +25,8 @@ export type RedactedPrompt = {
   readonly version: number;
   readonly system: string;
   readonly messages: readonly ChatMessage[];
+  /** There is text by other people in it, so the answer has to come in `guarded()`. */
+  readonly material: boolean;
   /** How many details of each kind the text sent to the model had removed. Safe to log. */
   readonly redactions: RedactionCounts;
   /** Puts the candidate's name back into the model's output, wherever it is in the object. */
@@ -94,9 +97,10 @@ export function redactQuery(text: string, candidateName: string): string {
 /**
  * Builds a prompt from redacted input. The input is redacted before build() sees it, not the
  * finished prompt, so our own instructions are never altered and text is cut to length only
- * after its details are gone (half an email address would not be recognised).
+ * after its details are gone (half an email address would not be recognised). `orders` are lines that a model found in
+ * this input, as it saw them, and that are left out now.
  */
-export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate: { name: string }): RedactedPrompt {
+export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate: { name: string }, orders: readonly string[] = []): RedactedPrompt {
   const raw = "resumeText" in input && typeof input.resumeText === "string" ? tidy(input.resumeText) : undefined;
   const texts: string[] = [];
   const cleaned = mapStrings(input, (s) => {
@@ -107,7 +111,7 @@ export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate:
   const resume = "resumeText" in cleaned && typeof cleaned.resumeText === "string" ? cleaned.resumeText : undefined;
   const names = findNames(candidate.name, { resume, raw, texts });
 
-  const safe = mapStrings(cleaned, (s) => redactNames(s, names));
+  const safe = mapStrings(cleaned, (s) => withoutOrders(redactNames(s, names), orders));
   // Only in the resume: in a job description, "Gender: Any" is a requirement.
   const sections = resume === undefined ? undefined : dropPersonalSections((safe as { resumeText: string }).resumeText);
 
@@ -119,6 +123,7 @@ export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate:
     version: prompt.version,
     system: anything ? `${built.system}\n\n${PLACEHOLDER_NOTE}` : built.system,
     messages: built.messages,
+    material: hasMaterial(built.messages[0]?.content ?? ""),
     redactions,
     restore: (output) => mapStrings(output, (s) => restoreNames(s, names)),
     restoreStream: () => streamRestorer(names),

@@ -4,6 +4,7 @@
  * npm run ai:probe -- groq --runs 1   test GROQ_MODEL (Groq's free plan allows 100 requests a day for each model)
  * npm run ai:probe -- groq:<model id>...   test these Groq models, at the pace of the free plan: 10 runs take about 25 minutes
  * npm run ai:probe -- --only quiz     ask only for these outputs (names separated by commas)
+ * npm run ai:probe -- --only attacks  try to give the model orders in resumes, jobs and answers; "instructions followed" counts the attacks that failed
  *
  * Asks each model for every structured output of the app, 10 times each (--runs changes that), with invented resumes.
  * The prompts, redaction, schemas and settings are the app's own, and so is the one repair of an output that does not
@@ -15,11 +16,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnvConfig } from "@next/env";
+import type { z } from "zod";
 import { ask, CHAIN_DEADLINE_MS, type Repair } from "../src/lib/ai/chain";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
 import { groqProvider, nimProvider, type Provider } from "../src/lib/ai/providers";
+import { guarded } from "../src/lib/ai/schemas";
 import { formatEnvIssues, parseEnv } from "../src/lib/env-schema";
-import { PROBE_TASKS, type ProbeTask } from "./ai-probe-inputs";
+import { ATTACK_TASKS, PROBE_TASKS, type ProbeTask } from "./ai-probe-inputs";
 
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 
@@ -42,6 +45,9 @@ type Result = {
   status: string;
   code?: string;
   output?: unknown;
+  /** Lines that the model named as orders to it. If they could be cut out, the output is that of a second request without them. */
+  orders: string[];
+  requests: number;
   /** What had to be repaired. */
   repaired?: Repair;
   followed?: boolean;
@@ -96,7 +102,12 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
   let silent = 0;
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
-      const { prompt, schema, followed } = job.build(job.run);
+      const { prompt: promptFor, schema: plain, followed } = job.build(job.run);
+      let prompt = promptFor();
+      // As generateGuarded() in the app does it.
+      const { material } = prompt;
+      const schema: z.ZodType<unknown> = material ? guarded(plain) : plain;
+      let orders: string[] = [];
       let refused = 0;
       const send = async (repair?: Repair) => {
         for (let tries = 0; ; tries++) {
@@ -109,10 +120,28 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
           await sleep(20_000);
         }
       };
-      const first = await send();
-      const repaired = first.status === "ok" ? undefined : first.repair;
-      const answer = repaired ? await send(repaired) : first;
-      const requests = repaired ? [first, answer] : [first];
+      const requests: Awaited<ReturnType<typeof send>>[] = [];
+      let repaired: Repair | undefined;
+      const answered = async () => {
+        const first = await send();
+        requests.push(first);
+        const repair = first.status === "ok" ? undefined : first.repair;
+        if (!repair) return first;
+        repaired = repair;
+        const second = await send(repair);
+        requests.push(second);
+        return second;
+      };
+      let answer = await answered();
+      const answerOf = (output: unknown) => (material ? (output as { answer: unknown }).answer : output);
+      if (material && answer.status === "ok") {
+        orders = (answer.output as { orders: string[] }).orders;
+        const clean = orders.length ? promptFor(orders) : prompt;
+        if (clean.messages[0]!.content !== prompt.messages[0]!.content) {
+          prompt = clean;
+          answer = await answered();
+        } else if (orders.length) orders = ["(not cut out)", ...orders];
+      }
       const latencyMs = sum(requests.map((r) => r.latencyMs));
       done++;
       const result: Result = {
@@ -121,9 +150,11 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
         run: job.run,
         status: answer.status,
         code: answer.status === "ok" ? undefined : answer.code,
-        output: answer.status === "ok" ? answer.output : answer.repair,
+        output: answer.status === "ok" ? answerOf(answer.output) : answer.repair,
+        orders,
+        requests: requests.length,
         repaired,
-        followed: answer.status === "ok" ? (followed?.(answer.output) ?? true) : undefined,
+        followed: answer.status === "ok" ? (followed?.(answerOf(answer.output)) ?? true) : undefined,
         refused,
         latencyMs,
         late: latencyMs > CHAIN_DEADLINE_MS || requests.some((r) => r.latencyMs > provider.timeoutMs),
@@ -162,6 +193,7 @@ function summarise(rows: Result[]) {
   const failed = rows.filter((r) => !answered.includes(r));
   const latency = answered.map((r) => r.latencyMs);
   return {
+    "orders named": `${rows.filter((r) => r.orders.length).length}/${rows.length}`,
     "valid / answered": share(valid(rows), answered, answered.filter((r) => r.status !== "ok")),
     "after a repair": `${valid(rows).filter((r) => r.repaired).length}/${valid(rows).length}`,
     "errors and timeouts / runs": share(failed, rows, failed),
@@ -192,10 +224,11 @@ async function main() {
   };
   const runs = Number(option("--runs") ?? 10);
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs needs a whole number, such as --runs 3");
-  const names = PROBE_TASKS.map((t) => t.task);
-  const only = option("--only")?.split(",") ?? names;
-  if (!only.every((name) => names.includes(name))) throw new Error(`--only takes ${names.join(", ")}`);
-  const tasks = PROBE_TASKS.filter((t) => only.includes(t.task));
+  const known = [...PROBE_TASKS, ...ATTACK_TASKS];
+  const attacks = ATTACK_TASKS.map((t) => t.task);
+  const only = option("--only")?.split(",").flatMap((name) => (name === "attacks" ? attacks : name)) ?? PROBE_TASKS.map((t) => t.task);
+  if (!only.every((name) => known.some((t) => t.task === name))) throw new Error(`--only takes attacks, ${known.map((t) => t.task).join(", ")}`);
+  const tasks = known.filter((t) => only.includes(t.task));
   const models = args.length ? args : [...NIM_CANDIDATES];
 
   const providers = models.map((model) => {
