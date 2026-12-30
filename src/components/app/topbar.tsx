@@ -1,7 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { LogOut, Menu as MenuIcon, Moon, Settings, Sun, X } from "lucide-react";
+import { Gauge, LogOut, Menu as MenuIcon, Moon, Settings, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/auth-client";
 import { SidebarContent } from "./sidebar";
 
-export function Topbar({ name, email, aiMode }: { name: string; email: string; aiMode: string }) {
+export function Topbar({ name, email, aiMode, admin }: { name: string; email: string; aiMode: string; admin: boolean }) {
   const [open, setOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
@@ -63,6 +63,13 @@ export function Topbar({ name, email, aiMode }: { name: string; email: string; a
               <div className="truncate text-xs text-muted">{email}</div>
             </div>
             <Menu.Separator className="my-1 h-px bg-line" />
+            {admin && (
+              <Menu.Item asChild>
+                <Link href="/admin" className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 outline-none data-[highlighted]:bg-sunken">
+                  <Gauge className="size-4" /> Admin
+                </Link>
+              </Menu.Item>
+            )}
             <Menu.Item asChild>
               <Link href="/settings" className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 outline-none data-[highlighted]:bg-sunken">
                 <Settings className="size-4" /> Settings

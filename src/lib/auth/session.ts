@@ -39,9 +39,9 @@ export async function requireApiUser() {
   return user;
 }
 
-/** For admin pages. Non-admins get a 404, so the page's existence isn't revealed. */
+/** For admin pages. Everybody else gets a 404, signed in or not, so that nothing shows that the page exists. */
 export async function requireAdmin() {
-  const user = await requireUser();
-  if (user.role !== "admin") notFound();
+  const user = await getCurrentUser();
+  if (user?.role !== "admin") notFound();
   return user;
 }

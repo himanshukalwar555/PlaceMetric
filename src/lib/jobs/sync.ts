@@ -19,8 +19,10 @@ import { fetchBoard, searchJsearch, searchText, SourceError, type Search } from 
 
 type Source = Listing["source"];
 
-/** The free plan gives 200 requests a month. Four fifths of it over 31 days leaves some for `doctor --jsearch`. */
-export const JSEARCH_DAILY_CAP = Math.floor((200 * 0.8) / 31);
+/** Requests of the free plan. */
+export const JSEARCH_MONTHLY_QUOTA = 200;
+/** Four fifths of it over 31 days leaves some for `doctor --jsearch`. */
+export const JSEARCH_DAILY_CAP = Math.floor((JSEARCH_MONTHLY_QUOTA * 0.8) / 31);
 /** Half the day's requests, rounded up, so that the second run of the day has some left. */
 const JSEARCH_PER_RUN = Math.ceil(JSEARCH_DAILY_CAP / 2);
 
