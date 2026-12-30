@@ -72,14 +72,14 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const [profile, resume, counts, matches] = await Promise.all([getProfile(user.id), latestResume(user.id), trackerCounts(db, user.id), recentMatches(user.id, 1)]);
   const skills = resume && skillsIn(resume);
   const best = params.sort === "match" ? resume : null;
-  // The first time, this embeds the resume.
-  const byText = best && (await ensureResumeVector(db, embedder, env.EMBEDDING_MODEL, best, user.name));
+  // The first time, this embeds the resume. Switched off, a stored vector is not used either.
+  const byText = best && env.EMBEDDINGS_DISABLED !== "true" && (await ensureResumeVector(db, embedder, env.EMBEDDING_MODEL, best, user.name));
   const match = matches[0]?.result ?? null;
   const matchSources = await sourcesById(match?.resources?.map((r) => r.resource) ?? []);
   const defaultExp = defaultLevel(profile?.status);
   const { role, exp, ...rest } = params;
   const level = exp ?? defaultExp;
-  const result = await searchJobs(db, user.id, { ...rest, roles: role && role !== "any" ? [role] : [], exp: level }, params.page, skills, best && { resumeId: best.id, model: env.EMBEDDING_MODEL });
+  const result = await searchJobs(db, user.id, { ...rest, roles: role && role !== "any" ? [role] : [], exp: level }, params.page, skills, best && { resumeId: byText ? best.id : null, model: env.EMBEDDING_MODEL });
   // Only what the job site cards need goes to the browser.
   const wishes = profile && { targetRoles: profile.targetRoles, preferredLocations: profile.preferredLocations };
 

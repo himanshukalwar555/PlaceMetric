@@ -114,6 +114,7 @@ The container runs in production mode, so it also needs the Google and Resend va
 | `NIM_IN_PRODUCTION` | no | `true` lets a production server use NIM. Leave it out: see [Architecture](#architecture). |
 | `AI_RATE_LIMIT_PER_MINUTE` / `AI_DAILY_LIMIT` | no | Per-user AI request limits (defaults 10 a minute, 50 a day). The offline engine counts too. |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` / `EMBEDDING_MODEL` | no | Cloudflare Workers AI, for embeddings (default model `@cf/qwen/qwen3-embedding-0.6b`). Used by `npm run knowledge:sync` and `npm run jobs:sync`, and checked by doctor. The app also searches the knowledge base by meaning and embeds the resume for Best match with them; without them it searches by keyword and matches by skills. |
+| `EMBEDDINGS_DISABLED` | no | `true` makes the app work as if Cloudflare were down, although the keys are set: search by keyword, Best match by skills. The two syncs ignore it. `/api/health` shows `"embeddings":"off"`. |
 | `JSEARCH_API_KEY` | job sync only | RapidAPI key for JSearch (free Basic plan). Used by the sync job in GitHub Actions, never by the deployed app. |
 
 Every variable is validated when the server starts (`src/lib/env-schema.ts`). In production the server refuses to start and lists each variable that is missing or malformed. `npm run doctor` goes further and makes one real call to each service (Neon, Google OAuth, Resend, Groq, NVIDIA NIM, Cloudflare Workers AI; JSearch with `--jsearch`), printing pass or fail with the likely fix.
@@ -134,9 +135,10 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
 | `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
 | `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
-| `npm run search:eval` | Measure the search on 100 invented queries with labelled answers, read-only on `DATABASE_URL_DIRECT`. Baseline of 2026-12-27, recall@5: keyword 79.1%, vector 87.2%, hybrid 87.0% |
+| `npm run search:eval` | Measure the search on 100 invented queries with labelled answers, read-only on `DATABASE_URL_DIRECT`. Baseline of 2026-12-30, recall@5: keyword 79.0%, vector 87.7%, hybrid 87.5% |
 
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` and embed new and changed listings |
+| `npm run citations:check` | Check that every source cited in saved learning paths, job matches and interviews is in the knowledge base, read-only on `DATABASE_URL_DIRECT`. Prints counts and unknown ids only |
 | `npm run match:eval` | Measure the Best match sort: 10 invented resumes with labelled roles on a copy of the open listings, read-only on `DATABASE_URL_DIRECT`. On 2026-12-29 the right role filled 83% of the first 10 places, against 66% by skills alone |
 | `npm run jobs:verify-boards` | Ask each company board once and show how many listings are kept; run it after editing `src/lib/jobs/boards.ts` |
 

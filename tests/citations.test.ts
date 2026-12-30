@@ -43,7 +43,7 @@ const OFFLINE = { AI_PROVIDER: "offline" };
 /** Fresh modules, so that the service is built from these variables. The database is kept: it lives on globalThis. */
 async function setUp(vars: Record<string, string> = {}) {
   vi.resetModules();
-  const all = { GROQ_API_KEY: "gsk_test", NVIDIA_API_KEY: "", AI_PROVIDER: "", AI_DISABLED_PROVIDERS: "groq-secondary", AI_RATE_LIMIT_PER_MINUTE: "100", AI_DAILY_LIMIT: "100", CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "", ...vars };
+  const all = { GROQ_API_KEY: "gsk_test", NVIDIA_API_KEY: "", AI_PROVIDER: "", AI_DISABLED_PROVIDERS: "groq-secondary", AI_RATE_LIMIT_PER_MINUTE: "100", AI_DAILY_LIMIT: "100", CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "", EMBEDDINGS_DISABLED: "", ...vars };
   for (const [name, value] of Object.entries(all)) vi.stubEnv(name, value);
 }
 
@@ -176,6 +176,17 @@ describe("job match", { timeout: 30_000 }, () => {
     expect(embedded[0]).toContain("Kafka");
     expect(["priya", "sharma", "example.com", "98765", "linkedin.com/in", "CANDIDATE", "[EMAIL"].filter((s) => embedded[0]!.toLowerCase().includes(s.toLowerCase()))).toEqual([]);
   });
+});
+
+it("asks Cloudflare for nothing while embeddings are switched off, and still cites", async () => {
+  await setUp({ ...OFFLINE, CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "test-token-of-cloudflare", EMBEDDINGS_DISABLED: "true" });
+  const { resourcesFor } = await import("@/lib/knowledge/context");
+  expect((await resourcesFor([], "Kafka streams", "Priya Sharma")).length).toBeGreaterThan(0);
+  expect(embedded).toEqual([]);
+  const health = async () => ((await (await import("@/app/api/health/route")).GET()).json() as Promise<{ embeddings: string }>).then((b) => b.embeddings);
+  expect(await health()).toBe("off");
+  await setUp({ ...OFFLINE, CLOUDFLARE_ACCOUNT_ID: "a".repeat(32), CLOUDFLARE_API_TOKEN: "test-token-of-cloudflare" });
+  expect(await health()).toBe("on");
 });
 
 it("a search loses the person's details and the placeholders, and nothing else", () => {

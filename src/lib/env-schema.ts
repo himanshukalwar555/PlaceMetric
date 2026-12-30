@@ -58,6 +58,9 @@ const raw = z.object({
   CLOUDFLARE_API_TOKEN: text,
   EMBEDDING_MODEL: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().default(DEFAULT_EMBEDDING_MODEL)),
 
+  // "true" makes the app search and match as if Cloudflare were down, without removing the keys. The syncs ignore it.
+  EMBEDDINGS_DISABLED: z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim().toLowerCase() : undefined), z.enum(["true", "false"]).default("false")),
+
   // Job sync only (GitHub Actions and local scripts); never set in Vercel.
   JSEARCH_API_KEY: text,
 });

@@ -40,6 +40,7 @@ export const resourcesFor = (skills: string[], text: string, candidateName: stri
       skills.length ? db.select({ data: items.data }).from(chunks).innerJoin(items, eq(items.id, chunks.itemId)).where(and(eq(items.kind, "resource"), arrayOverlaps(chunks.skills, skills))) : [],
       searchKnowledge(db, embedder, { query: redactQuery(text, candidateName).slice(0, 6_000), kinds: ["resource"], limit: MAX_FOUND }),
     ]);
+    logger.info("resources_found", { search: found.mode, tagged: tagged.length, found: found.hits.length });
     const all = tagged.map((t) => t.data as Resource);
     const rank = (r: Resource, skill: string) => (r.skills[0] === skill ? 0 : 10) + LEVELS.indexOf(r.level);
     const bySkill = skills.map((skill) => all.filter((r) => r.skills.includes(skill)).sort((a, b) => rank(a, skill) - rank(b, skill) || a.id.localeCompare(b.id)));

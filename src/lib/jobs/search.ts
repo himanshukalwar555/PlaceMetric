@@ -70,8 +70,8 @@ const clampPage = (page: number, total: number) => {
   return { pages, page: Math.min(Math.max(1, page), pages) };
 };
 
-/** The resume to sort by, and the model of the vectors that may be compared. */
-export type BestMatch = { resumeId: string; model: string };
+/** The resume whose vector to compare, or null to go by skills alone, and the model of the vectors that may be compared. */
+export type BestMatch = { resumeId: string | null; model: string };
 
 /** As in the knowledge search: a first place counts only a little more than a second. */
 const RRF_K = 60;
@@ -85,11 +85,13 @@ const RRF_K = 60;
 function bestCards(db: Database, userId: string, where: SQL | undefined, skills: ReadonlySet<string>, { resumeId, model }: BestMatch, page: number) {
   const has = sql`array[${sql.join([...skills].map((s) => sql`${s}`), sql`, `)}]::text[]`;
   const fit = sql`(select count(*) from jsonb_array_elements_text(${jobs.skills}) as wanted where wanted = any(${has}))::float / nullif(jsonb_array_length(${jobs.skills}), 0)`;
-  const resume = db
-    .select({ embedding: resumeEmbeddings.embedding })
-    .from(resumeEmbeddings)
-    .innerJoin(resumes, eq(resumes.id, resumeEmbeddings.resumeId))
-    .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId), eq(resumeEmbeddings.embeddingModel, model)));
+  const resume = resumeId
+    ? db
+        .select({ embedding: resumeEmbeddings.embedding })
+        .from(resumeEmbeddings)
+        .innerJoin(resumes, eq(resumes.id, resumeEmbeddings.resumeId))
+        .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId), eq(resumeEmbeddings.embeddingModel, model)))
+    : sql`null::vector`;
   const cards = db
     .select({ key: jobs.dedupeKey, newest: max(jobs.postedAt).as("newest"), fit: sql`max(${fit})`.as("fit"), distance: sql`min(${jobEmbeddings.embedding} <=> ${resume})`.as("distance") })
     .from(jobs)

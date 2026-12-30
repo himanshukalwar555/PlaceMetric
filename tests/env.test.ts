@@ -125,6 +125,15 @@ describe("environment validation", () => {
       expect(issuesFor({ EMBEDDING_MODEL: "bge-m3" })).toEqual([expect.stringMatching(/^EMBEDDING_MODEL should start/)]);
     });
 
+    it("reads EMBEDDINGS_DISABLED in any case, off by default, and refuses other words", () => {
+      const read = (value?: string) => {
+        const r = parseEnv({ ...valid, EMBEDDINGS_DISABLED: value });
+        return r.ok && r.env.EMBEDDINGS_DISABLED;
+      };
+      expect([read(), read(""), read("false"), read(" True ")]).toEqual(["false", "false", "false", "true"]);
+      expect(issuesFor({ EMBEDDINGS_DISABLED: "yes" })).toEqual([expect.stringMatching(/^EMBEDDINGS_DISABLED /)]);
+    });
+
     it("flags keys pasted into the wrong variable", () => {
       const issues = issuesFor({ GROQ_API_KEY: "nvapi-abc", NVIDIA_API_KEY: "gsk_abc" });
       expect(issues.some((i) => i.startsWith("GROQ_API_KEY "))).toBe(true);
