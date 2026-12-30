@@ -18,6 +18,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 | **Assessments** | Timed MCQ tests; answers graded server-side; ≥70% issues a certificate |
 | **Certificates** | Earned and external certificates; printable certificate view |
 | **Ideas Lab** | Portfolio project ideas tailored to your skills, each with a ready-made resume bullet |
+| **Admin** | For admins only, a 404 for everybody else: AI requests by who answered them, model and feature, failures, latency, Groq and JSearch quota, and the latest job syncs with a warning after 24 hours without a complete one. Totals only, nothing about a person |
 | **Settings / Help** | Profile & academics, password change, account deletion; FAQ and support tickets |
 
 ## Tech stack
@@ -28,7 +29,7 @@ PlaceMetric helps students and early-career professionals get placement-ready. I
 - **Auth:** Better Auth with Google sign-in, email and password with verification and reset, sessions stored in Postgres, and `user` and `admin` roles
 - **Email:** Resend, with React Email templates
 - **AI:** Vercel AI SDK v7 with a fallback chain of two Groq models (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`) and a built-in offline engine (see [Architecture](#architecture)); versioned prompts, redaction of personal details before any model call, and structured outputs that are validated with Zod and repaired once if they don't fit
-- **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), ESLint (next/core-web-vitals), GitHub Actions for checks, migrations, deploys to Vercel and the job sync, multi-stage Docker image with a health check
+- **Quality:** Vitest (auth and migration tests run against an in-memory Postgres), Playwright in a real browser on the built app, ESLint (next/core-web-vitals), GitHub Actions for checks, migrations, deploys to Vercel and the job sync, multi-stage Docker image with a health check
 
 ## Architecture
 
@@ -126,6 +127,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run dev` / `build` / `start` | Develop, build, run |
 | `npm run typecheck` · `lint` · `test` | Quality gates (all run in CI) |
 | `npm run build:ci` | Build with no secrets (ignoring `.env.local`), as CI does, then check that a server started without them refuses to serve and names every missing variable. Don't run it while `npm run dev` is up (both use `.next`) |
+| `npm run e2e` | Browser tests on the last `npm run build:ci`: sign-up, onboarding, resume, interview, jobs, tracker and admin. `e2e/server.ts` starts an in-memory Postgres and stand-ins for Groq and Resend, and any request to another host fails, so no key is needed and no quota is spent. Uses Edge on Windows; elsewhere run `npx playwright install chromium` first |
 | `npm run db:generate` | Create a migration after editing `src/lib/db/schema.ts` |
 | `npm run dev:neon` | Develop against the real database in `DATABASE_URL` (Neon); `npm run dev` always uses local PGlite |
 | `npm run db:migrate` | Dry run: show the target and the SQL of each pending migration. Add `-- --apply` to apply them to `DATABASE_URL_DIRECT` |
@@ -136,7 +138,7 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
 | `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
 | `npm run search:eval` | Measure the search on 100 invented queries with labelled answers, read-only on `DATABASE_URL_DIRECT`. Baseline of 2026-12-30, recall@5: keyword 79.0%, vector 87.7%, hybrid 87.5% |
-
+| `npm run search:tune` | Compare weights of the hybrid search on queries kept apart for that; the rule and the result are in `scripts/search-tuning-inputs.ts` |
 | `npm run jobs:sync` | Dry run: read the company boards and show what would be kept and which JSearch searches are next. Writes nothing and spends no JSearch request. Add `-- --apply` to sync `DATABASE_URL_DIRECT` and embed new and changed listings |
 | `npm run citations:check` | Check that every source cited in saved learning paths, job matches and interviews is in the knowledge base, read-only on `DATABASE_URL_DIRECT`. Prints counts and unknown ids only |
 | `npm run match:eval` | Measure the Best match sort: 10 invented resumes with labelled roles on a copy of the open listings, read-only on `DATABASE_URL_DIRECT`. On 2026-12-29 the right role filled 83% of the first 10 places, against 66% by skills alone |
@@ -179,7 +181,8 @@ src/
   middleware.ts        sends visitors without a session cookie to /login
 knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, match-eval, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, search-tune, match-eval, sync-jobs, verify-boards
+e2e/                   Playwright tests, with the server and stand-ins they run against
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync
 ```
@@ -188,7 +191,7 @@ tests/                 Vitest suites; the resumes in fixtures/ are invented, the
 
 Production runs on Vercel (Hobby, functions in `sin1`, next to Neon in Singapore). Git-triggered Vercel deploys are off (`vercel.json`); GitHub Actions deploys from `main`:
 
-1. `verify` (typecheck, lint, tests, build, migrations in sync) and `docker` pass.
+1. `verify` (typecheck, lint, tests, build, migrations in sync), `docker` and `e2e` (browser tests) pass.
 2. `migrations-check` dry-runs `npm run db:migrate` against Neon and outputs how many migrations are pending.
 3. `migrate` runs only if something is pending. It uses the `production` environment, so it waits for the owner's approval, then runs `npm run db:migrate -- --apply`.
 4. `deploy` runs `vercel pull`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, waits until the domain serves the new build, then checks that `/api/health` reports the database up and a Groq model in use. With nothing pending, it goes out without approval.
