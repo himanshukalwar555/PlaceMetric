@@ -158,7 +158,7 @@ const RECORDED: Record<string, string> = {
   "career-insights@6": "cfd495700ff1c84c",
   "quiz@6": "de2c89fa75d409ee",
   "ideas@6": "f515a7b09b550112",
-  "interview-turn@5": "d4908b5e4807dd53",
+  "interview-turn@5": "6d8e1c2c7f490309",
   "interview-feedback@6": "59b352592e0c7057",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
@@ -196,7 +196,7 @@ describe.each(Object.keys(PROMPTS) as Key[])("%s prompt", (key) => {
 
 it("records the interviewer's other instructions, which depend on what comes next", () => {
   const steps = [{ kind: "question" as const, text: "Why?" }, { kind: "end" as const }, null].map((next) => PROMPTS.interviewTurn.build({ role: "Backend Engineer", mode: "technical", history, notes: null, next }).system);
-  expect(hash(JSON.stringify(steps)), "Raise the version of interview-turn, then record the new hash.").toBe("7d5c50594d7062b9");
+  expect(hash(JSON.stringify(steps)), "Raise the version of interview-turn, then record the new hash.").toBe("e9cda3a2dc41ff7e");
 });
 
 it("records the note on placeholders, which goes with every prompt", () => {

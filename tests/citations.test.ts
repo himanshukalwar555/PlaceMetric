@@ -27,7 +27,7 @@ type SavedReport = typeof schema.skillGapReports.$inferSelect;
 
 let db: Database;
 /** What Groq was sent, and what it answers: an object as JSON, a string as a stream. */
-let sent: { system: string; user: string; roles: string[] }[];
+let sent: { system: string; material: string; user: string; roles: string[] }[];
 let answers: (object | string)[];
 /** Bodies of the requests to Cloudflare, which is down here. */
 let embedded: string[];
@@ -65,7 +65,7 @@ beforeEach(async () => {
     }
     expect(hostname).toBe("api.groq.com");
     const { messages } = JSON.parse(String(init!.body)) as { messages: { role: string; content: string }[] };
-    sent.push({ system: messages[0]!.content, user: messages.at(-1)!.content, roles: messages.map((m) => m.role) });
+    sent.push({ system: messages[0]!.content, material: messages[1]!.content, user: messages.at(-1)!.content, roles: messages.map((m) => m.role) });
     const reply = answers.shift();
     return reply === undefined ? new Response(null, { status: 500 }) : groq(reply);
   });
@@ -257,8 +257,8 @@ describe("interview", { timeout: 60_000 }, () => {
       const expected = i === 12 ? "That was the last question. End the interview to get your feedback." : i % 2 ? `Next question: Why so, in case ${i}?` : `Next question: ${plan[i / 2]!.question}`;
       expect(shown).toBe(`${i % 2 ? "Good point." : `Fine answer ${i}.`}\n\n${expected}`);
       const current = plan[Math.ceil(i / 2) - 1]!;
-      expect(sent.at(-1)!.system).toContain(current.strong[0]);
-      if (i % 2 === 0 && i < 12) expect(sent.at(-1)!.system).not.toContain(plan[i / 2]!.question);
+      expect(sent.at(-1)!.material).toContain(current.strong[0]);
+      if (i % 2 === 0 && i < 12) for (const text of [sent.at(-1)!.system, sent.at(-1)!.material]) expect(text).not.toContain(plan[i / 2]!.question);
     }
     expect(await reply(s.id)).toBe(409);
     const { messages } = await saved(s.id);

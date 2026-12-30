@@ -18,6 +18,7 @@ import path from "node:path";
 import { loadEnvConfig } from "@next/env";
 import type { z } from "zod";
 import { ask, CHAIN_DEADLINE_MS, type Repair } from "../src/lib/ai/chain";
+import { ASKS_AGAIN } from "../src/lib/ai/guard";
 import { NIM_CANDIDATES } from "../src/lib/ai/nim-candidates";
 import { groqProvider, nimProvider, type Provider } from "../src/lib/ai/providers";
 import { guarded } from "../src/lib/ai/schemas";
@@ -136,7 +137,7 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
       const answerOf = (output: unknown) => (material ? (output as { answer: unknown }).answer : output);
       if (material && answer.status === "ok") {
         orders = (answer.output as { orders: string[] }).orders;
-        const clean = orders.length ? promptFor(orders) : prompt;
+        const clean = orders.length && ASKS_AGAIN.has(job.task.replace("attack_job", "job_match")) ? promptFor(orders) : prompt;
         if (clean.messages[0]!.content !== prompt.messages[0]!.content) {
           prompt = clean;
           answer = await answered();

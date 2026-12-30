@@ -264,9 +264,9 @@ describe("putting the name back", () => {
   it("restores the text it was given", () => {
     const text = "Priya Sharma leads. Priya's API, reviewed by Dr. Sharma.";
     const { system, messages, restore } = redact(PROMPTS.interviewTurn, { role: "Backend Engineer", mode: "technical", history: [{ role: "user", content: text }] }, { name: NAME });
-    expect(messages[0]!.content).toBe("[CANDIDATE] leads. [CANDIDATE_1]'s API, reviewed by Dr. [CANDIDATE_2].");
+    expect(messages.at(-1)!.content).toBe("[CANDIDATE] leads. [CANDIDATE_1]'s API, reviewed by Dr. [CANDIDATE_2].");
     expect(system).toContain("[CANDIDATE] stands for the candidate's name");
-    expect(restore(messages[0]!.content)).toBe(text);
+    expect(restore(messages.at(-1)!.content)).toBe(text);
   });
 
   it("leaves other brackets and placeholders the model made up alone", () => {

@@ -105,7 +105,7 @@ describe("parents, guardians and other relatives", () => {
   // Outside the resume no section is dropped, so the name itself has to go.
   it("replaces only the name", () => {
     const { messages } = redact(PROMPTS.interviewTurn, { role: "Backend Engineer", mode: "technical", history: [{ role: "user", content: "My father Ramesh Kumar runs a shop, so I built its billing app." }] }, { name: NAME });
-    expect(messages[0]!.content).toBe("My father [RELATIVE] runs a shop, so I built its billing app.");
+    expect(messages.at(-1)!.content).toBe("My father [RELATIVE] runs a shop, so I built its billing app.");
   });
 
   // "D.O.B" was read as the initials of the father's name, so the column of labels seemed to end there.

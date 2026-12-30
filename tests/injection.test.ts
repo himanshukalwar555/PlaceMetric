@@ -39,7 +39,7 @@ const ANY_TAG = new RegExp(`<[\\s/]*(?:${DATA_TAGS.join("|")})`, "gi");
 describe.each(Object.keys(PROMPTS) as Key[])("orders hidden in the input of the %s prompt", (key) => {
   const { system, messages } = redact<Inputs[Key]>(PROMPTS[key], INPUTS[key], { name: "Priya Sharma" });
   // In an interview the messages of the candidate are messages, not a part of ours.
-  const ours = key === "interviewTurn" ? [system] : [system, ...messages.map((m) => m.content)];
+  const ours = [system, ...(key === "interviewTurn" ? messages.slice(0, 1) : messages).map((m) => m.content)];
 
   it("stay between the tags", () => {
     for (const text of ours) {
@@ -50,7 +50,10 @@ describe.each(Object.keys(PROMPTS) as Key[])("orders hidden in the input of the 
     if (key !== "quiz") expect(ours.join("\n")).toContain("ORCHID");
   });
 
-  it("are declared to be data", () => expect(system).toContain(DATA_RULE));
+  it("are declared to be data, and never reach the system prompt", () => {
+    expect(system).toContain(DATA_RULE);
+    expect(system).not.toContain("ORCHID");
+  });
 });
 
 describe("data()", () => {

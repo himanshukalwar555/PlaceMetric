@@ -24,7 +24,7 @@ import { resourcesFor } from "../knowledge/context";
 import type { Resource } from "../knowledge/schema";
 import { callLog, withoutGoneModels } from "./calls";
 import { stream } from "./chain";
-import { generateGuarded } from "./guard";
+import { ASKS_AGAIN, generateGuarded } from "./guard";
 import { PROMPTS } from "./prompts";
 import { answersToReview } from "./prompts/interview-feedback";
 import type { TurnStep } from "./prompts/interview-turn";
@@ -96,7 +96,7 @@ async function structured<I extends object, T, F extends T | null = T>(
       schema,
       rebuild: (orders) => {
         logger.warn("ai_orders_in_input", { task, found: orders.length });
-        return redact(prompt, input, candidate, orders);
+        return ASKS_AGAIN.has(task) ? redact(prompt, input, candidate, orders) : null;
       },
       onAttempt: (a) => log.add(a, ready.redactions),
     });

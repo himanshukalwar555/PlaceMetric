@@ -160,6 +160,13 @@ describe("AI service", { timeout: 30_000 }, () => {
       expect(await summary()).toHaveLength(2);
     });
 
+    it("cost no second request in a resume, which people write themselves", async () => {
+      const { analyzeResume } = await load();
+      answer({ "groq-primary": completion(ANALYSIS, [ORDER]) });
+      expect((await analyzeResume(`${RESUME}\n${ORDER}`, me())).provider).toBe("groq-primary");
+      expect(sent).toHaveLength(1);
+    });
+
     it("leave the offline engine to answer when no model answers the second time", async () => {
       const { jobMatch } = await load();
       answer({ "groq-primary": [completion(match("ORCHID"), [ORDER]), status(429)], "groq-secondary": status(503) });
