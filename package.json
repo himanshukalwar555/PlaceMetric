@@ -18,6 +18,7 @@
     "knowledge:check": "tsx scripts/check-knowledge.ts",
     "knowledge:sync": "tsx scripts/sync-knowledge.ts",
     "search:eval": "tsx scripts/search-eval.ts",
+    "search:tune": "tsx scripts/search-tune.ts",
     "citations:check": "tsx scripts/check-citations.ts",
     "match:eval": "tsx scripts/match-eval.ts",
     "jobs:sync": "tsx scripts/sync-jobs.ts",

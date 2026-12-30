@@ -110,6 +110,9 @@ describe("both together", () => {
     const list = (s: string) => [...s].map((id) => ({ id }));
     expect(ids(fuse(list("abc"), list("cd")))).toEqual(["c", "a", "b", "d"]);
     expect(ids(fuse(list("ab"), list("ba")))).toEqual(["a", "b"]);
+    // The first list can count for more, and then a word match alone comes after every match by meaning.
+    expect(ids(fuse(list("abc"), list("cd"), { weight: 5, k: 5 }))).toEqual(["a", "c", "b", "d"]);
+    expect(ids(fuse(list("ab"), list("cb"), { weight: 0.1 }))).toEqual(["b", "c", "a"]);
   });
 
   it("uses the vector as well when there is one", async () => {

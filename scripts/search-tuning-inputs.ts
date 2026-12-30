@@ -9,6 +9,11 @@ import type { EvalQuery } from "./search-eval-inputs";
  * searches, HELD_BACK_QUERIES and OWNER_QUERIES together. It ships only if recall@5 is higher there, or the same with a
  * higher MRR@5, and if recall@5 on the 100 old ones does not drop. Otherwise the search stays as it is.
  *
+ * Result (2026-12-30): weight 5 with k 5 was chosen, and the search stays as it is. On all 55 held-back searches recall@5
+ * went from 87.6% to 88.2%, a third of one search, but on the owner's own it fell from 77.8% to 77.1% and MRR@5 from 0.842 to
+ * 0.743: by meaning alone, abbreviations such as "ci cd" and "dsa" find nothing right. The held-back searches are used up
+ * by this, so another setting needs new ones.
+ *
  * The answers of all three lists were written from the titles and texts of the entries before any of the searches had
  * been run, and committed first. Never change one because of a result.
  *

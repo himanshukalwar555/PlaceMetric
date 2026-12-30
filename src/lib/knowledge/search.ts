@@ -24,7 +24,9 @@ export type SearchResult = { hits: Hit[]; mode: "hybrid" | "keywords" };
 /** How many results of each search are merged. */
 const CANDIDATES = 20;
 /** The usual constant of reciprocal rank fusion: a first place counts only a little more than a second. */
-const RRF_K = 60;
+export const RRF_K = 60;
+/** How much a place in the search by meaning counts against the same place in the search by words. More was tried: see scripts/search-tuning-inputs.ts. */
+export const VECTOR_WEIGHT = 1;
 /**
  * What the exact match of all skills in the query adds to the text rank, which is between 0 and 1. High enough that
  * "Learn C#" finds C# before a text that is called "Learn C++".
@@ -67,11 +69,11 @@ export async function searchKeywords(db: Database, options: SearchOptions): Prom
  * The nearest texts. The index first finds the 40 nearest of all and only then applies a filter, which could leave
  * almost nothing, so with a filter every distance is worked out. That is just as fast for some hundred texts.
  */
-export async function searchVectors(db: Database, vector: number[], model: string, options: SearchOptions): Promise<Hit[]> {
+export async function searchVectors(db: Database, vector: number[], model: string, options: SearchOptions): Promise<(Hit & { distance: number })[]> {
   const distance = cosineDistance(c.embedding, vector);
   const filtered = Boolean(options.role || options.kinds || options.mode);
   return db
-    .select(fields)
+    .select({ ...fields, distance: sql<number>`${distance}`.mapWith(Number) })
     .from(c)
     .innerJoin(i, eq(i.id, c.itemId))
     .where(and(eq(c.embeddingModel, model), ...filters(options)))
@@ -80,13 +82,13 @@ export async function searchVectors(db: Database, vector: number[], model: strin
     .limit(CANDIDATES);
 }
 
-/** Reciprocal rank fusion: adds up 1 / (60 + place) over the lists. The order of the first list decides a tie. */
-export function fuse<T extends { id: string }>(...lists: T[][]): T[] {
+/** Reciprocal rank fusion: adds up weight / (k + place) over the two lists. The order of the first list decides a tie. */
+export function fuse<T extends { id: string }>(vectors: T[], keywords: T[], { weight = VECTOR_WEIGHT, k = RRF_K } = {}): T[] {
   const found = new Map<string, { item: T; score: number }>();
-  for (const list of lists) {
+  for (const [list, counts] of [[vectors, weight], [keywords, 1]] as const) {
     list.forEach((item, place) => {
       const entry = found.get(item.id) ?? { item, score: 0 };
-      entry.score += 1 / (RRF_K + place + 1);
+      entry.score += counts / (k + place + 1);
       found.set(item.id, entry);
     });
   }
@@ -104,5 +106,5 @@ export async function searchKnowledge(db: Database, embedder: Embedder | null, o
   const [keywords, vectors] = await Promise.all([searchKeywords(db, { ...options, query }), nearest()]);
   // Empty when nothing is embedded yet, or everything with another model.
   const hybrid = Boolean(vectors?.length);
-  return { hits: (hybrid ? fuse(vectors!, keywords) : keywords).slice(0, options.limit ?? 5), mode: hybrid ? "hybrid" : "keywords" };
+  return { hits: (hybrid ? fuse<Hit>(vectors!, keywords) : keywords).slice(0, options.limit ?? 5), mode: hybrid ? "hybrid" : "keywords" };
 }
