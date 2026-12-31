@@ -19,6 +19,7 @@ import { DEFAULT_EMBEDDING_MODEL } from "../src/lib/env-schema";
 import { dedupeKey } from "../src/lib/jobs/dedupe";
 import { loadKnowledge } from "../src/lib/knowledge/load";
 import { syncKnowledge } from "../src/lib/knowledge/sync";
+import { oneAtATime } from "./one-at-a-time";
 import { ADMINS, APP, COACHING, DATABASE_PORT, MODEL_HEADLINE, OUTAGE, STAND_IN } from "./settings";
 
 async function startDatabase() {
@@ -47,7 +48,7 @@ async function startDatabase() {
     const failed = source === "lever" && hours === 5;
     return { source, status: failed ? "failed" as const : "ok" as const, startedAt: hoursAgo(hours), finishedAt: new Date(+hoursAgo(hours) + 20_000), queries: source === "jsearch" ? 2 : 15, fetched: 300, inserted: 4, updated: 120, error: failed ? "acme: http_500" : null };
   })));
-  await new PGLiteSocketServer({ db: client, port: DATABASE_PORT, host: "127.0.0.1", maxConnections: 20 }).start();
+  await new PGLiteSocketServer({ db: oneAtATime(client), port: DATABASE_PORT, host: "127.0.0.1", maxConnections: 20 }).start();
 }
 
 // ── Stand-ins ────────────────────────────────────────────────────────────────

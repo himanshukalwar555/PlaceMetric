@@ -9,9 +9,10 @@ test("jobs are filtered in the URL, opened, marked as applied and followed in th
   await expect(page.getByRole("heading", { name: "Data Analyst" })).toHaveCount(0);
   await fits(page);
 
-  const opened = context.waitForEvent("page");
+  // The address does not exist, and browsers differ in what they show for that, so this looks at where they were sent.
+  const opened = context.waitForEvent("request", (r) => r.url() === "https://careers.example/ledgerbird" && r.isNavigationRequest());
   await page.getByRole("link", { name: /Apply on Ledgerbird/ }).click();
-  await expect(await opened).toHaveURL("https://careers.example/ledgerbird");
+  await opened;
   await page.getByRole("button", { name: /Mark as applied/ }).click();
   await expect(page.getByText("Marked as applied")).toBeVisible();
 
