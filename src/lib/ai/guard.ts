@@ -15,20 +15,22 @@ export const ASKS_AGAIN: ReadonlySet<string> = new Set(["job_match"]);
 type Options<T> = Omit<Parameters<typeof generate<T>>[0], "prompt" | "schema" | "deadlineMs"> & {
   prompt: RedactedPrompt;
   schema: z.ZodType<T>;
+  /** Refuses an answer that does not say which lines are orders. */
+  ordersNeeded: boolean;
   /** The same prompt without the lines in `orders`, or null to keep the first answer. */
   rebuild(orders: string[]): RedactedPrompt | null;
 };
 
 const sent = (p: RedactedPrompt) => p.messages.map((m) => m.content).join("\n");
 
-export async function generateGuarded<T>({ prompt, schema, rebuild, ...rest }: Options<T>): ReturnType<typeof generate<T>> {
+export async function generateGuarded<T>({ prompt, schema, ordersNeeded, rebuild, ...rest }: Options<T>): ReturnType<typeof generate<T>> {
   if (!prompt.material) return generate({ ...rest, prompt, schema });
   const started = performance.now();
-  const first = await generate({ ...rest, prompt, schema: guarded(schema) });
+  const first = await generate({ ...rest, prompt, schema: guarded(schema, ordersNeeded) });
   if (!first) return null;
   const clean = (first.output.orders.length && rebuild(first.output.orders)) || prompt;
   // Nothing was cut out: the model named something that is not in the text, or far too much of it.
   if (sent(clean) === sent(prompt)) return { ...first, output: first.output.answer };
-  const second = await generate({ ...rest, prompt: clean, schema: guarded(schema), deadlineMs: CHAIN_DEADLINE_MS - (performance.now() - started) });
+  const second = await generate({ ...rest, prompt: clean, schema: guarded(schema, ordersNeeded), deadlineMs: CHAIN_DEADLINE_MS - (performance.now() - started) });
   return second && { ...second, output: second.output.answer };
 }

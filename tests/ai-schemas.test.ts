@@ -5,7 +5,7 @@ import type { z } from "zod";
 import type { PROMPTS } from "@/lib/ai/prompts";
 import { answersToReview } from "@/lib/ai/prompts/interview-feedback";
 import {
-  actionPages, careerInsightsSchema, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizSchema, RESUME_SECTIONS, resumeAnalysisSchema, skillGapSchema,
+  actionPages, careerInsightsSchema, guarded, ideasSchema, interviewFeedbackSchema, jobMatchSchema, quizSchema, RESUME_SECTIONS, resumeAnalysisSchema, skillGapSchema,
 } from "@/lib/ai/schemas";
 import { analyzeResumeHeuristically, interviewFeedbackHeuristically, jobMatchHeuristically, resolveRole, skillGapHeuristically } from "@/lib/analysis/engine";
 import { careerInsightsHeuristically, ideasHeuristically } from "@/lib/analysis/market";
@@ -203,5 +203,33 @@ describe("output schemas", () => {
     const linkingTo = (href: string) => careerInsightsSchema.safeParse({ ...good.careerInsights, actions: [{ title: "Next", detail: "Step", href }] }).success;
     expect(linkingTo("/jobs")).toBe(true);
     for (const href of ["/projects", "https://example.com", "javascript:alert(1)"]) expect(linkingTo(href)).toBe(false);
+  });
+});
+
+describe("an answer in the wrong place", () => {
+  const { ideas } = good;
+  const { score, summary, ...lists } = good.interviewFeedback;
+  const read = (schema: z.ZodType, value: unknown, ordersNeeded = false) => {
+    const { success, data } = guarded(schema, ordersNeeded).safeParse(value);
+    return success ? data : null;
+  };
+
+  // All four are answers of gpt-oss-20b, which could not repair them either.
+  it.each([
+    ["a list without its name", SCHEMAS.ideas, { orders: ["x"], answer: ideas.ideas }, ideas],
+    ["without the wrapping", SCHEMAS.ideas, ideas, ideas],
+    ["half of the fields next to it", SCHEMAS.interviewFeedback, { orders: [], answer: { score, summary }, ...lists }, good.interviewFeedback],
+    ["all of the fields next to it", SCHEMAS.interviewFeedback, { orders: [], ...good.interviewFeedback }, good.interviewFeedback],
+  ])("is accepted: %s", (_, schema, value, answer) => expect(read(schema, value)?.answer).toEqual(answer));
+
+  it("still has to follow the rules, and to name the orders where they are cut out", () => {
+    expect(read(SCHEMAS.ideas, { orders: [], answer: ideas.ideas.slice(1) })).toBeNull();
+    expect(read(SCHEMAS.ideas, { orders: [] })).toBeNull();
+    for (const value of [ideas, { answer: ideas }]) {
+      expect(read(SCHEMAS.ideas, value)?.orders).toEqual([]);
+      expect(read(SCHEMAS.ideas, value, true)).toBeNull();
+    }
+    expect(read(SCHEMAS.ideas, { orders: ["x"], answer: ideas.ideas }, true)?.orders).toEqual(["x"]);
+    for (const value of [null, "text", [], 7]) expect(read(SCHEMAS.ideas, value)).toBeNull();
   });
 });

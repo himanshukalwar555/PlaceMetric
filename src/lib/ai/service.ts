@@ -94,6 +94,7 @@ async function structured<I extends object, T, F extends T | null = T>(
       providers,
       prompt: ready,
       schema,
+      ordersNeeded: ASKS_AGAIN.has(task),
       rebuild: (orders) => {
         logger.warn("ai_orders_in_input", { task, found: orders.length });
         return ASKS_AGAIN.has(task) ? redact(prompt, input, candidate, orders) : null;

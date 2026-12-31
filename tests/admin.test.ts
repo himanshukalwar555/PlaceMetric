@@ -106,7 +106,8 @@ describe("job syncs", () => {
   });
 });
 
-describe("the page", () => {
+// The first test loads the whole page, which takes a while when other test files run next to it.
+describe("the page", { timeout: 30_000 }, () => {
   const page = async () => {
     const { default: AdminPage } = await import("@/app/(admin)/admin/page");
     return renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({ days: "90" }) }));

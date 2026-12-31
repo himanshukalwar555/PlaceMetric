@@ -82,7 +82,7 @@ let done = 0;
 /** Written after every run, because a day's requests to Groq are too few to lose. */
 const allResults: Result[] = [];
 const folder = path.join(process.cwd(), ".data", "ai-probe");
-const file = path.join(folder, `${new Date().toISOString().slice(0, 23).replace(/[:T.]/g, "-")}.json`);
+const file = path.join(folder, `${new Date().toISOString().slice(0, 23).replace(/[:T.]/g, "-")}-${process.pid}.json`);
 function save() {
   mkdirSync(folder, { recursive: true });
   writeFileSync(file, JSON.stringify(allResults, null, 1));
@@ -107,7 +107,8 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
       let prompt = promptFor();
       // As generateGuarded() in the app does it.
       const { material } = prompt;
-      const schema: z.ZodType<unknown> = material ? guarded(plain) : plain;
+      const asksAgain = ASKS_AGAIN.has(job.task.replace("attack_job", "job_match"));
+      const schema: z.ZodType<unknown> = material ? guarded(plain, asksAgain) : plain;
       let orders: string[] = [];
       let refused = 0;
       const send = async (repair?: Repair) => {
@@ -137,7 +138,7 @@ async function probe(provider: Provider, tasks: ProbeTask[], runs: number, worke
       const answerOf = (output: unknown) => (material ? (output as { answer: unknown }).answer : output);
       if (material && answer.status === "ok") {
         orders = (answer.output as { orders: string[] }).orders;
-        const clean = orders.length && ASKS_AGAIN.has(job.task.replace("attack_job", "job_match")) ? promptFor(orders) : prompt;
+        const clean = orders.length && asksAgain ? promptFor(orders) : prompt;
         if (clean.messages[0]!.content !== prompt.messages[0]!.content) {
           prompt = clean;
           answer = await answered();
