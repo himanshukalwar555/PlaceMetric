@@ -70,7 +70,7 @@ async function main() {
     );
     const { sources, recheck, cleanup, snapshot, vectors, errors } = await syncJobs(db, { jsearchKey: process.env.JSEARCH_API_KEY?.trim(), embedder });
     if (!embedder) errors.push("vectors: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are not set");
-    const done = cleanup ? `Cleanup: ${cleanup.closed} listings closed, ${cleanup.deleted} deleted, ${cleanup.llmCalls} AI call records and ${cleanup.counters} rate limit counters deleted.` : "Cleanup did not finish.";
+    const done = cleanup ? `Cleanup: ${cleanup.closed} listings closed, ${cleanup.deleted} deleted, ${cleanup.llmCalls} AI call records, ${cleanup.counters} rate limit counters and ${cleanup.conversations} coach conversations deleted.` : "Cleanup did not finish.";
     const checked = recheck ? `Recheck: ${recheck.closed} listings closed and ${recheck.salaries} salaries removed under the current rules.` : "Recheck did not finish.";
     const market = !snapshot ? "Market snapshot was not taken." : snapshot.rows ? `Market snapshot for the week of ${snapshot.week}: ${snapshot.openings} openings in ${snapshot.rows} rows.` : `Market snapshot for the week of ${snapshot.week}: nothing to add.`;
     const embedded = vectors ? `Vectors: ${vectors.embedded} new or changed listings embedded.` : "Vectors were not made.";

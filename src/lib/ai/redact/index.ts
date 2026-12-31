@@ -4,7 +4,7 @@
  * model without passing through here.
  */
 import type { ChatMessage } from "../../db/schema";
-import { hasMaterial, withoutOrders } from "../prompts/data";
+import { data, hasMaterial, TOOL_TAG, withoutOrders } from "../prompts/data";
 import type { Prompt } from "../prompts/types";
 import { redactAddresses } from "./addresses";
 import { redactContacts } from "./contacts";
@@ -19,11 +19,16 @@ export type RedactionCounts = Record<"name" | keyof typeof PLACEHOLDER | "person
 
 const redacted: unique symbol = Symbol("redacted");
 
+/** What a tool found, without personal details and between tags. Like a prompt, only this module can make one. */
+export type RedactedResult = { readonly text: string; readonly redactions: RedactionCounts; readonly [redacted]: true };
+
 /** A prompt with no personal details in it. Only redact() creates one: `redacted` is not exported, so nothing else type-checks. */
 export type RedactedPrompt = {
   readonly id: string;
   readonly version: number;
   readonly system: string;
+  /** For a coach turn, in which nothing may have been removed until a tool has found something. */
+  readonly systemWithNote: string;
   readonly messages: readonly ChatMessage[];
   /** There is text by other people in it, so the answer has to come in `guarded()`. */
   readonly material: boolean;
@@ -33,6 +38,10 @@ export type RedactedPrompt = {
   restore<T>(output: T): T;
   /** The same for streamed text, where a placeholder can arrive in pieces. */
   restoreStream(): { push(chunk: string): string; flush(): string };
+  /** Redacts one more text with the same placeholders, which restore() puts back too. */
+  redactMore(text: string): string;
+  /** Does the same for what a tool found, and marks it as material. */
+  toolResult(text: string): RedactedResult;
   readonly [redacted]: true;
 };
 
@@ -63,6 +72,9 @@ const count = (text: string, personal: number): RedactionCounts => {
   const placeholders = Object.entries(PLACEHOLDER).map(([kind, placeholder]) => [kind, text.split(placeholder).length - 1]);
   return { name: text.match(/\[CANDIDATE(?:_\d+)?\]/g)?.length ?? 0, ...(Object.fromEntries(placeholders) as Record<keyof typeof PLACEHOLDER, number>), personal };
 };
+
+export const anyRemoved = (counts: RedactionCounts) => Object.values(counts).some(Boolean);
+export const addCounts = (a: RedactionCounts, b: RedactionCounts) => Object.fromEntries(Object.entries(a).map(([kind, n]) => [kind, n + b[kind as keyof RedactionCounts]])) as RedactionCounts;
 
 /** Applies `fn` to every string in a value, however deeply nested. */
 function mapStrings<T>(value: T, fn: (s: string) => string): T {
@@ -117,16 +129,23 @@ export function redact<I extends object>(prompt: Prompt<I>, input: I, candidate:
 
   const built = prompt.build(sections ? { ...safe, resumeText: sections.text } : safe);
   const redactions = count([built.system, ...built.messages.map((m) => m.content)].join("\n"), sections?.dropped ?? 0);
-  const anything = Object.values(redactions).some(Boolean);
+  const systemWithNote = `${built.system}\n\n${PLACEHOLDER_NOTE}`;
+  const redactMore = (text: string) => redactNames(redactDetails(text), names);
   return {
     id: prompt.id,
     version: prompt.version,
-    system: anything ? `${built.system}\n\n${PLACEHOLDER_NOTE}` : built.system,
+    system: anyRemoved(redactions) ? systemWithNote : built.system,
+    systemWithNote,
     messages: built.messages,
     material: hasMaterial(built.messages[0]?.content ?? ""),
     redactions,
     restore: (output) => mapStrings(output, (s) => restoreNames(s, names)),
     restoreStream: () => streamRestorer(names),
+    redactMore,
+    toolResult: (result) => {
+      const text = data(TOOL_TAG, redactMore(result));
+      return { text, redactions: count(text, 0), [redacted]: true };
+    },
     [redacted]: true,
   };
 }

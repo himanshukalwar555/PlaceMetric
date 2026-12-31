@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { bigint, boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, real, text, timestamp, unique, uuid, varchar, vector } from "drizzle-orm/pg-core";
 import type { RedactionCounts } from "../ai/redact";
 import type { CareerInsights, InterviewFeedback, ProjectIdea, QuizQuestion, ResumeAnalysis, SavedJobMatch, SavedSkillGap } from "../ai/schemas";
+import type { SavedSource } from "../coach/sources";
 import type { Guide, Question, Resource } from "../knowledge/schema";
 import type { LOCATION_OPTIONS } from "../profile/rules";
 
@@ -446,6 +447,8 @@ export const llmCalls = pgTable(
     model: varchar("model", { length: 120 }),
     /** 2 is the repair of an output that did not fit the schema. */
     attempt: integer("attempt").notNull(),
+    /** Which step of a coach turn it was for, from 1. Null for everything else, which has only one. */
+    step: integer("step"),
     status: llmCallStatus("status").notNull(),
     /** A short code such as `http_503` or `schema_mismatch`, never an error message: those can quote the output. */
     errorCode: varchar("error_code", { length: 60 }),
@@ -530,6 +533,62 @@ export const resumeEmbeddings = pgTable("resume_embeddings", {
   embeddingModel: varchar("embedding_model", { length: 120 }).notNull(),
   ...timestamps,
 });
+
+/** A chat with the career coach. Deleted 180 days after the last message, see `deleteStaleConversations()`. */
+export const coachConversations = pgTable(
+  "coach_conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** The start of the first message. */
+    title: varchar("title", { length: 80 }).notNull(),
+    ...timestamps,
+    /** The time of the last message. */
+    updatedAt,
+  },
+  (t) => [index("coach_conversations_user_idx").on(t.userId, t.updatedAt), index("coach_conversations_updated_idx").on(t.updatedAt)],
+);
+
+export const coachRole = pgEnum("coach_role", ["user", "assistant"]);
+
+export const coachMessages = pgTable(
+  "coach_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id").notNull().references(() => coachConversations.id, { onDelete: "cascade" }),
+    role: coachRole("role").notNull(),
+    /** As the person saw it. Citations are written [K1] or [J1]. */
+    content: text("content").notNull(),
+    /** What the citations in `content` stand for. Titles and links are looked up when it is shown. */
+    sources: jsonb("sources").$type<SavedSource[]>().default([]).notNull(),
+    /** Null for what the person wrote. */
+    provider: varchar("provider", { length: 32 }),
+    /** The one in `llm_calls`, whose rows are deleted earlier. */
+    requestId: uuid("request_id"),
+    ...timestamps,
+  },
+  (t) => [index("coach_messages_conversation_idx").on(t.conversationId, t.createdAt)],
+);
+
+export const goalStatus = pgEnum("goal_status", ["proposed", "active"]);
+
+/** Goals that the coach suggested. One is `proposed` until the person confirms it: the coach itself can do no more than that. */
+export const learningGoals = pgTable(
+  "learning_goals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    /** Null once the conversation is deleted. Goals that were never confirmed are deleted with it. */
+    conversationId: uuid("conversation_id").references(() => coachConversations.id, { onDelete: "set null" }),
+    status: goalStatus("status").default("proposed").notNull(),
+    title: varchar("title", { length: 120 }).notNull(),
+    why: varchar("why", { length: 300 }).notNull(),
+    weeks: integer("weeks").notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("learning_goals_user_idx").on(t.userId, t.status), index("learning_goals_conversation_idx").on(t.conversationId)],
+);
 
 export type User = typeof user.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;

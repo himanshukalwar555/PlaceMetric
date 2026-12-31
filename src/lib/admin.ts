@@ -11,6 +11,7 @@ import { BOARD_SOURCES } from "./jobs/boards";
 export const RANGES = [1, 7, 30, 90] as const;
 /** Groq's free plan, for each model and for the whole app. */
 export const GROQ_DAILY_REQUESTS = 100;
+export const GROQ_DAILY_TOKENS = 200_000;
 /** Two syncs a day are planned, and GitHub can start one hours late. */
 export const SYNC_OVERDUE_HOURS = 24;
 const LAST_RUNS = 24;

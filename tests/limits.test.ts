@@ -172,13 +172,30 @@ describe("limits in the routes", { timeout: 30_000 }, () => {
     expect(await db.select().from(schema.llmCalls).where(eq(schema.llmCalls.userId, userId))).toHaveLength(0);
   });
 
+  it("allows 3 messages to the coach a minute and 10 a day, apart from the other AI requests", async () => {
+    await instance();
+    const { coachQuota } = await import("@/lib/guards");
+    const { id } = session.user;
+    for (let i = 0; i < 3; i++) await coachQuota(id);
+    await expect(coachQuota(id)).rejects.toMatchObject({ status: 429, message: expect.stringContaining("3 messages to the coach a minute") });
+    // The refused one does not count towards the day.
+    for (let i = 3; i < 10; i++) {
+      await age(`coach:minute:${id}`, 60);
+      await coachQuota(id);
+    }
+    await age(`coach:minute:${id}`, 60);
+    await expect(coachQuota(id)).rejects.toMatchObject({ status: 429, message: expect.stringContaining("10 messages to the coach a day") });
+    expect(await counter(`ai:day:${id}`)).toBeUndefined();
+  });
+
   it("deletes a person's counters with their account", async () => {
     const { ideas, support } = await instance();
     await ideas();
     await support();
+    await (await import("@/lib/guards")).coachQuota(session.user.id);
     await countRequest(db, LIMITS.support("someone-else"));
     const mine = () => db.select().from(t).where(like(t.key, `%${session.user.id}`));
-    expect(await mine()).toHaveLength(3);
+    expect(await mine()).toHaveLength(5);
     const account = await import("@/app/api/account/profile/route");
     expect((await account.DELETE(new Request("http://localhost/api", { method: "DELETE" }), undefined)).status).toBe(200);
     expect(await mine()).toHaveLength(0);

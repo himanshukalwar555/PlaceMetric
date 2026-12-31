@@ -9,6 +9,7 @@ import { ROLES } from "../analysis/taxonomy";
 import type { Embedder } from "../ai/embeddings";
 import type { Database } from "../db";
 import { jobApplications, jobs, jobSyncRuns, llmCalls, profiles } from "../db/schema";
+import { deleteStaleConversations } from "../coach/store";
 import { deleteOldCounters } from "../limits";
 import { LOCATION_OPTIONS } from "../profile/rules";
 import { BOARDS, BOARD_SOURCES, type Board } from "./boards";
@@ -156,7 +157,7 @@ async function deleteOldJobs(db: Database) {
   });
 }
 
-export type Cleanup = { closed: number; deleted: number; llmCalls: number; counters: number };
+export type Cleanup = { closed: number; deleted: number; llmCalls: number; counters: number; conversations: number };
 
 export async function cleanUp(db: Database): Promise<Cleanup> {
   const closed = await db
@@ -166,7 +167,7 @@ export async function cleanUp(db: Database): Promise<Cleanup> {
     .returning({ id: jobs.id });
   const deleted = await deleteOldJobs(db);
   const calls = await db.delete(llmCalls).where(lt(llmCalls.createdAt, daysAgo(KEEP_LLM_CALLS_DAYS))).returning({ id: llmCalls.id });
-  return { closed: closed.length, deleted, llmCalls: calls.length, counters: await deleteOldCounters(db) };
+  return { closed: closed.length, deleted, llmCalls: calls.length, counters: await deleteOldCounters(db), conversations: await deleteStaleConversations(db) };
 }
 
 // ── The run ──────────────────────────────────────────────────────────────────

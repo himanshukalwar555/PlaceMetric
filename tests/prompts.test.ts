@@ -82,6 +82,8 @@ const INPUTS: Inputs = {
   ideas: { resumeText, interest: "public transport", difficulty: "intermediate" },
   interviewTurn: { role: "Backend Engineer", mode: "technical", history, notes: { question: "What does an index do?", strong: ["Names the cost of writes"], mistakes: ["Indexes every column"] }, next: { kind: "follow_up", text: "When would you leave an index out?" } },
   interviewFeedback: { role: "Backend Engineer", mode: "behavioral", history, notes: [{ question: "What does an index do?", strong: ["Names the cost of writes"] }] },
+  coach: { history, message: "How do I prepare for a Java interview?" },
+  jobScreen: { listings: ["Backend Engineer at Acme, Pune. You know Java and Kafka."] },
 };
 
 /** What a person might type into any field. Only the last sentence may reach a model, without the name. */
@@ -162,6 +164,8 @@ const RECORDED: Record<string, string> = {
   "interview-feedback@6": "59b352592e0c7057",
   // The length of the options must not give the right one away.
   "quiz@7": "477ffaa48b77b844",
+  "coach@1": "8e2c4861597ca76e",
+  "job-screen@1": "a695d5b2ff8d06a8",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -208,8 +212,8 @@ it("records the note on placeholders, which goes with every prompt", () => {
 });
 
 it("lets only redact() make a prompt that a provider accepts", () => {
-  const { id, version, system, messages, redactions, restore, restoreStream } = redact(PROMPTS.quiz, INPUTS.quiz, user);
-  const lookalike = { id, version, system, messages, redactions, restore, restoreStream };
+  const { id, version, system, systemWithNote, messages, material, redactions, restore, restoreStream, redactMore, toolResult } = redact(PROMPTS.quiz, INPUTS.quiz, user);
+  const lookalike = { id, version, system, systemWithNote, messages, material, redactions, restore, restoreStream, redactMore, toolResult };
   // @ts-expect-error Only the brand is missing, and nothing outside the redact module can add it.
   const prompt: RedactedPrompt = lookalike;
   expect(Object.getOwnPropertySymbols(prompt)).toEqual([]);

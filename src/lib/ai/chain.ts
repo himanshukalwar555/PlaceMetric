@@ -2,7 +2,7 @@
  * Asks the providers in order until one gives a usable answer. Returns null when none does, and the caller then uses
  * the offline engine. Providers accept only a RedactedPrompt, which only redact() can make.
  */
-import { asSchema, generateText, Output, streamText } from "ai";
+import { asSchema, generateText, Output, streamText, type ModelMessage } from "ai";
 import type { z } from "zod";
 import type { AIProviderName } from "../env-schema";
 import { classify, type CallStatus } from "./failure";
@@ -35,13 +35,13 @@ type Request = {
  */
 export const CHAIN_DEADLINE_MS = 45_000;
 /** With less time than this left, another attempt would only delay the offline engine. */
-const SHORTEST_ATTEMPT_MS = 3_000;
+export const SHORTEST_ATTEMPT_MS = 3_000;
 /** How long a streamed reply may take to start, and then to continue. */
 const FIRST_TOKEN_MS = 10_000;
 const STALL_MS = 10_000;
 
 /** In whole milliseconds, because AbortSignal.timeout() throws on a fraction. */
-const timeLeft = (deadline: number) => Math.floor(deadline - performance.now());
+export const timeLeft = (deadline: number) => Math.floor(deadline - performance.now());
 
 export type Repair = { output: string; problems: string };
 type Usage = { inputTokens?: number; outputTokens?: number };
@@ -118,6 +118,63 @@ export async function generate<T>({ providers, prompt, schema, onAttempt, deadli
   return null;
 }
 
+/** A tool that the model wants to use. Nothing in it has been checked. */
+export type ToolCall = { id: string; name: string; input: unknown };
+type StreamRequest = Pick<Parameters<typeof streamText>[0], "tools" | "toolChoice"> & {
+  system: string;
+  messages: ModelMessage[];
+  /** For the whole reply. */
+  leftMs: number;
+  /** With tools, a model that thinks or calls one has started as well. */
+  startsWith: "text" | "anything";
+  onText(text: string): void;
+};
+type Streamed = { calls: ToolCall[]; usage?: Usage; latencyMs: number; failure: { status: CallStatus; code: string } | null };
+
+/** One streamed request to one model. Never throws. */
+export async function streamOnce(provider: Provider, { system, messages, tools, toolChoice, leftMs, startsWith, onText }: StreamRequest): Promise<Streamed> {
+  const started = performance.now();
+  // The SDK's own first-chunk timeout does not cover a provider that never answers the request.
+  const tooSlow = new AbortController();
+  const waiting = setTimeout(() => tooSlow.abort(new DOMException("No text yet", "TimeoutError")), Math.min(FIRST_TOKEN_MS, leftMs));
+  const calls: ToolCall[] = [];
+  let usage: Usage | undefined;
+  let failure: Streamed["failure"] = null;
+  try {
+    const result = streamText({
+      model: provider.model,
+      instructions: system,
+      messages,
+      tools,
+      toolChoice,
+      maxOutputTokens: provider.maxOutputTokens,
+      providerOptions: provider.options,
+      maxRetries: 0,
+      abortSignal: AbortSignal.any([tooSlow.signal, AbortSignal.timeout(leftMs)]),
+      timeout: { chunkMs: STALL_MS },
+      // Without this the SDK prints the error to the console, and with it the whole prompt.
+      onError: () => {},
+    });
+    for await (const part of result.stream) {
+      if (part.type === "text-delta") {
+        // Some models open with a line break, which is not yet a reply.
+        if (part.text.trim()) clearTimeout(waiting);
+        onText(part.text);
+      } else if (part.type === "reasoning-delta" || part.type === "tool-input-start") {
+        if (startsWith === "anything") clearTimeout(waiting);
+      } else if (part.type === "tool-call") calls.push({ id: part.toolCallId, name: part.toolName, input: part.input });
+      else if (part.type === "finish") usage = part.totalUsage;
+      else if (part.type === "error") throw part.error;
+      else if (part.type === "abort") throw new DOMException("Aborted", "TimeoutError");
+    }
+  } catch (err) {
+    failure = classify(err);
+  } finally {
+    clearTimeout(waiting);
+  }
+  return { calls, usage, failure, latencyMs: Math.round(performance.now() - started) };
+}
+
 /**
  * Streams plain text to `send`, with the candidate's name put back. The next provider is tried only while nothing has
  * been sent: after that a reply that breaks off stays as it is, because starting again would repeat it.
@@ -127,57 +184,31 @@ export async function stream({ providers, prompt, onAttempt, send, deadlineMs = 
   for (const provider of providers) {
     const left = timeLeft(deadline);
     if (left < SHORTEST_ATTEMPT_MS) return null;
-    const started = performance.now();
     const restored = prompt.restoreStream();
     let sent = false;
     const pass = (text: string) => {
-      // Some models open with a line break, which is not yet a reply.
       const out = sent ? text : text.trimStart();
       if (!out) return;
       sent = true;
-      clearTimeout(waiting);
       send(out);
     };
-    // The SDK's own first-chunk timeout does not cover a provider that never answers the request.
-    const tooSlow = new AbortController();
-    const waiting = setTimeout(() => tooSlow.abort(new DOMException("No text yet", "TimeoutError")), Math.min(FIRST_TOKEN_MS, left));
-    let usage: Usage | undefined;
-    let failure: { status: CallStatus; code: string } | null = null;
-    try {
-      const result = streamText({
-        model: provider.model,
-        instructions: prompt.system,
-        messages: [...prompt.messages],
-        maxOutputTokens: provider.maxOutputTokens,
-        providerOptions: provider.options,
-        maxRetries: 0,
-        abortSignal: AbortSignal.any([tooSlow.signal, AbortSignal.timeout(left)]),
-        timeout: { chunkMs: STALL_MS },
-        // Without this the SDK prints the error to the console, and with it the whole prompt.
-        onError: () => {},
-      });
-      for await (const part of result.stream) {
-        if (part.type === "text-delta") pass(restored.push(part.text));
-        else if (part.type === "finish") usage = part.totalUsage;
-        else if (part.type === "error") throw part.error;
-        else if (part.type === "abort") throw new DOMException("Aborted", "TimeoutError");
-      }
-      pass(restored.flush());
-      if (!sent) failure = { status: "invalid_output", code: "empty" };
-    } catch (err) {
-      failure = classify(err);
-      // What was held back in case it was a placeholder is still part of the reply.
-      if (sent) pass(restored.flush());
-    } finally {
-      clearTimeout(waiting);
-    }
-    onAttempt(report(provider, 1, failure?.status ?? "ok", failure?.code ?? null, Math.round(performance.now() - started), usage));
+    const { failure, usage, latencyMs } = await streamOnce(provider, {
+      system: prompt.system,
+      messages: [...prompt.messages],
+      leftMs: left,
+      startsWith: "text",
+      onText: (text) => pass(restored.push(text)),
+    });
+    // What was held back in case it was a placeholder is still part of the reply, also of one that broke off.
+    if (sent || !failure) pass(restored.flush());
+    const ended = failure ?? (sent ? null : { status: "invalid_output" as const, code: "empty" });
+    onAttempt(report(provider, 1, ended?.status ?? "ok", ended?.code ?? null, latencyMs, usage));
     if (sent) return provider.name;
   }
   return null;
 }
 
-const report = (provider: Provider, attempt: 1 | 2, status: CallStatus, errorCode: string | null, latencyMs: number, usage?: Usage): Attempt => ({
+export const report = (provider: Provider, attempt: 1 | 2, status: CallStatus, errorCode: string | null, latencyMs: number, usage?: Usage): Attempt => ({
   provider: provider.name,
   model: provider.modelId,
   attempt,

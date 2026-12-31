@@ -268,7 +268,7 @@ describe("AI service", { timeout: 30_000 }, () => {
     expect(new Set(saved.map((r) => r.requestId)).size).toBe(1);
     expect(saved.find((r) => r.provider === "groq-secondary")).toEqual({
       id: expect.any(String), userId, requestId: expect.any(String), createdAt: expect.any(Date), latencyMs: expect.any(Number),
-      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 5, provider: "groq-secondary", model: "vendor/second", attempt: 1, status: "ok", errorCode: null,
+      task: "resume_analysis", promptId: "resume-analysis", promptVersion: 5, provider: "groq-secondary", model: "vendor/second", step: null, attempt: 1, status: "ok", errorCode: null,
       inputTokens: 100, outputTokens: 20,
       redactions: { name: expect.any(Number), email: 1, phone: 1, address: 0, linkedin: 1, github: 0, link: 0, birthDate: 0, relative: 0, idNumber: 0, personal: 0 },
     });
@@ -281,7 +281,7 @@ describe("AI service", { timeout: 30_000 }, () => {
   it("has no column that could hold a prompt or an output", () => {
     // Adding one here is a decision about people's data: see the comment on the table.
     expect(Object.keys(getTableColumns(schema.llmCalls)).sort()).toEqual(
-      ["attempt", "createdAt", "errorCode", "id", "inputTokens", "latencyMs", "model", "outputTokens", "promptId", "promptVersion", "provider", "redactions", "requestId", "status", "task", "userId"],
+      ["attempt", "createdAt", "errorCode", "id", "inputTokens", "latencyMs", "model", "outputTokens", "promptId", "promptVersion", "provider", "redactions", "requestId", "status", "step", "task", "userId"],
     );
   });
 

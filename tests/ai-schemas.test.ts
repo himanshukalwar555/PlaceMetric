@@ -20,7 +20,8 @@ const interview = (answers: string[]) => answers.flatMap((content) => [{ role: "
 /** What the reports may cite, as R1 to R3. */
 const OFFERED = [{ skills: ["Docker"] }, { skills: ["Kafka"] }, { skills: ["SQL"] }];
 
-type Task = Exclude<keyof typeof PROMPTS, "interviewTurn">;
+/** Without those that write plain text, and the one that only names orders, which has no rules. */
+type Task = Exclude<keyof typeof PROMPTS, "interviewTurn" | "coach" | "jobScreen">;
 
 /** For every prompt with a structured output: one without an entry here fails the typecheck. */
 const SCHEMAS: Record<Task, z.ZodType> = {

@@ -12,6 +12,8 @@ export type Limit = { key: string; max: number; seconds: number; what: string };
 export const LIMITS = {
   aiMinute: (userId: string, max: number): Limit => ({ key: `ai:minute:${userId}`, max, seconds: MINUTE, what: "AI requests a minute" }),
   aiDay: (userId: string, max: number): Limit => ({ key: `ai:day:${userId}`, max, seconds: DAY, what: "AI requests a day" }),
+  coachMinute: (userId: string): Limit => ({ key: `coach:minute:${userId}`, max: 3, seconds: MINUTE, what: "messages to the coach a minute" }),
+  coachDay: (userId: string): Limit => ({ key: `coach:day:${userId}`, max: 10, seconds: DAY, what: "messages to the coach a day" }),
   support: (userId: string): Limit => ({ key: `support:${userId}`, max: 3, seconds: MINUTE, what: "messages a minute" }),
 };
 
@@ -44,7 +46,7 @@ export function limitMessage({ max, what }: Limit, retryAfter: number) {
 
 /** The keys hold the user's id but have no foreign key, so deleting an account calls this. */
 export async function deleteUserCounters(db: Pick<Database, "delete">, userId: string) {
-  await db.delete(t).where(inArray(t.key, [LIMITS.aiMinute(userId, 0).key, LIMITS.aiDay(userId, 0).key, LIMITS.support(userId).key]));
+  await db.delete(t).where(inArray(t.key, [LIMITS.aiMinute(userId, 0), LIMITS.aiDay(userId, 0), LIMITS.coachMinute(userId), LIMITS.coachDay(userId), LIMITS.support(userId)].map((l) => l.key)));
 }
 
 /** Deletes counters whose window ended long ago (the longest is a day) and returns how many. For the scheduled sync. */

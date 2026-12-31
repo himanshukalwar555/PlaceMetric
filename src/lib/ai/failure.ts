@@ -34,6 +34,8 @@ function classifyHttp(status: number, body: ErrorBody["error"]): Failure {
   if (code === "json_validate_failed") {
     return { status: "invalid_output", code, text: typeof body?.failed_generation === "string" ? body.failed_generation : undefined };
   }
+  // The same for a tool that we did not offer, or that it called when it should answer.
+  if (code === "tool_use_failed") return { status: "invalid_output", code };
   if (status === 404 || status === 410 || code === "model_not_found" || code === "model_decommissioned") return { status: "model_gone", code: `http_${status}` };
   // Groq answers 413 with this code when one request alone is over the tokens allowed in a minute.
   if (status === 429 || code === "rate_limit_exceeded") return { status: "rate_limited", code: `http_${status}` };
@@ -58,6 +60,7 @@ export function classify(err: unknown): Failure {
     return err.statusCode ? classifyHttp(err.statusCode, { code: err.code }) : { status: "error", code: safeCode(err.code) ?? "stream" };
   }
   const name = err instanceof Error || err instanceof DOMException ? err.name : undefined;
+  if (name === "AI_ToolChoiceViolationError") return { status: "invalid_output", code: "tool_not_allowed" };
   if (name === "TimeoutError" || name === "AbortError") return { status: "timeout", code: "timeout" };
   return { status: "error", code: safeCode(name) ?? "unknown" };
 }

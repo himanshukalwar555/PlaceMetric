@@ -22,7 +22,7 @@ import type { ChatMessage, Profile } from "../db/schema";
 import type { AIProviderName } from "../env-schema";
 import { resourcesFor } from "../knowledge/context";
 import type { Resource } from "../knowledge/schema";
-import { callLog, withoutGoneModels } from "./calls";
+import { callLog, offlineRow, withoutGoneModels } from "./calls";
 import { stream } from "./chain";
 import { ASKS_AGAIN, generateGuarded } from "./guard";
 import { PROMPTS } from "./prompts";
@@ -70,8 +70,6 @@ function prepare<I extends object>(task: string, prompt: Prompt<I>, input: I, ca
     return null;
   }
 }
-
-const offlineRow = (started: number) => ({ provider: "offline", model: null, attempt: 1, status: "ok", errorCode: null, latencyMs: Math.round(performance.now() - started), inputTokens: null, outputTokens: null }) as const;
 
 /**
  * Runs a task on the provider chain, or on the deterministic engine when no provider gives a usable answer,

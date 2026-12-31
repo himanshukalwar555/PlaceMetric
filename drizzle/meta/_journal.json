@@ -120,6 +120,13 @@
       "when": 1798531775405,
       "tag": "0016_match_embeddings",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798703135255,
+      "tag": "0017_career_coach",
+      "breakpoints": true
     }
   ]
 }

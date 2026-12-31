@@ -17,6 +17,12 @@ export async function aiQuota(userId: string) {
   await enforce(LIMITS.aiDay(userId, env.AI_DAILY_LIMIT));
 }
 
+/** One message to the coach takes up to 7 requests, so it has limits of its own. */
+export async function coachQuota(userId: string) {
+  await enforce(LIMITS.coachMinute(userId));
+  await enforce(LIMITS.coachDay(userId));
+}
+
 export const supportQuota = (userId: string) => enforce(LIMITS.support(userId));
 
 export async function requireResume(userId: string) {

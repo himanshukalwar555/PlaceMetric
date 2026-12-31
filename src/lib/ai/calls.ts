@@ -6,7 +6,10 @@ import type { Attempt } from "./chain";
 import type { Provider } from "./providers";
 import type { RedactionCounts } from "./redact";
 
-type Row = Omit<Attempt, "provider" | "model"> & { provider: Attempt["provider"] | "offline"; model: string | null };
+type Row = Omit<Attempt, "provider" | "model"> & { provider: Attempt["provider"] | "offline"; model: string | null; /** Of a coach turn. */ step?: number };
+
+/** The row for an answer of the offline engine. */
+export const offlineRow = (started: number) => ({ provider: "offline", model: null, attempt: 1, status: "ok", errorCode: null, latencyMs: Math.round(performance.now() - started), inputTokens: null, outputTokens: null }) as const;
 
 /** Saves one row in `llm_calls` for every attempt at one request. Logging never makes a request fail. */
 export function callLog(task: string, prompt: { id: string; version: number }, userId: string) {
@@ -23,10 +26,11 @@ export function callLog(task: string, prompt: { id: string; version: number }, u
   };
 
   return {
+    requestId,
     add(row: Row, redactions: RedactionCounts | null = null) {
-      const { provider, model, attempt, status, errorCode, latencyMs } = row;
+      const { provider, model, attempt, step, status, errorCode, latencyMs } = row;
       const log = status === "ok" ? logger.info : status === "model_gone" ? logger.error : logger.warn;
-      log(status === "model_gone" ? "ai_model_gone" : "ai_call", { requestId, task, provider, model, attempt, status, errorCode, latencyMs });
+      log(status === "model_gone" ? "ai_model_gone" : "ai_call", { requestId, task, provider, model, attempt, step, status, errorCode, latencyMs });
       writes.push(save(row, redactions));
     },
     /** Wait for this before the response ends: a serverless function may stop right after it. */
