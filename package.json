@@ -17,6 +17,7 @@
     "ai:probe": "tsx scripts/ai-probe.ts",
     "evals:record": "tsx scripts/evals-record.ts",
     "evals:live": "tsx scripts/evals-live.ts",
+    "coach:eval": "node --conditions=react-server --import tsx scripts/coach-eval.ts",
     "embed:probe": "tsx scripts/embed-probe.ts",
     "knowledge:check": "tsx scripts/check-knowledge.ts",
     "knowledge:sync": "tsx scripts/sync-knowledge.ts",

@@ -59,6 +59,9 @@ const INPUTS = {
 } as const;
 export type ToolName = keyof typeof INPUTS;
 
+/** For `coach:eval`, which starts again when they change. */
+export const coachToolInputs: Record<string, z.ZodType> = INPUTS;
+
 const DESCRIPTIONS: Record<ToolName, string> = {
   get_profile: "The person's status, experience, target roles and preferred cities",
   get_resume_report: "The latest analysis of their resume: scores, strengths and what to improve",
