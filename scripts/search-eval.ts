@@ -3,11 +3,14 @@
  * keyword, by vector and with both. About half a minute.
  *
  * Reads DATABASE_URL_DIRECT in a read-only session, so the tables must hold the present files (npm run knowledge:sync),
- * and embeds 100 short invented queries. Writes to .data/search-eval.
+ * and embeds 100 short invented queries. Writes to .data/search-eval. With --check, as in CI, it fails when the hybrid
+ * search finds clearly less than evals/baselines.json says.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { searchKeywords, searchKnowledge, searchVectors } from "../src/lib/knowledge/search";
+import baselines from "../evals/baselines.json";
+import { addToRunReport } from "./eval-checks";
 import { EVAL_QUERIES, type EvalQuery } from "./search-eval-inputs";
 import { mean, percent, recall, reciprocal, stop, table, withSearch } from "./search-metrics";
 
@@ -33,6 +36,9 @@ function report(rows: Row[]) {
   ].join("\n\n");
 }
 
+/** Two queries of 100. The vectors come from a service, and its answers may move a little. */
+const MARGIN = 0.02;
+
 async function main() {
   await withSearch(async ({ db, embedder, model, chunks, each }) => {
     const ids = (hits: { id: string }[]) => hits.map((h) => h.id);
@@ -52,6 +58,11 @@ async function main() {
     const file = join(out, `results-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.md`);
     writeFileSync(file, `${text}\n`);
     console.log(`\nWritten to ${file}`);
+    await addToRunReport(`### Search of the knowledge base\n\n${text}`);
+    const hybrid = mean(rows.map((r) => recall(r.found.hybrid, r, 5)));
+    if (process.argv.includes("--check") && hybrid < baselines.hybridRecallAt5 - MARGIN) {
+      throw new Error(`The hybrid search has a recall@5 of ${percent(hybrid)}, and its baseline is ${percent(baselines.hybridRecallAt5)}.`);
+    }
   });
 }
 

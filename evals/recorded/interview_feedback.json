@@ -1,0 +1,258 @@
+{
+ "prompt": "interview-feedback",
+ "version": 6,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "score": 78,
+    "summary": "The candidate shows solid practical experience, especially in debugging production issues and making sensible trade‑offs. However, their testing strategy answer lacked depth, and they did not articulate a clear decision‑making framework. Overall, they are a good fit for a Backend Engineer role but would benefit from stronger articulation of testing philosophy.",
+    "strengths": [
+     "Clear, concrete example of debugging a production failure and applying a fix.",
+     "Demonstrates ability to choose appropriate caching technology based on latency and data freshness requirements.",
+     "Understands HTTP semantics and idempotency (as reflected in the notes)."
+    ],
+    "improvements": [
+     "Explain the criteria used to decide test levels (unit vs integration vs E2E).",
+     "Mention how the debug fix was validated (e.g., monitoring, rollback safety).",
+     "Provide a more structured testing pyramid or risk‑based approach."
+    ],
+    "answerReviews": [
+     {
+      "question": "Walk me through how you'd debug a feature that works locally but fails in production.",
+      "rating": 5,
+      "note": "Candidate gave a concrete real‑world incident, identified root cause (connection pool size), described the fix, and highlighted monitoring. Only minor missing detail was explicit validation steps."
+     },
+     {
+      "question": "How do you decide what to test, and at which level?",
+      "rating": 2,
+      "note": "Answer was too brief; candidate mentioned unit and integration tests but did not explain the decision criteria, risk assessment, or coverage considerations."
+     },
+     {
+      "question": "Explain a technical trade‑off you made recently.",
+      "rating": 4,
+      "note": "Candidate articulated the trade‑off (adding Redis vs building an index), justified it with performance numbers, and reflected on a possible alternative. Could improve by mentioning cost, operational overhead, and how the decision was communicated to stakeholders."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "score": 55,
+    "summary": "The candidate gave a concise, data‑driven example for the disagreement question, covering the situation, other’s view, their own action and outcome, but omitted reflection on learning. For the deadline‑risk question, they provided no concrete example, which signals a lack of preparedness for behavioral questions.",
+    "strengths": [
+     "Provided a real scenario with measurable data for the disagreement question.",
+     "Clear, factual description of the conflict resolution outcome."
+    ],
+    "improvements": [
+     "Add personal reflection: what was learned and how it would be applied in future conflicts.",
+     "Prepare a specific deadline‑risk story that includes risk identification, actions taken, and results.",
+     "Structure answers using the STAR method for consistency."
+    ],
+    "answerReviews": [
+     {
+      "question": "Describe a time you disagreed with a teammate. How did you resolve it?",
+      "rating": 4,
+      "note": "Covers situation, other’s view, candidate’s data‑backed action and positive outcome. Missing explicit learning statement."
+     },
+     {
+      "question": "Tell me about a deadline you were at risk of missing. What did you do?",
+      "rating": 1,
+      "note": "No specific example provided; answer appears evasive and does not demonstrate competency."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "score": 78,
+    "summary": "The candidate gave a solid answer, correctly starting with business requirements, proposing an active‑passive warm standby across regions, and mentioning replication, DNS‑based failover, and regular drills. The response shows good awareness of trade‑offs and operational practice, though it could be deeper on data consistency, automated failover, and cost considerations.",
+    "strengths": [
+     "Begins with clarifying RTO/RPO expectations",
+     "Proposes a warm standby with asynchronous replication",
+     "Mentions DNS health checks for traffic routing",
+     "Highlights the importance of regular disaster‑recovery drills"
+    ],
+    "improvements": [
+     "Explain how data consistency is ensured with async replication",
+     "Discuss automated failover vs. manual switch and associated tooling",
+     "Consider cost‑benefit of active‑active vs. active‑passive for the given RTO",
+     "Address monitoring and alerting for regional health detection",
+     "Include a brief rollback plan if the standby fails to take over"
+    ],
+    "answerReviews": [
+     {
+      "question": "How would you make this service resilient to a regional cloud outage?",
+      "rating": 4,
+      "note": "The answer covers the core elements—business requirement clarification, warm standby, async DB replication, DNS failover, and drills—but lacks detail on consistency guarantees, automation, and cost analysis, preventing a top rating."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "score": 67,
+    "summary": "The candidate shows solid practical experience (debugging a production issue) and sensible engineering judgment (choosing Redis for caching). However, the testing strategy answer is under‑developed and lacks a clear decision framework. Overall, the performance is decent but leaves room for deeper technical articulation.",
+    "strengths": [
+     "Provided a concrete production‑debugging example with root cause and fix.",
+     "Demonstrated awareness of idempotency and appropriate HTTP status codes in the notes.",
+     "Explained a clear trade‑off (caching vs. added infrastructure) and reflected on alternatives."
+    ],
+    "improvements": [
+     "When describing debugging, mention how the fix was verified (e.g., monitoring metrics, regression test).",
+     "Articulate a systematic approach for deciding test scope and level (unit vs. integration vs. e2e).",
+     "Include consideration of edge cases and error handling in the testing discussion.",
+     "Show how you would monitor the new cache layer after deployment.",
+     "Provide more quantitative reasoning (e.g., latency targets, cost estimates) for trade‑off decisions."
+    ],
+    "answerReviews": [
+     {
+      "question": "Walk me through how you'd debug a feature that works locally but fails in production.",
+      "rating": 4,
+      "note": "Good start: checks logs, environment differences, and gave a real incident with concrete numbers. Lacks description of verification steps after the fix."
+     },
+     {
+      "question": "How do you decide what to test, and at which level?",
+      "rating": 2,
+      "note": "Answer is superficial – mentions unit and integration tests but does not explain the decision criteria, risk assessment, or coverage considerations."
+     },
+     {
+      "question": "Explain a technical trade‑off you made recently.",
+      "rating": 4,
+      "note": "Clear rationale for choosing Redis, acknowledges added operational cost, and reflects on an alternative (indexing). Could be stronger with cost‑benefit numbers."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "score": 50,
+    "summary": "The candidate gave a concrete, data‑driven example for the disagreement question, showing the situation, the other person's view, their own action and a positive outcome. However, they omitted reflection on what they learned. For the deadline‑risk question, they failed to provide any specific example, which signals a lack of preparedness for behavioral questions.",
+    "strengths": [
+     "Provided a real scenario with measurable data for the disagreement question.",
+     "Clearly described the other person's perspective.",
+     "Showed a collaborative resolution that reduced conflict."
+    ],
+    "improvements": [
+     "Add a brief reflection on lessons learned from the disagreement.",
+     "Prepare a specific deadline‑risk story that includes impact, actions taken, and preventive steps.",
+     "Structure answers using the STAR format for consistency."
+    ],
+    "answerReviews": [
+     {
+      "question": "Describe a time you disagreed with a teammate. How did you resolve it?",
+      "rating": 4,
+      "note": "Covers situation, other's view, candidate's action, and outcome. Missing explicit learning statement."
+     },
+     {
+      "question": "Tell me about a deadline you were at risk of missing. What did you do?",
+      "rating": 1,
+      "note": "No specific example provided; answer is vague and does not meet behavioral criteria."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "score": 78,
+    "summary": "The candidate demonstrates practical experience and a solid grasp of backend engineering fundamentals. They effectively debugged a production issue using real logs and environment checks, and provided a concrete example of a trade‑off decision involving Redis caching. However, the explanations for test strategy and decision criteria lack depth and structure. Overall, the candidate shows strong technical competence with room for improvement in articulating systematic approaches.",
+    "strengths": [
+     "Concrete debugging example with real impact",
+     "Clear understanding of idempotency and retry logic",
+     "Evidence of performance optimization and monitoring",
+     "Thoughtful trade‑off analysis with measurable outcomes"
+    ],
+    "improvements": [
+     "Explain a systematic framework for deciding what to test and at what level",
+     "Provide more detail on how test coverage is quantified and balanced",
+     "Show how error handling and status codes are mapped to business logic",
+     "Include examples of automated testing pipelines or continuous integration practices",
+     "Elaborate on post‑fix verification steps, e.g., regression tests or monitoring alerts"
+    ],
+    "answerReviews": [
+     {
+      "question": "Walk me through how you'd debug a feature that works locally but fails in production.",
+      "rating": 5,
+      "note": "The candidate offers a clear, step‑by‑step debugging approach, cites a real scenario, identifies the root cause (connection pool size), and explains the fix and verification."
+     },
+     {
+      "question": "How do you decide what to test, and at which level?",
+      "rating": 2,
+      "note": "Response is too brief and lacks a systematic decision process. It only lists unit and integration tests without justification or criteria."
+     },
+     {
+      "question": "Explain a technical trade‑off you made recently.",
+      "rating": 4,
+      "note": "Good example of Redis caching trade‑off, with performance metrics and acceptance criteria. Could strengthen by discussing alternative solutions considered."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "score": 40,
+    "summary": "The candidate provided a solid response for the disagreement scenario, demonstrating clear communication, data‑driven persuasion, and a satisfactory resolution. However, they failed to answer the deadline question and did not reflect on learning or improvement for either scenario. Overall, performance is moderate.",
+    "strengths": [
+     "Clear explanation of the disagreement and data use",
+     "Quick resolution of the issue",
+     "Shows willingness to collaborate"
+    ],
+    "improvements": [
+     "Provide full answer to all questions",
+     "Include reflection on lessons learned",
+     "Detail future prevention steps for mistakes"
+    ],
+    "answerReviews": [
+     {
+      "question": "Describe a time you disagreed with a teammate. How did you resolve it?",
+      "rating": 4,
+      "note": "Real scenario, balanced view of the teammate, action taken, and positive outcome. Missing explicit learning reflection."
+     },
+     {
+      "question": "Tell me about a deadline you were at risk of missing. What did you do?",
+      "rating": 1,
+      "note": "No answer provided. No demonstration of problem‑solving or time‑management."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 2,
+   "output": {
+    "score": 85,
+    "summary": "The candidate demonstrated a solid understanding of resilience principles by starting with business requirements, proposing a warm standby in a secondary region, and detailing asynchronous database replication, image duplication, and DNS-based failover. The response showed awareness of operational constraints and the importance of testing. While comprehensive, it could benefit from more explicit monitoring, automated failover procedures, and a rollback plan. Overall, the answer is strong and aligns well with DevOps best practices.",
+    "strengths": [
+     "Clear prioritization of business requirements",
+     "Concrete multi-region strategy with warm standby",
+     "Inclusion of recovery testing and metrics"
+    ],
+    "improvements": [
+     "Add monitoring and alerting details",
+     "Describe automated failover workflow",
+     "Outline rollback or canary deployment steps"
+    ],
+    "answerReviews": [
+     {
+      "question": "How would you make this service resilient to a regional cloud outage?",
+      "rating": 4,
+      "note": "The response covers key resilience aspects and shows practical implementation steps, but lacks detail on monitoring and automated failover processes."
+     }
+    ]
+   }
+  }
+ ]
+}

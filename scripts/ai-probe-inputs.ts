@@ -21,7 +21,7 @@ import { loadKnowledge } from "../src/lib/knowledge/load";
 
 type Person = { name: string; resume: string; status: "student" | "professional"; years: number | null; graduation: number | null };
 
-const PEOPLE: Person[] = [
+export const PEOPLE: Person[] = [
   {
     name: "Meera Nair",
     status: "student",

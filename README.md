@@ -134,6 +134,8 @@ Every variable is validated when the server starts (`src/lib/env-schema.ts`). In
 | `npm run db:studio` | Browse the database with Drizzle Studio |
 | `npm run doctor` | Test each external service with the real keys; `-- --send-email [address]` also sends a test email |
 | `npm run ai:probe` | Compare NVIDIA NIM models, or Groq models written as `groq:<model id>`, on every structured output, with invented resumes: valid outputs after the app's one repair, instructions followed, server errors and timeouts, and p50/p95 latency. Takes model ids, `--runs N` and `--only quiz,ideas`; the default is 10 runs of the models in `src/lib/ai/nim-candidates.ts`, about 5 minutes |
+| `npm run evals:record -- <file>` | Keep the outputs of a probe in `evals/recorded`, where the tests check them on every push. Needed after a prompt has changed |
+| `npm run evals:live` | What the weekly workflow runs on the two Groq models, at most 40 requests each: structured outputs, stability of the resume score and quizzes judged by the other model one week, prompt injection the next |
 | `npm run embed:probe` | Compare embedding models on 40 invented queries with known answers: recall@1, recall@5, mean reciprocal rank and latency. Takes about a minute; `--local <folder>` adds a model that runs on this computer |
 | `npm run knowledge:check` | Check the files in `/knowledge` (format, coverage of each role, repeats) and that every link still works. `--offline` skips the links, `--review` writes everything to `.data/knowledge-review.md` for reading |
 | `npm run knowledge:sync` | Dry run: show what differs between `/knowledge` and the tables in `DATABASE_URL_DIRECT`. Add `-- --apply` to copy it there and embed new and changed texts with Cloudflare Workers AI |
@@ -181,7 +183,8 @@ src/
   middleware.ts        sends visitors without a session cookie to /login
 knowledge/             learning resources and interview questions (JSON), role guides (Markdown); the format is in src/lib/knowledge
 drizzle/               SQL migrations
-scripts/               doctor, migrate, build-ci, ai-probe, embed-probe, check-knowledge, sync-knowledge, search-eval, search-tune, match-eval, sync-jobs, verify-boards
+scripts/               doctor, migrate, build-ci, ai-probe, evals-record, evals-live, embed-probe, check-knowledge, sync-knowledge, search-eval, search-tune, match-eval, sync-jobs, verify-boards
+evals/                 Recorded model outputs and the baselines that tests/evals.test.ts compares with
 e2e/                   Playwright tests, with the server and stand-ins they run against
 tests/                 Vitest suites; the resumes in fixtures/ are invented, the job API answers are recorded
 .github/workflows/     checks, migrations and deploy; the job sync

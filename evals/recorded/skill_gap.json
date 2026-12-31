@@ -1,0 +1,1490 @@
+{
+ "prompt": "skill-gap",
+ "version": 6,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "targetRole": "Frontend Engineer",
+    "readiness": 55,
+    "summary": "The candidate has solid backend experience and some frontend exposure (React, Next.js, TypeScript) but lacks core web fundamentals (HTML, CSS, JavaScript) and several important frontend competencies (performance, accessibility, testing, CI/CD). With focused learning and portfolio projects, they can bridge the gaps within a few months.",
+    "matchedSkills": [
+     {
+      "name": "TypeScript",
+      "strength": "strong"
+     },
+     {
+      "name": "React",
+      "strength": "strong"
+     },
+     {
+      "name": "Next.js",
+      "strength": "working"
+     },
+     {
+      "name": "Git",
+      "strength": "strong"
+     },
+     {
+      "name": "REST APIs",
+      "strength": "strong"
+     }
+    ],
+    "missingSkills": [
+     {
+      "name": "JavaScript",
+      "importance": "critical",
+      "reason": "No evidence of pure JavaScript development; only TypeScript and React usage."
+     },
+     {
+      "name": "HTML",
+      "importance": "critical",
+      "reason": "Resume does not list HTML knowledge; essential for frontend."
+     },
+     {
+      "name": "CSS",
+      "importance": "critical",
+      "reason": "No CSS experience shown; required for styling."
+     },
+     {
+      "name": "Web Performance",
+      "importance": "important",
+      "reason": "Only backend performance work mentioned; frontend performance not demonstrated."
+     },
+     {
+      "name": "Accessibility",
+      "importance": "important",
+      "reason": "No accessibility work cited."
+     },
+     {
+      "name": "Unit Testing (frontend)",
+      "importance": "important",
+      "reason": "Unit testing experience is limited to backend (JUnit, Mockito)."
+     },
+     {
+      "name": "Tailwind CSS",
+      "importance": "nice_to_have",
+      "reason": "Not listed in skills or projects."
+     },
+     {
+      "name": "Redux",
+      "importance": "nice_to_have",
+      "reason": "State‑management library not mentioned."
+     },
+     {
+      "name": "End‑to‑end Testing",
+      "importance": "nice_to_have",
+      "reason": "No e2e testing experience shown."
+     },
+     {
+      "name": "Design Systems",
+      "importance": "nice_to_have",
+      "reason": "No design‑system work referenced."
+     },
+     {
+      "name": "GraphQL",
+      "importance": "nice_to_have",
+      "reason": "Only backend APIs listed; GraphQL not used."
+     },
+     {
+      "name": "CI/CD",
+      "importance": "nice_to_have",
+      "reason": "No CI/CD pipelines for frontend code are mentioned."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Core web",
+      "current": 50,
+      "required": 80
+     },
+     {
+      "area": "Frameworks",
+      "current": 60,
+      "required": 80
+     },
+     {
+      "area": "Quality",
+      "current": 55,
+      "required": 80
+     },
+     {
+      "area": "Performance",
+      "current": 45,
+      "required": 80
+     },
+     {
+      "area": "Integration",
+      "current": 55,
+      "required": 80
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Core Web Foundations",
+      "weeks": 4,
+      "goals": [
+       "Learn HTML5 semantics and structure",
+       "Master CSS layout (Flexbox, Grid) and styling basics",
+       "Write vanilla JavaScript for DOM manipulation",
+       "Use Git for version control and collaboration"
+      ],
+      "project": "Personal portfolio website showcasing projects, built with HTML, CSS, JavaScript and hosted on GitHub Pages.",
+      "resources": [
+       "R1",
+       "R6"
+      ]
+     },
+     {
+      "title": "Phase 2 – Modern Frameworks & Performance",
+      "weeks": 5,
+      "goals": [
+       "Develop React components with TypeScript",
+       "Build server‑side rendered pages using Next.js",
+       "Apply web‑performance best practices (lazy loading, code splitting)",
+       "Measure and optimise Core Web Vitals"
+      ],
+      "project": "News‑aggregator SPA using Next.js & TypeScript, with performance monitoring via Web Vitals.",
+      "resources": [
+       "R13",
+       "R4"
+      ]
+     },
+     {
+      "title": "Phase 3 – Quality, Accessibility & UI Design",
+      "weeks": 5,
+      "goals": [
+       "Implement accessible UI patterns (ARIA, keyboard navigation)",
+       "Write unit tests for React components (Jest/React Testing Library)",
+       "Create end‑to‑end tests using Playwright",
+       "Style UI with Tailwind CSS and follow a simple design system"
+      ],
+      "project": "Accessible e‑commerce front‑end featuring Tailwind styling, unit & e2e test suites, and full accessibility audit.",
+      "resources": [
+       "R7",
+       "R8",
+       "R10",
+       "R11"
+      ]
+     },
+     {
+      "title": "Phase 4 – State Management, GraphQL & CI/CD",
+      "weeks": 6,
+      "goals": [
+       "Manage complex state with Redux Toolkit",
+       "Consume a GraphQL API from the front‑end",
+       "Set up CI/CD pipeline (GitHub Actions) for automated build, test and deploy",
+       "Integrate CI checks for linting, testing and performance thresholds"
+      ],
+      "project": "Todo application that uses Redux for state, GraphQL for data, and a full CI/CD workflow deploying to Vercel.",
+      "resources": [
+       "R9",
+       "R14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "targetRole": "Data Scientist",
+    "readiness": 52,
+    "summary": "The candidate has solid data‑analysis foundations, strong SQL, Python (including Pandas, NumPy, scikit‑learn) and a good grasp of statistics and basic machine‑learning modelling. They lack depth in deep learning, big‑data processing, MLOps and modern LLM/NLP tooling, and need to strengthen storytelling and communication through data‑visualisation best practices. Overall readiness is moderate; focused up‑skilling in the identified gaps will make the transition to a data‑scientist role realistic.",
+    "matchedSkills": [
+     {
+      "name": "Python",
+      "strength": "strong"
+     },
+     {
+      "name": "Statistics",
+      "strength": "strong"
+     },
+     {
+      "name": "SQL",
+      "strength": "strong"
+     },
+     {
+      "name": "Pandas",
+      "strength": "strong"
+     },
+     {
+      "name": "Machine Learning",
+      "strength": "working"
+     },
+     {
+      "name": "NumPy",
+      "strength": "strong"
+     },
+     {
+      "name": "scikit-learn",
+      "strength": "strong"
+     },
+     {
+      "name": "Data Visualization",
+      "strength": "strong"
+     },
+     {
+      "name": "Communication",
+      "strength": "strong"
+     }
+    ],
+    "missingSkills": [
+     {
+      "name": "Deep Learning",
+      "importance": "important",
+      "reason": "Only basic ML experience; no exposure to neural networks or frameworks like PyTorch/TensorFlow."
+     },
+     {
+      "name": "PyTorch",
+      "importance": "nice_to_have",
+      "reason": "Not mentioned in resume; required for many deep‑learning projects."
+     },
+     {
+      "name": "TensorFlow",
+      "importance": "nice_to_have",
+      "reason": "Absent from current skill set; useful for production‑grade DL models."
+     },
+     {
+      "name": "Spark",
+      "importance": "nice_to_have",
+      "reason": "No big‑data processing experience; Spark is a common requirement for large‑scale pipelines."
+     },
+     {
+      "name": "MLOps",
+      "importance": "nice_to_have",
+      "reason": "No exposure to model deployment, CI/CD, or monitoring workflows."
+     },
+     {
+      "name": "LLMs",
+      "importance": "nice_to_have",
+      "reason": "Emerging capability not covered in current experience."
+     },
+     {
+      "name": "NLP",
+      "importance": "nice_to_have",
+      "reason": "No listed experience with text data or NLP libraries."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Programming",
+      "current": 70,
+      "required": 90
+     },
+     {
+      "area": "Statistics",
+      "current": 80,
+      "required": 90
+     },
+     {
+      "area": "Modelling",
+      "current": 45,
+      "required": 85
+     },
+     {
+      "area": "Data wrangling",
+      "current": 60,
+      "required": 85
+     },
+     {
+      "area": "Storytelling",
+      "current": 30,
+      "required": 80
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Core Foundations",
+      "weeks": 4,
+      "goals": [
+       "Consolidate Python programming best practices for data science",
+       "Master core machine‑learning concepts and scikit‑learn workflow",
+       "Build solid data‑visualisation skills with best‑in‑class charts",
+       "Enhance communication of analytical findings to non‑technical stakeholders"
+      ],
+      "project": "Create an end‑to‑end retail‑sales forecasting project: data extraction (SQL), cleaning (Pandas), model building (scikit‑learn), visual dashboard (Power BI/Tableau) and a concise presentation deck.",
+      "resources": [
+       "R2",
+       "R3",
+       "R7"
+      ]
+     },
+     {
+      "title": "Phase 2 – Deep Learning Essentials",
+      "weeks": 5,
+      "goals": [
+       "Understand neural‑network fundamentals and back‑propagation",
+       "Get hands‑on with PyTorch for building simple feed‑forward models",
+       "Explore TensorFlow basics and compare both frameworks",
+       "Apply deep learning to a classification problem (e.g., product image tagging)"
+      ],
+      "project": "Develop a convolutional neural‑network that classifies product images into categories; deploy a lightweight demo using Streamlit.",
+      "resources": [
+       "R5",
+       "R6",
+       "R9"
+      ]
+     },
+     {
+      "title": "Phase 3 – Scalable pipelines & MLOps",
+      "weeks": 5,
+      "goals": [
+       "Learn Spark fundamentals for distributed data processing",
+       "Introduce MLOps concepts: versioning, CI/CD, monitoring",
+       "Build a reproducible ML pipeline that moves from raw data to deployed model",
+       "Document the end‑to‑end workflow following best MLOps practices"
+      ],
+      "project": "Construct a Spark‑based data pipeline that preprocesses a large e‑commerce clickstream dataset, trains a churn prediction model, and automates model serving with a simple API.",
+      "resources": [
+       "R10",
+       "R11",
+       "R12"
+      ]
+     },
+     {
+      "title": "Phase 4 – Advanced Storytelling & LLM/NLP",
+      "weeks": 4,
+      "goals": [
+       "Practice narrative‑driven data visualisations and storytelling techniques",
+       "Gain introductory experience with LLMs and NLP pipelines",
+       "Integrate an LLM‑based assistant into a data‑science dashboard for natural‑language queries",
+       "Prepare a polished portfolio showcasing all previous projects"
+      ],
+      "project": "Build a dashboard that combines sales forecasts, deep‑learning image insights, and a chat‑bot powered by a small LLM to answer business questions in plain English.",
+      "resources": [
+       "R8",
+       "R14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "targetRole": "DevOps Engineer",
+    "readiness": 0,
+    "summary": "The candidate is a product designer with strong UI/UX skills but no demonstrated experience in any of the core DevOps technologies required for a DevOps Engineer role. All critical and important skills are missing, so a structured learning path is needed to build foundational Linux, container, cloud, IaC, CI/CD, and observability competencies.",
+    "matchedSkills": [],
+    "missingSkills": [
+     {
+      "name": "Linux",
+      "importance": "critical",
+      "reason": "No evidence of Linux usage or administration in the resume."
+     },
+     {
+      "name": "Docker",
+      "importance": "critical",
+      "reason": "Resume does not mention containerisation or Docker."
+     },
+     {
+      "name": "Kubernetes",
+      "importance": "critical",
+      "reason": "No Kubernetes experience shown."
+     },
+     {
+      "name": "CI/CD",
+      "importance": "critical",
+      "reason": "No continuous integration or delivery work described."
+     },
+     {
+      "name": "AWS",
+      "importance": "critical",
+      "reason": "Cloud platform experience is absent."
+     },
+     {
+      "name": "Terraform",
+      "importance": "important",
+      "reason": "Infrastructure‑as‑code skill not present."
+     },
+     {
+      "name": "Observability",
+      "importance": "important",
+      "reason": "No monitoring or logging tools mentioned."
+     },
+     {
+      "name": "Git",
+      "importance": "important",
+      "reason": "Version‑control usage is not listed."
+     },
+     {
+      "name": "Python",
+      "importance": "important",
+      "reason": "Programming language experience is limited to HTML/CSS."
+     },
+     {
+      "name": "Security",
+      "importance": "important",
+      "reason": "No security‑related tasks or knowledge cited."
+     },
+     {
+      "name": "Azure",
+      "importance": "nice_to_have",
+      "reason": "No exposure to Azure cloud services."
+     },
+     {
+      "name": "GCP",
+      "importance": "nice_to_have",
+      "reason": "No exposure to Google Cloud Platform."
+     },
+     {
+      "name": "Go",
+      "importance": "nice_to_have",
+      "reason": "No Go programming experience."
+     },
+     {
+      "name": "Kafka",
+      "importance": "nice_to_have",
+      "reason": "No streaming or messaging system experience."
+     },
+     {
+      "name": "System Design",
+      "importance": "nice_to_have",
+      "reason": "Design experience is UI‑focused, not systems architecture."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Systems",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Containers",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Cloud",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Delivery",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Reliability",
+      "current": 0,
+      "required": 100
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Foundations: Linux, Git & Docker",
+      "weeks": 4,
+      "goals": [
+       "Navigate and manage a Linux command‑line environment",
+       "Use Git for version control and collaboration",
+       "Build, run and share Docker containers",
+       "Create a simple CI pipeline with GitHub Actions"
+      ],
+      "project": "Containerise a static personal website, store it in a Git repo, and set up GitHub Actions to build and push the image on every push.",
+      "resources": [
+       "R2",
+       "R14",
+       "R3",
+       "R7"
+      ]
+     },
+     {
+      "title": "Cloud & Infrastructure as Code",
+      "weeks": 5,
+      "goals": [
+       "Understand core AWS services (EC2, VPC, IAM)",
+       "Write Terraform scripts to provision AWS resources",
+       "Deploy a containerised app to a Kubernetes cluster on AWS",
+       "Introduce basic observability with Prometheus"
+      ],
+      "project": "Provision an AWS VPC and EKS cluster with Terraform, deploy the Dockerised website from Phase 1, and expose Prometheus metrics.",
+      "resources": [
+       "R10",
+       "R11",
+       "R5",
+       "R13"
+      ]
+     },
+     {
+      "title": "Automation, Security & Reliability",
+      "weeks": 5,
+      "goals": [
+       "Design a robust CI/CD workflow with testing and artefact publishing",
+       "Write small automation scripts in Python",
+       "Apply security best practices to code and containers",
+       "Plan an observability strategy (metrics, alerts, logging)"
+      ],
+      "project": "Extend the CI pipeline to run unit tests (Python script), perform a container security scan, and push alerts to Prometheus/Alertmanager based on health checks.",
+      "resources": [
+       "R8",
+       "R15",
+       "R17",
+       "R12"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "targetRole": "Mobile Developer",
+    "readiness": 14,
+    "summary": "The candidate is a strong DevOps engineer with extensive experience in cloud infrastructure, CI/CD, and observability, but lacks any mobile development experience. To transition to a Mobile Developer role, they need to acquire core cross‑platform and native mobile skills (React Native, Flutter, Android, iOS) as well as related programming languages (Kotlin, Swift, TypeScript) and API integration/testing practices. A structured 3‑phase learning roadmap of about 10 hours per week can bridge these gaps and produce portfolio projects demonstrating competence.",
+    "matchedSkills": [
+     {
+      "name": "Git",
+      "strength": "strong"
+     },
+     {
+      "name": "CI/CD",
+      "strength": "strong"
+     }
+    ],
+    "missingSkills": [
+     {
+      "name": "React Native",
+      "importance": "critical",
+      "reason": "No experience in cross‑platform development or React ecosystem."
+     },
+     {
+      "name": "Flutter",
+      "importance": "critical",
+      "reason": "No exposure to Dart or Flutter framework."
+     },
+     {
+      "name": "Android",
+      "importance": "critical",
+      "reason": "No Android development or Kotlin experience."
+     },
+     {
+      "name": "iOS",
+      "importance": "critical",
+      "reason": "No iOS development or Swift experience."
+     },
+     {
+      "name": "Kotlin",
+      "importance": "important",
+      "reason": "Candidate's skill set is centred on Python/Bash, not Kotlin."
+     },
+     {
+      "name": "Swift",
+      "importance": "important",
+      "reason": "No Swift programming background."
+     },
+     {
+      "name": "TypeScript",
+      "importance": "important",
+      "reason": "No JavaScript/TypeScript experience shown."
+     },
+     {
+      "name": "REST APIs",
+      "importance": "important",
+      "reason": "While familiar with backend services, no explicit mobile‑API integration experience."
+     },
+     {
+      "name": "Unit Testing",
+      "importance": "important",
+      "reason": "No stated experience in writing unit tests for mobile apps."
+     },
+     {
+      "name": "Web Performance",
+      "importance": "nice_to_have",
+      "reason": "Not relevant to mobile UI performance yet."
+     },
+     {
+      "name": "GraphQL",
+      "importance": "nice_to_have",
+      "reason": "No exposure to GraphQL in a mobile context."
+     },
+     {
+      "name": "Accessibility",
+      "importance": "nice_to_have",
+      "reason": "No demonstrated work on mobile accessibility."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Cross-platform",
+      "current": 0,
+      "required": 80
+     },
+     {
+      "area": "Native",
+      "current": 0,
+      "required": 80
+     },
+     {
+      "area": "Integration",
+      "current": 20,
+      "required": 80
+     },
+     {
+      "area": "Quality",
+      "current": 30,
+      "required": 80
+     },
+     {
+      "area": "Delivery",
+      "current": 20,
+      "required": 80
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Cross‑platform Foundations with React Native",
+      "weeks": 5,
+      "goals": [
+       "Understand React fundamentals and JSX.",
+       "Build simple UI components using React Native.",
+       "Consume a public REST API from a mobile app.",
+       "Version‑control the project with Git."
+      ],
+      "project": "Todo List app (React Native) that syncs tasks via a public JSON placeholder API and is hosted on GitHub.",
+      "resources": [
+       "R1",
+       "R2",
+       "R11",
+       "R13"
+      ]
+     },
+     {
+      "title": "Phase 2 – Native Android Development with Kotlin",
+      "weeks": 6,
+      "goals": [
+       "Learn Kotlin basics and Android Studio workflow.",
+       "Create UI with Jetpack Compose.",
+       "Integrate REST APIs using Retrofit.",
+       "Write unit tests for ViewModels and repository layers."
+      ],
+      "project": "Weather Forecast app (Android) showing current conditions from OpenWeatherMap API, with unit tests and a CI pipeline that builds an APK on each push.",
+      "resources": [
+       "R5",
+       "R9",
+       "R13",
+       "R15"
+      ]
+     },
+     {
+      "title": "Phase 3 – Native iOS Development with SwiftUI and Delivery Practices",
+      "weeks": 5,
+      "goals": [
+       "Master Swift syntax and SwiftUI layout system.",
+       "Build a fully‑native iOS app with navigation and state management.",
+       "Set up a CI/CD workflow for iOS builds using GitHub Actions.",
+       "Apply unit testing and UI testing with XCTest."
+      ],
+      "project": "Notes app (iOS) that stores markdown notes locally, syncs via a simple REST endpoint, includes unit/UI tests, and is automatically built and signed through a CI pipeline.",
+      "resources": [
+       "R7",
+       "R10",
+       "R16",
+       "R20"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "targetRole": "Full-Stack Engineer",
+    "readiness": 0,
+    "summary": "The candidate is a second‑year BCA student with minimal exposure to web development (a small bakery website) and basic Python knowledge. They lack experience in all core technologies required for a Full‑Stack Engineer role (JavaScript, TypeScript, React, Node.js, SQL, etc.). A structured 3‑phase learning plan of ~10 hours/week will build the essential skill set and produce portfolio projects to demonstrate competence.",
+    "matchedSkills": [],
+    "missingSkills": [
+     {
+      "name": "JavaScript",
+      "importance": "critical",
+      "reason": "No evidence of JavaScript experience; only HTML mentioned."
+     },
+     {
+      "name": "TypeScript",
+      "importance": "critical",
+      "reason": "Candidate has not worked with TypeScript."
+     },
+     {
+      "name": "React",
+      "importance": "critical",
+      "reason": "No React experience shown."
+     },
+     {
+      "name": "Node.js",
+      "importance": "critical",
+      "reason": "No Node.js experience mentioned."
+     },
+     {
+      "name": "SQL",
+      "importance": "critical",
+      "reason": "Only a small website project; no database work described."
+     },
+     {
+      "name": "Next.js",
+      "importance": "important",
+      "reason": "Not mentioned in the resume."
+     },
+     {
+      "name": "REST APIs",
+      "importance": "important",
+      "reason": "No experience building or consuming APIs."
+     },
+     {
+      "name": "PostgreSQL",
+      "importance": "important",
+      "reason": "No exposure to PostgreSQL or any relational DB."
+     },
+     {
+      "name": "Git",
+      "importance": "important",
+      "reason": "Version‑control experience not documented."
+     },
+     {
+      "name": "Docker",
+      "importance": "important",
+      "reason": "No containerisation experience."
+     },
+     {
+      "name": "Unit Testing",
+      "importance": "important",
+      "reason": "No testing practice cited."
+     },
+     {
+      "name": "AWS",
+      "importance": "nice_to_have",
+      "reason": "Cloud platform experience not shown."
+     },
+     {
+      "name": "GraphQL",
+      "importance": "nice_to_have",
+      "reason": "No GraphQL usage mentioned."
+     },
+     {
+      "name": "Redis",
+      "importance": "nice_to_have",
+      "reason": "No caching or in‑memory datastore experience."
+     },
+     {
+      "name": "CI/CD",
+      "importance": "nice_to_have",
+      "reason": "No continuous integration/deployment pipelines reported."
+     },
+     {
+      "name": "Tailwind CSS",
+      "importance": "nice_to_have",
+      "reason": "Styling frameworks not referenced."
+     },
+     {
+      "name": "MongoDB",
+      "importance": "nice_to_have",
+      "reason": "No NoSQL database experience."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Frontend",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Backend",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Data",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Delivery",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Quality",
+      "current": 0,
+      "required": 100
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Core Web Foundations",
+      "weeks": 4,
+      "goals": [
+       "Learn modern JavaScript syntax and concepts",
+       "Understand TypeScript basics and typing",
+       "Build a simple React UI",
+       "Create a basic Express server"
+      ],
+      "project": "Todo List App: React frontend + Express backend (in‑memory storage). Demonstrates end‑to‑end data flow and basic UI interactions.",
+      "resources": [
+       "R1",
+       "R3",
+       "R5",
+       "R7"
+      ]
+     },
+     {
+      "title": "Phase 2 – Full‑Stack Integration & Databases",
+      "weeks": 4,
+      "goals": [
+       "Develop server‑side rendering with Next.js",
+       "Design and implement RESTful APIs",
+       "Work with PostgreSQL for persistent data",
+       "Apply Node.js best practices"
+      ],
+      "project": "Personal Blog Platform: Next.js front‑end, Express API, PostgreSQL database. Includes CRUD for posts and comments.",
+      "resources": [
+       "R11",
+       "R12",
+       "R14",
+       "R8"
+      ]
+     },
+     {
+      "title": "Phase 3 – Delivery, Automation & Quality",
+      "weeks": 4,
+      "goals": [
+       "Containerise the blog app with Docker",
+       "Set up CI/CD pipeline using GitHub Actions",
+       "Write unit tests for backend routes",
+       "Practice Git workflow and version control"
+      ],
+      "project": "Dockerised Blog with automated build/test pipeline on GitHub. Shows ability to ship reliable code.",
+      "resources": [
+       "R18",
+       "R17",
+       "R20",
+       "R16"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "targetRole": "Frontend Engineer",
+    "readiness": 55,
+    "summary": "The candidate has a strong backend background and some frontend experience, but lacks depth in core frontend technologies and performance practices. A structured learning roadmap with focused projects will bridge these gaps and align the profile with a Frontend Engineer role.",
+    "matchedSkills": [
+     {
+      "name": "TypeScript",
+      "strength": "working"
+     },
+     {
+      "name": "React",
+      "strength": "working"
+     },
+     {
+      "name": "Git",
+      "strength": "working"
+     },
+     {
+      "name": "REST APIs",
+      "strength": "working"
+     },
+     {
+      "name": "JavaScript",
+      "strength": "basic"
+     }
+    ],
+    "missingSkills": [
+     {
+      "name": "JavaScript",
+      "importance": "critical",
+      "reason": "Core language for frontend development; only basic exposure noted."
+     },
+     {
+      "name": "HTML",
+      "importance": "critical",
+      "reason": "Fundamental markup language not highlighted in the resume."
+     },
+     {
+      "name": "CSS",
+      "importance": "critical",
+      "reason": "Essential for styling; no explicit mention."
+     },
+     {
+      "name": "Accessibility",
+      "importance": "important",
+      "reason": "Critical for inclusive design; no evidence of practice."
+     },
+     {
+      "name": "Web Performance",
+      "importance": "important",
+      "reason": "Performance tuning was done backend; frontend performance skills missing."
+     }
+    ],
+    "radar": [
+     {
+      "area": "Core web",
+      "current": 30,
+      "required": 70
+     },
+     {
+      "area": "Frameworks",
+      "current": 50,
+      "required": 70
+     },
+     {
+      "area": "Quality",
+      "current": 40,
+      "required": 70
+     },
+     {
+      "area": "Performance",
+      "current": 35,
+      "required": 70
+     },
+     {
+      "area": "Integration",
+      "current": 45,
+      "required": 70
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Foundational Frontend Stack",
+      "weeks": 8,
+      "goals": [
+       "Master HTML, CSS, and JavaScript fundamentals",
+       "Build a static portfolio website",
+       "Understand Git workflow for frontend projects",
+       "Introduce basic accessibility practices"
+      ],
+      "project": "Personal portfolio site showcasing projects and resume",
+      "resources": [
+       "R1",
+       "R3",
+       "R6"
+      ]
+     },
+     {
+      "title": "Modern Framework & TypeScript",
+      "weeks": 10,
+      "goals": [
+       "Deepen React and TypeScript knowledge",
+       "Implement state management with Redux",
+       "Consume REST APIs from a mock backend",
+       "Apply CSS-in-JS or utility‑first styling"
+      ],
+      "project": "E‑commerce front‑end consuming a mock API",
+      "resources": [
+       "R13",
+       "R9",
+       "R8"
+      ]
+     },
+     {
+      "title": "Performance & Quality Engineering",
+      "weeks": 6,
+      "goals": [
+       "Apply Web Performance best practices",
+       "Add unit and end‑to‑end tests",
+       "Measure and improve Lighthouse scores",
+       "Set up CI/CD pipeline for frontend builds"
+      ],
+      "project": "Performance‑optimized dashboard with real‑time data",
+      "resources": [
+       "R4",
+       "R5",
+       "R10"
+      ]
+     },
+     {
+      "title": "Integration & Deployment",
+      "weeks": 4,
+      "goals": [
+       "Integrate GraphQL or REST with the frontend",
+       "Deploy application to a cloud platform",
+       "Configure environment variables securely",
+       "Document the deployment process"
+      ],
+      "project": "Fully deployed application with CI/CD and API integration",
+      "resources": [
+       "R14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "targetRole": "Data Scientist",
+    "readiness": 52,
+    "summary": "[CANDIDATE] has a solid foundation in SQL, Python (Pandas, NumPy, scikit‑learn), and statistical analysis, with practical experience in data analytics and some exposure to machine learning. Current readiness score of 52 indicates moderate proficiency, but gaps exist in advanced machine learning techniques, deep learning, and effective storytelling of data insights. The roadmap below is structured into 4 realistic phases for a part‑time learner (~10 hrs/week), each culminating in a portfolio project that demonstrates the mastered skills.",
+    "matchedSkills": [
+     {
+      "name": "SQL",
+      "strength": "strong"
+     },
+     {
+      "name": "Python",
+      "strength": "working"
+     },
+     {
+      "name": "Pandas",
+      "strength": "working"
+     },
+     {
+      "name": "NumPy",
+      "strength": "working"
+     },
+     {
+      "name": "scikit-learn",
+      "strength": "working"
+     },
+     {
+      "name": "Statistics",
+      "strength": "strong"
+     },
+     {
+      "name": "Data Visualization (Power BI/Tableau)",
+      "strength": "strong"
+     },
+     {
+      "name": "Communication",
+      "strength": "working"
+     },
+     {
+      "name": "Stakeholder Management",
+      "strength": "strong"
+     }
+    ],
+    "missingSkills": [
+     {
+      "name": "Machine Learning (advanced models)",
+      "importance": "critical",
+      "reason": "Only basic logistic regression experience; needs broader ML exposure"
+     },
+     {
+      "name": "Deep Learning",
+      "importance": "important",
+      "reason": "No experience with neural networks or frameworks"
+     },
+     {
+      "name": "Data wrangling (dbt, ETL)",
+      "importance": "critical",
+      "reason": "Limited dbt usage; deeper data pipeline skills required"
+     },
+     {
+      "name": "Storytelling with data (visual narrative)",
+      "importance": "important",
+      "reason": "Primarily Power BI/Tableau; need practice in narrative construction"
+     },
+     {
+      "name": "MLOps practices",
+      "importance": "nice_to_have",
+      "reason": "No exposure to model deployment or CI/CD for ML"
+     }
+    ],
+    "radar": [
+     {
+      "area": "Programming",
+      "current": 70,
+      "required": 90
+     },
+     {
+      "area": "Statistics",
+      "current": 80,
+      "required": 80
+     },
+     {
+      "area": "Modelling",
+      "current": 60,
+      "required": 90
+     },
+     {
+      "area": "Data wrangling",
+      "current": 65,
+      "required": 85
+     },
+     {
+      "area": "Storytelling",
+      "current": 70,
+      "required": 80
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Core Machine Learning & Advanced Python",
+      "weeks": 8,
+      "goals": [
+       "Deepen understanding of supervised learning algorithms beyond logistic regression",
+       "Enhance Python skills with advanced libraries",
+       "Build a reproducible ML workflow using dbt and Python",
+       "Create a data‑driven dashboard that tells a story"
+      ],
+      "project": "Predictive credit risk model with end‑to‑end data pipeline and interactive dashboard",
+      "resources": [
+       "R2",
+       "R3",
+       "R7"
+      ]
+     },
+     {
+      "title": "Phase 2 – Deep Learning Foundations & PyTorch",
+      "weeks": 10,
+      "goals": [
+       "Learn neural network fundamentals",
+       "Implement models using PyTorch",
+       "Apply deep learning to a real‑world dataset",
+       "Integrate results into a visual narrative"
+      ],
+      "project": "Image classification for retail product categorization with visual reporting",
+      "resources": [
+       "R5",
+       "R6"
+      ]
+     },
+     {
+      "title": "Phase 3 – MLOps & Production Readiness",
+      "weeks": 6,
+      "goals": [
+       "Understand model deployment pipelines",
+       "Apply MLOps concepts to an ML project",
+       "Document and automate model monitoring",
+       "Present operational insights to stakeholders"
+      ],
+      "project": "Deploying a churn prediction model with automated monitoring and stakeholder dashboard",
+      "resources": [
+       "R11",
+       "R12"
+      ]
+     },
+     {
+      "title": "Phase 4 – Advanced Storytelling & Emerging AI",
+      "weeks": 4,
+      "goals": [
+       "Craft compelling data stories using advanced visualization",
+       "Explore NLP or LLM techniques for automated insights",
+       "Polish portfolio with polished documentation",
+       "Prepare for technical interviews with communication focus"
+      ],
+      "project": "Automated insights report using an LLM to summarize retail analytics",
+      "resources": [
+       "R14",
+       "R8"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 2,
+   "output": {
+    "targetRole": "DevOps Engineer",
+    "readiness": 0,
+    "summary": "[CANDIDATE] is a Product Designer with no current experience in DevOps technologies. To transition into a DevOps Engineer role, a structured learning plan over roughly four months (10 hrs / week) is proposed, covering foundational Linux, version control, containerization, CI/CD, cloud, infrastructure as code, and observability. Each phase includes a portfolio project that demonstrates the acquired skills and aligns with the critical and important requirements of the target role.",
+    "matchedSkills": [],
+    "missingSkills": [
+     {
+      "name": "Linux",
+      "importance": "critical",
+      "reason": "No mention of Linux usage or command line skills"
+     },
+     {
+      "name": "Docker",
+      "importance": "critical",
+      "reason": "No Docker experience"
+     },
+     {
+      "name": "Kubernetes",
+      "importance": "critical",
+      "reason": "No Kubernetes exposure"
+     },
+     {
+      "name": "CI/CD",
+      "importance": "critical",
+      "reason": "No CI/CD pipelines or tools"
+     },
+     {
+      "name": "AWS",
+      "importance": "critical",
+      "reason": "No cloud experience"
+     },
+     {
+      "name": "Terraform",
+      "importance": "important",
+      "reason": "Not listed"
+     },
+     {
+      "name": "Observability",
+      "importance": "important",
+      "reason": "No monitoring/observability tools used"
+     },
+     {
+      "name": "Git",
+      "importance": "critical",
+      "reason": "Not listed"
+     },
+     {
+      "name": "Python",
+      "importance": "important",
+      "reason": "Only HTML/CSS in skillset"
+     },
+     {
+      "name": "Security",
+      "importance": "important",
+      "reason": "No security practices cited"
+     }
+    ],
+    "radar": [
+     {
+      "area": "Systems",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Containers",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Cloud",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Delivery",
+      "current": 0,
+      "required": 100
+     },
+     {
+      "area": "Reliability",
+      "current": 0,
+      "required": 100
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Foundational Linux & Version Control",
+      "weeks": 4,
+      "goals": [
+       "Learn Linux command line basics",
+       "Understand Git fundamentals",
+       "Build a personal project repo"
+      ],
+      "project": "Create a simple static website repo, commit history, branching workflow",
+      "resources": [
+       "R2",
+       "R14"
+      ]
+     },
+     {
+      "title": "Containerization & CI/CD Basics",
+      "weeks": 4,
+      "goals": [
+       "Get comfortable with Docker container creation",
+       "Set up a basic CI/CD pipeline with GitHub Actions"
+      ],
+      "project": "Containerize the static website, push image to Docker Hub, automate build and test via GitHub Actions",
+      "resources": [
+       "R3",
+       "R7",
+       "R9"
+      ]
+     },
+     {
+      "title": "Orchestration & Cloud Deployment",
+      "weeks": 4,
+      "goals": [
+       "Deploy Docker containers on AWS using ECS or EKS",
+       "Learn basic AWS services"
+      ],
+      "project": "Deploy containerized app on AWS ECS, expose via Load Balancer",
+      "resources": [
+       "R10",
+       "R11",
+       "R5"
+      ]
+     },
+     {
+      "title": "Infrastructure as Code & Observability",
+      "weeks": 4,
+      "goals": [
+       "Define infrastructure with Terraform",
+       "Set up basic monitoring with Prometheus"
+      ],
+      "project": "Provision AWS infrastructure (VPC, EC2, RDS) via Terraform, instrument app with Prometheus metrics",
+      "resources": [
+       "R12",
+       "R13"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 4,
+   "output": {
+    "targetRole": "Full-Stack Engineer",
+    "readiness": 0,
+    "summary": "The candidate is a second‑year BCA student with basic Python and HTML knowledge and a simple bakery website project. No experience in JavaScript, TypeScript, React, Node.js, SQL or other critical skills for the target role. The readiness is 0%. A structured, incremental learning roadmap is proposed for someone able to dedicate about 10 hours per week.",
+    "matchedSkills": [],
+    "missingSkills": [
+     {
+      "name": "JavaScript",
+      "importance": "critical",
+      "reason": "No evidence of JavaScript usage in the resume"
+     },
+     {
+      "name": "TypeScript",
+      "importance": "critical",
+      "reason": "No evidence of TypeScript usage in the resume"
+     },
+     {
+      "name": "React",
+      "importance": "critical",
+      "reason": "No evidence of React usage in the resume"
+     },
+     {
+      "name": "Node.js",
+      "importance": "critical",
+      "reason": "No evidence of Node.js usage in the resume"
+     },
+     {
+      "name": "SQL",
+      "importance": "critical",
+      "reason": "No evidence of SQL usage in the resume"
+     },
+     {
+      "name": "Next.js",
+      "importance": "important",
+      "reason": "Next.js is an important framework for modern full‑stack work but not mentioned"
+     },
+     {
+      "name": "REST APIs",
+      "importance": "important",
+      "reason": "No experience building or consuming APIs"
+     },
+     {
+      "name": "PostgreSQL",
+      "importance": "important",
+      "reason": "No exposure to PostgreSQL"
+     },
+     {
+      "name": "Git",
+      "importance": "important",
+      "reason": "No version control experience mentioned"
+     },
+     {
+      "name": "Docker",
+      "importance": "important",
+      "reason": "No containerisation experience mentioned"
+     },
+     {
+      "name": "Unit Testing",
+      "importance": "important",
+      "reason": "No testing practices mentioned"
+     }
+    ],
+    "radar": [
+     {
+      "area": "Frontend",
+      "current": 10,
+      "required": 80
+     },
+     {
+      "area": "Backend",
+      "current": 5,
+      "required": 80
+     },
+     {
+      "area": "Data",
+      "current": 0,
+      "required": 70
+     },
+     {
+      "area": "Delivery",
+      "current": 10,
+      "required": 70
+     },
+     {
+      "area": "Quality",
+      "current": 0,
+      "required": 60
+     }
+    ],
+    "roadmap": [
+     {
+      "title": "Phase 1 – Core Web Development",
+      "weeks": 4,
+      "goals": [
+       "Learn modern JavaScript fundamentals",
+       "Build a static website with HTML, CSS and JavaScript",
+       "Understand basic DOM manipulation"
+      ],
+      "project": "Personal Portfolio Website",
+      "resources": [
+       "R1",
+       "R2",
+       "R5",
+       "R6"
+      ]
+     },
+     {
+      "title": "Phase 2 – Full‑Stack Basics",
+      "weeks": 6,
+      "goals": [
+       "Set up Node.js with Express",
+       "Create a simple REST API",
+       "Learn SQL with SQLite or PostgreSQL",
+       "Use Git for version control"
+      ],
+      "project": "Task Management API with Frontend",
+      "resources": [
+       "R7",
+       "R10",
+       "R12",
+       "R16"
+      ]
+     },
+     {
+      "title": "Phase 3 – Modern Stack & Deployment",
+      "weeks": 6,
+      "goals": [
+       "Migrate to Next.js for server‑side rendering",
+       "Integrate PostgreSQL into the backend",
+       "Containerise the application with Docker",
+       "Implement basic unit tests"
+      ],
+      "project": "Next.js Blog Platform",
+      "resources": [
+       "R11",
+       "R14",
+       "R18",
+       "R20"
+      ]
+     },
+     {
+      "title": "Phase 4 – Advanced Topics & Portfolio Consolidation",
+      "weeks": 4,
+      "goals": [
+       "Add authentication and authorization",
+       "Set up CI/CD with GitHub Actions",
+       "Refactor code for production quality",
+       "Publish the application to a cloud platform"
+      ],
+      "project": "Full‑Stack E‑Commerce Demo",
+      "resources": [
+       "R17"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

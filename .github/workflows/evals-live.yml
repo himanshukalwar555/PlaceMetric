@@ -1,0 +1,38 @@
+name: Live evals
+
+# Asks the two Groq models of the app, so the results change from run to run: it reports on the page of the run and stops
+# no deploy. One week the structured outputs and quizzes, the next week the attacks. 04:11 on Sunday in India, because it
+# takes up to 40 of the 100 requests that each model has a day, and the app shares them.
+on:
+  schedule:
+    - cron: "41 22 * * 6"
+  workflow_dispatch:
+    inputs:
+      part:
+        description: What to run
+        type: choice
+        options: [due this week, outputs, injection]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-live
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run evals:live -- ${{ (inputs.part == 'outputs' || inputs.part == 'injection') && inputs.part || '' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      # Everybody in the outputs is invented.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: outputs, path: .data/ai-probe, include-hidden-files: true, if-no-files-found: ignore }

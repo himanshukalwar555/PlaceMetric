@@ -1,0 +1,865 @@
+{
+ "prompt": "ideas",
+ "version": 6,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "ideas": [
+     {
+      "title": "Campus Shuttle Optimiser",
+      "pitch": "A web service for Indian college campuses that predicts optimal shuttle routes and loads to cut student wait times.",
+      "difficulty": "beginner",
+      "weeks": 6,
+      "stack": [
+       "Java",
+       "Spring Boot",
+       "PostgreSQL",
+       "Redis",
+       "React",
+       "Docker"
+      ],
+      "features": [
+       "Real‑time location feed from GPS‑enabled shuttles",
+       "Dynamic route suggestion based on current demand",
+       "Load‑balancing dashboard for campus transport managers",
+       "Push notifications to students when a shuttle is nearby",
+       "Admin panel to input shuttle capacity and schedule"
+      ],
+      "skillsProven": [
+       "Java",
+       "Spring Boot",
+       "REST APIs",
+       "PostgreSQL",
+       "Redis"
+      ],
+      "resumeBullet": "Designed and launched a campus shuttle optimisation service that reduced average student wait time by [X%] for [N] daily commuters and improved shuttle utilisation by [X%]."
+     },
+     {
+      "title": "Smart Bus Stop Display",
+      "pitch": "A low‑cost, cloud‑backed system that shows real‑time bus arrival predictions at Indian bus stops, helping commuters plan better.",
+      "difficulty": "beginner",
+      "weeks": 8,
+      "stack": [
+       "Node.js",
+       "Express",
+       "MongoDB",
+       "React",
+       "Docker",
+       "Raspberry Pi (stretch)"
+      ],
+      "features": [
+       "Aggregates live GPS data from city buses via public APIs",
+       "Predicts arrival times using a simple moving‑average algorithm",
+       "Displays next three arrivals on a small screen at the stop",
+       "Provides a web portal for commuters to view all routes",
+       "Allows transport authorities to update schedules remotely"
+      ],
+      "skillsProven": [
+       "Node.js",
+       "REST APIs",
+       "MongoDB",
+       "React",
+       "Docker"
+      ],
+      "resumeBullet": "Built a smart bus‑stop display network that lowered commuter uncertainty by [X%] for [N] passengers and increased on‑time bus usage by [X%]."
+     },
+     {
+      "title": "Ride‑Share Pooler for Small Towns",
+      "pitch": "A matchmaking platform that connects commuters in tier‑2 Indian towns to share rides on existing public transport routes, cutting costs and emissions.",
+      "difficulty": "beginner",
+      "weeks": 10,
+      "stack": [
+       "Python",
+       "FastAPI",
+       "PostgreSQL",
+       "Redis",
+       "Vue.js",
+       "Kubernetes (stretch)"
+      ],
+      "features": [
+       "User registration with home/work locations",
+       "Algorithm that groups users travelling similar routes",
+       "In‑app chat for coordination",
+       "Payment split calculator",
+       "Admin analytics showing saved trips and emissions"
+      ],
+      "skillsProven": [
+       "Python",
+       "FastAPI",
+       "REST APIs",
+       "PostgreSQL",
+       "Redis"
+      ],
+      "resumeBullet": "Created a ride‑share pooling app that saved [X%] of travel cost for [N] users and reduced vehicle kilometres travelled by [X%] in pilot towns."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "ideas": [
+     {
+      "title": "Campus Cafeteria Queue Optimiser",
+      "pitch": "For Indian college campuses to reduce cafeteria waiting times using real‑time data and predictive staffing.",
+      "difficulty": "intermediate",
+      "weeks": 8,
+      "stack": [
+       "Python (Pandas, scikit-learn)",
+       "SQL",
+       "Power BI",
+       "Flask",
+       "PostgreSQL",
+       "Docker"
+      ],
+      "features": [
+       "Live queue length dashboard for students on mobile/web",
+       "Predictive staffing model that suggests optimal staff count per hour",
+       "Alert system for cafeteria managers when wait time exceeds threshold",
+       "Historical analytics on peak periods and menu popularity",
+       "Exportable reports for campus administration"
+      ],
+      "skillsProven": [
+       "SQL",
+       "Python",
+       "Power BI",
+       "Stakeholder Management",
+       "A/B Testing"
+      ],
+      "resumeBullet": "Built a cafeteria queue optimisation platform that cut average wait time by [X%] for [N] students across [N] campuses."
+     },
+     {
+      "title": "Micro‑Retail Inventory Replenishment Tool",
+      "pitch": "Enables small neighbourhood stores in India to automate stock re‑ordering, lowering stock‑outs and excess inventory.",
+      "difficulty": "intermediate",
+      "weeks": 10,
+      "stack": [
+       "dbt",
+       "SQL",
+       "Tableau",
+       "AWS Lambda",
+       "S3",
+       "Python"
+      ],
+      "features": [
+       "Automated weekly sales forecast per SKU using time‑series modelling",
+       "Reorder recommendation engine based on lead‑time and safety stock",
+       "Dashboard showing inventory health and projected cash‑flow impact",
+       "Email notifications to store owners with actionable ordering list",
+       "Integration template for POS data import (CSV/Excel)"
+      ],
+      "skillsProven": [
+       "SQL",
+       "dbt",
+       "Tableau",
+       "Statistics",
+       "Stakeholder Management"
+      ],
+      "resumeBullet": "Delivered an inventory replenishment system that reduced stock‑out incidents by [X%] and excess stock value by [X%] for [N] micro‑retail stores."
+     },
+     {
+      "title": "Student Loan Repayment Behaviour Tracker",
+      "pitch": "Helps Indian financial institutions identify at‑risk borrowers early and personalise interventions, improving recovery rates.",
+      "difficulty": "intermediate",
+      "weeks": 9,
+      "stack": [
+       "Python (scikit-learn, Pandas)",
+       "SQL",
+       "Power BI",
+       "FastAPI",
+       "MongoDB",
+       "Docker"
+      ],
+      "features": [
+       "Risk scoring model using repayment history and demographic variables",
+       "Interactive Power BI portal for loan officers to view borrower risk tiers",
+       "Automated alerts for borrowers crossing risk thresholds",
+       "Scenario analysis tool to test impact of repayment plan changes",
+       "API endpoint for integration with existing loan management systems"
+      ],
+      "skillsProven": [
+       "Python",
+       "SQL",
+       "Power BI",
+       "Statistical Modelling",
+       "Stakeholder Management"
+      ],
+      "resumeBullet": "Created a repayment behaviour tracking solution that improved early‑risk detection by [X%] and boosted collection efficiency for [N] borrowers."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "ideas": [
+     {
+      "title": "Smart Micro‑Irrigation Planner for Smallholder Farmers",
+      "pitch": "A mobile‑first tool that lets Indian smallholder farmers design water‑efficient irrigation schedules using soil, crop and weather data.",
+      "difficulty": "advanced",
+      "weeks": 10,
+      "stack": [
+       "React Native",
+       "Firebase",
+       "Google Earth Engine API",
+       "Figma",
+       "TypeScript",
+       "TensorFlow Lite"
+      ],
+      "features": [
+       "AI‑driven daily watering recommendations based on real‑time soil moisture sensors",
+       "Visual field map with satellite imagery to plan drip lines",
+       "Offline mode with local data sync when connectivity returns",
+       "Community feed for sharing best practices and troubleshooting",
+       "Exportable schedule PDFs for field workers"
+      ],
+      "skillsProven": [
+       "User Research",
+       "Interaction Design",
+       "Design Systems",
+       "Usability Testing",
+       "HTML/CSS"
+      ],
+      "resumeBullet": "Created an AI‑assisted micro‑irrigation planner that improved water use efficiency by [X%] for [N] smallholder farms, reducing labor planning time by [X%] and boosting crop yield predictability for [N] growers."
+     },
+     {
+      "title": "Digital Cooperative Marketplace for Farm‑Input Co‑ops",
+      "pitch": "A platform that connects local farmer cooperatives with input suppliers, streamlining bulk ordering and credit management for Indian villages.",
+      "difficulty": "advanced",
+      "weeks": 12,
+      "stack": [
+       "Flutter",
+       "Node.js",
+       "PostgreSQL",
+       "Figma",
+       "Stripe Connect (or local payment gateway)",
+       "GraphQL"
+      ],
+      "features": [
+       "Co‑op dashboard to aggregate member demand and place bulk orders",
+       "Credit‑based payment workflow with repayment tracking",
+       "Multi‑language UI (Telugu, Hindi, English) with voice‑guided navigation",
+       "Real‑time inventory sync with supplier APIs",
+       "Analytics panel showing cost savings per member"
+      ],
+      "skillsProven": [
+       "User Research",
+       "Prototyping",
+       "Design Systems",
+       "Accessibility",
+       "HTML/CSS"
+      ],
+      "resumeBullet": "Designed and launched a cooperative marketplace that lowered input procurement cost by [X%] for [N] farmer groups and accelerated order fulfillment speed by [X%], handling credit for [N] members."
+     },
+     {
+      "title": "AI‑Enhanced Crop Disease Diagnosis Chatbot for Field Workers",
+      "pitch": "A conversational assistant that helps field agents quickly identify crop diseases from photos and suggest treatment, usable on low‑end Android phones.",
+      "difficulty": "advanced",
+      "weeks": 9,
+      "stack": [
+       "Kotlin",
+       "ML Kit (on‑device image classification)",
+       "Dialogflow",
+       "Firebase",
+       "Figma",
+       "REST API"
+      ],
+      "features": [
+       "Image capture with on‑device disease model giving confidence score",
+       "Step‑by‑step treatment guide in regional languages",
+       "Offline inference with periodic model updates",
+       "Syncable case logs for supervisor review",
+       "Gamified learning module for agents to improve diagnostic accuracy"
+      ],
+      "skillsProven": [
+       "User Research",
+       "Interaction Design",
+       "Usability Testing",
+       "Accessibility",
+       "HTML/CSS"
+      ],
+      "resumeBullet": "Built an AI‑driven crop disease chatbot that increased correct diagnosis rate by [X%] for [N] field agents and cut treatment recommendation time by [X%], recording [N] cases per month."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "ideas": [
+     {
+      "title": "Student Expense Splitter for Group Projects",
+      "pitch": "A web app for Indian college students to track and fairly split shared expenses during group projects and trips.",
+      "difficulty": "beginner",
+      "weeks": 6,
+      "stack": [
+       "React",
+       "Node.js",
+       "Express",
+       "MongoDB",
+       "Docker",
+       "AWS Elastic Beanstalk"
+      ],
+      "features": [
+       "Create expense groups with custom members",
+       "Auto‑calculate each member’s share based on contributions",
+       "Generate PDF settlement summary for download",
+       "Push notifications for pending payments via WhatsApp API",
+       "Export data to CSV for personal finance records"
+      ],
+      "skillsProven": [
+       "JavaScript",
+       "REST API design",
+       "Docker basics",
+       "AWS deployment",
+       "MongoDB CRUD"
+      ],
+      "resumeBullet": "Built a student expense‑splitting tool that improved cost transparency for [N] groups and reduced settlement disputes by [X%] among [N] students."
+     },
+     {
+      "title": "Micro‑Savings Goal Tracker for Tier‑2 City Earners",
+      "pitch": "A mobile‑first app that helps young professionals in Indian Tier‑2 cities set micro‑savings goals and automate transfers to their bank accounts.",
+      "difficulty": "beginner",
+      "weeks": 8,
+      "stack": [
+       "Flutter",
+       "Firebase Auth",
+       "Cloud Firestore",
+       "Google Cloud Functions",
+       "Python (for Cloud Functions)",
+       "GitHub Actions"
+      ],
+      "features": [
+       "Set recurring savings targets (e.g., ₹500/month)",
+       "Visual progress dashboard with streaks",
+       "Automated trigger to initiate UPI‑based transfer via Razorpay APIs",
+       "Gamified rewards badge system",
+       "Secure backup of user data with encrypted Firestore storage"
+      ],
+      "skillsProven": [
+       "Flutter UI",
+       "Firebase integration",
+       "Python scripting",
+       "CI/CD with GitHub Actions",
+       "Basic security practices"
+      ],
+      "resumeBullet": "Delivered a micro‑savings tracker that enabled [N] users to meet savings goals, boosting on‑time deposits by [X%] for [N] participants."
+     },
+     {
+      "title": "Campus Canteen Inventory & Dynamic Pricing Dashboard",
+      "pitch": "A lightweight dashboard for Indian college canteens to monitor stock levels and adjust prices in real time, reducing waste and increasing profit.",
+      "difficulty": "beginner",
+      "weeks": 7,
+      "stack": [
+       "Vue.js",
+       "FastAPI (Python)",
+       "SQLite",
+       "Docker Compose",
+       "Prometheus",
+       "Grafana"
+      ],
+      "features": [
+       "Real‑time inventory logging via QR code scans",
+       "Automatic price suggestion based on remaining stock and expiry",
+       "Alert panel for low‑stock items via email/SMS",
+       "Historical sales analytics with Grafana charts",
+       "Role‑based access for canteen staff and student buyers"
+      ],
+      "skillsProven": [
+       "Python FastAPI",
+       "Vue.js front‑end",
+       "Docker Compose orchestration",
+       "Monitoring with Prometheus/Grafana",
+       "SQL data modeling"
+      ],
+      "resumeBullet": "Created a canteen inventory dashboard that cut food waste by [X%] and grew daily sales for [N] campus locations by [X%]."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "ideas": [
+     {
+      "title": "Campus Voice‑Navigator for Visually Impaired Students",
+      "pitch": "A mobile‑web app that lets visually impaired students navigate college campuses using voice commands and audio cues.",
+      "difficulty": "intermediate",
+      "weeks": 8,
+      "stack": [
+       "Python",
+       "Flask",
+       "HTML5",
+       "CSS3",
+       "Web Speech API",
+       "PostgreSQL"
+      ],
+      "features": [
+       "Voice‑guided indoor navigation with map overlays",
+       "Real‑time obstacle alerts using crowdsourced reports",
+       "Schedule integration to announce upcoming classes",
+       "Admin panel for campus staff to update routes",
+       "Multi‑language support (Hindi, English, Marathi)"
+      ],
+      "skillsProven": [
+       "Python",
+       "Web Development",
+       "API Integration",
+       "Database Design",
+       "Accessibility Standards"
+      ],
+      "resumeBullet": "Built a voice‑navigator that improved campus wayfinding for visually impaired students by [X%], serving [N] users across [M] colleges."
+     },
+     {
+      "title": "Accessible E‑Learning Portal for Rural Schools",
+      "pitch": "An e‑learning platform optimized for low‑bandwidth environments that provides screen‑reader friendly lessons for K‑12 students in rural India.",
+      "difficulty": "intermediate",
+      "weeks": 10,
+      "stack": [
+       "HTML",
+       "CSS",
+       "JavaScript",
+       "Node.js",
+       "MongoDB",
+       "ARIA"
+      ],
+      "features": [
+       "Offline‑first content sync",
+       "Screen‑reader compatible lesson pages",
+       "Audio narration for each topic",
+       "Progress tracking dashboard",
+       "Teacher portal to upload multilingual resources"
+      ],
+      "skillsProven": [
+       "Front‑end Development",
+       "Node.js",
+       "Database Management",
+       "Responsive Design",
+       "Inclusive UI/UX"
+      ],
+      "resumeBullet": "Created an e‑learning portal that increased lesson completion rates for rural students by [X%] and reached [N] schools."
+     },
+     {
+      "title": "Smart Signage for Small Businesses with AI‑Powered Text‑to‑Speech",
+      "pitch": "A low‑cost digital sign that converts printed menus or notices into speech, helping customers with visual impairments in local shops.",
+      "difficulty": "intermediate",
+      "weeks": 6,
+      "stack": [
+       "Raspberry Pi",
+       "Python",
+       "TensorFlow Lite",
+       "HTML",
+       "CSS",
+       "Google Cloud Text‑to‑Speech"
+      ],
+      "features": [
+       "Image capture of printed text via Pi camera",
+       "On‑device OCR and language detection",
+       "Real‑time text‑to‑speech output in multiple Indian languages",
+       "Touch‑free activation via motion sensor",
+       "Admin web UI to update content remotely"
+      ],
+      "skillsProven": [
+       "Python",
+       "Embedded Systems",
+       "Machine Learning (OCR)",
+       "Cloud APIs",
+       "Hardware Integration"
+      ],
+      "resumeBullet": "Delivered a smart signage solution that enhanced accessibility for [N] customers, reducing reliance on staff assistance by [X%]."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "ideas": [
+     {
+      "title": "Campus Shuttle Smart Scheduler",
+      "pitch": "An Android app for students to plan and optimize campus shuttle usage, reducing wait times and fuel consumption.",
+      "difficulty": "beginner",
+      "weeks": 8,
+      "stack": [
+       "Java",
+       "Android SDK",
+       "Retrofit",
+       "SQLite",
+       "Google Maps API"
+      ],
+      "features": [
+       "Real‑time shuttle tracking via public APIs",
+       "Dynamic route suggestion based on user location",
+       "Push notifications for arrival/departure",
+       "User feedback on delays",
+       "Integration with campus timetable"
+      ],
+      "skillsProven": [
+       "Java",
+       "Android SDK",
+       "REST APIs",
+       "SQLite",
+       "Google Maps API"
+      ],
+      "resumeBullet": "Designed and implemented a campus shuttle scheduler that cut average student wait time by [X%] for [N] students across campus."
+     },
+     {
+      "title": "Public Bus Seat Reservation System",
+      "pitch": "A web platform enabling Indian students to reserve seats on local city buses, reducing overcrowding and enhancing travel safety.",
+      "difficulty": "beginner",
+      "weeks": 10,
+      "stack": [
+       "Node.js",
+       "Express",
+       "PostgreSQL",
+       "React",
+       "Docker"
+      ],
+      "features": [
+       "Seat map visualization",
+       "Real‑time seat availability updates",
+       "Payment integration for fare pre‑payment",
+       "QR code ticketing",
+       "Admin panel for bus operators"
+      ],
+      "skillsProven": [
+       "Node.js",
+       "Express",
+       "PostgreSQL",
+       "React",
+       "Docker"
+      ],
+      "resumeBullet": "Built a bus seat reservation platform that increased seat occupancy compliance by [X%] for [N] daily commuters."
+     },
+     {
+      "title": "Bicycle‑to‑Bus Smart Transfer Hub",
+      "pitch": "A micro‑service that recommends optimal bike‑to‑bus transfer points for commuters using live traffic data.",
+      "difficulty": "beginner",
+      "weeks": 6,
+      "stack": [
+       "Python",
+       "Flask",
+       "Redis",
+       "OpenStreetMap API",
+       "Google Directions API",
+       "PostgreSQL"
+      ],
+      "features": [
+       "Real‑time traffic data ingestion",
+       "Shortest path calculation from bike route to nearest bus stop",
+       "Estimated transfer times",
+       "Push alerts for delays",
+       "Historical performance analytics"
+      ],
+      "skillsProven": [
+       "Python",
+       "Flask",
+       "Redis",
+       "API integration",
+       "PostgreSQL"
+      ],
+      "resumeBullet": "Implemented a bike‑to‑bus transfer recommendation service that reduced average commuter transfer time by [X%] for [N] users."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "ideas": [
+     {
+      "title": "Campus Book‑Swap & Analytics Platform",
+      "pitch": "A web platform for Indian university students to swap textbooks while providing analytics on usage patterns and cost savings",
+      "difficulty": "intermediate",
+      "weeks": 8,
+      "stack": [
+       "Python (FastAPI)",
+       "SQL (PostgreSQL)",
+       "React",
+       "dbt",
+       "Power BI",
+       "Docker"
+      ],
+      "features": [
+       "User authentication via university SSO",
+       "Book listing with ISBN OCR scanning",
+       "Swap request workflow with automated notifications",
+       "Dynamic pricing suggestions based on book condition and demand",
+       "Real‑time dashboard of swap volume and student savings",
+       "Integration with campus payment gateway for optional premium services"
+      ],
+      "skillsProven": [
+       "SQL",
+       "Python (Pandas)",
+       "dbt",
+       "Power BI",
+       "Stakeholder Management"
+      ],
+      "resumeBullet": "Built a campus book‑swap platform that increased student book access by [X%] for [N] students, and delivered real‑time analytics reducing average swap wait time by [X%]"
+     },
+     {
+      "title": "Local Farmers’ Market Demand Forecast App",
+      "pitch": "An app for regional farmers in Maharashtra to forecast demand for produce and optimize inventory, reducing waste",
+      "difficulty": "intermediate",
+      "weeks": 10,
+      "stack": [
+       "Python (Streamlit)",
+       "SQL (PostgreSQL)",
+       "scikit-learn",
+       "Power BI",
+       "Docker",
+       "Heroku"
+      ],
+      "features": [
+       "Geo‑tagged produce listings",
+       "Historical sales and weather data ingestion",
+       "Time‑series demand forecasting per crop",
+       "Suggested reorder quantities with cost‑benefit analysis",
+       "Alerts for impending price dips or surges",
+       "Monthly performance dashboard for each vendor"
+      ],
+      "skillsProven": [
+       "Python (scikit-learn)",
+       "SQL",
+       "Power BI",
+       "dbt",
+       "Statistics"
+      ],
+      "resumeBullet": "Developed a demand‑forecasting app that cut produce spoilage by [X%] for [N] farmers"
+     },
+     {
+      "title": "University Career‑Match Analytics Tool",
+      "pitch": "A data‑driven tool for Indian universities to match students to internships based on skills, preferences and market demand",
+      "difficulty": "intermediate",
+      "weeks": 9,
+      "stack": [
+       "Python (Flask)",
+       "SQL (PostgreSQL)",
+       "scikit-learn",
+       "Tableau",
+       "dbt",
+       "Power BI"
+      ],
+      "features": [
+       "Student skill & preference survey intake",
+       "Industry demand data scraping from job portals",
+       "Matching algorithm with weighted scoring",
+       "Dashboard of match rates and industry gaps",
+       "Feedback loop for students and recruiters",
+       "Exportable reports for placement office"
+      ],
+      "skillsProven": [
+       "Python (scikit-learn)",
+       "SQL",
+       "Tableau",
+       "Power BI",
+       "Stakeholder Management"
+      ],
+      "resumeBullet": "Created a career‑match analytics tool that increased internship placements by [X%] for [N] students"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 2,
+   "output": {
+    "ideas": [
+     {
+      "title": "Smart Farm Advisory for Smallholder Farmers",
+      "pitch": "A mobile platform that provides real‑time crop disease detection and personalized farm advice for small‑scale farmers.",
+      "difficulty": "advanced",
+      "weeks": 12,
+      "stack": [
+       "Figma",
+       "React Native",
+       "Node.js",
+       "Express",
+       "MongoDB",
+       "TensorFlow"
+      ],
+      "features": [
+       "Real‑time disease detection via phone camera",
+       "Personalised fertilizer & irrigation recommendations",
+       "Weather‑based alerts and advisories",
+       "Community Q&A and peer support",
+       "Offline mode for connectivity‑poor areas",
+       "Gamified progress tracking"
+      ],
+      "skillsProven": [
+       "User Research",
+       "Prototyping",
+       "Interaction Design",
+       "Accessibility",
+       "Design Systems"
+      ],
+      "resumeBullet": "Built a mobile advisory app that increased adoption of recommended practices by [X%] among [N] farmers."
+     },
+     {
+      "title": "Farm Equipment Share Platform",
+      "pitch": "An end‑to‑end marketplace that lets farmers book and share heavy machinery, reducing idle time and costs.",
+      "difficulty": "advanced",
+      "weeks": 12,
+      "stack": [
+       "Flutter",
+       "Firebase",
+       "Stripe",
+       "Google Maps API",
+       "Node.js",
+       "GraphQL"
+      ],
+      "features": [
+       "Real‑time availability and booking",
+       "Integrated payments & escrow",
+       "User reviews & ratings",
+       "GPS tracking of equipment",
+       "Insurance and warranty integration",
+       "Automated reminders and notifications"
+      ],
+      "skillsProven": [
+       "Figma",
+       "Prototyping",
+       "Interaction Design",
+       "Usability Testing",
+       "Accessibility"
+      ],
+      "resumeBullet": "Created a peer‑to‑peer equipment sharing platform that reduced idle time by [X%] for [N] users."
+     },
+     {
+      "title": "Agro‑Education Gamified App for Students",
+      "pitch": "A cross‑platform game that teaches agricultural concepts to schoolchildren through interactive simulation and quizzes.",
+      "difficulty": "advanced",
+      "weeks": 12,
+      "stack": [
+       "Unity",
+       "C#",
+       "Firebase",
+       "ARKit/ARCore",
+       "Unity UI",
+       "Analytics SDK"
+      ],
+      "features": [
+       "Interactive farm simulation",
+       "AR crop planting and harvesting",
+       "Daily quizzes with instant feedback",
+       "Progress tracking and achievements",
+       "Leaderboard & social sharing",
+       "Multilingual support"
+      ],
+      "skillsProven": [
+       "Interaction Design",
+       "Prototyping",
+       "Accessibility",
+       "HTML/CSS",
+       "User Research"
+      ],
+      "resumeBullet": "Developed a gamified learning app that boosted quiz scores by [X%] for [N] school students."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 4,
+   "output": {
+    "ideas": [
+     {
+      "title": "Accessible Campus Navigation App",
+      "pitch": "A mobile app that helps visually impaired students navigate university campuses with audio cues and real‑time obstacle detection.",
+      "difficulty": "intermediate",
+      "weeks": 8,
+      "stack": [
+       "Flutter",
+       "Python (Flask)",
+       "Firebase",
+       "Google Maps API",
+       "TensorFlow Lite",
+       "Bluetooth Low Energy"
+      ],
+      "features": [
+       "Audio navigation prompts",
+       "Real‑time obstacle detection using BLE beacons",
+       "Offline map caching",
+       "Custom accessibility settings (contrast, font size)",
+       "Student feedback loop"
+      ],
+      "skillsProven": [
+       "Python",
+       "Flutter",
+       "Firebase",
+       "REST APIs",
+       "BLE"
+      ],
+      "resumeBullet": "Designed and launched a campus navigation app that improved route accessibility for [X%] of visually impaired students across [N] campuses"
+     },
+     {
+      "title": "Inclusive Online Exam Platform",
+      "pitch": "An online assessment tool that incorporates accessibility features for students with disabilities, ensuring fair testing environments.",
+      "difficulty": "intermediate",
+      "weeks": 10,
+      "stack": [
+       "React",
+       "Node.js",
+       "MongoDB",
+       "WebRTC",
+       "Screen Reader API",
+       "Accessibility Testing Tools"
+      ],
+      "features": [
+       "Screen reader compatibility",
+       "Keyboard navigation",
+       "High‑contrast theme",
+       "Real‑time proctoring with audio cues",
+       "Accessibility audit reports"
+      ],
+      "skillsProven": [
+       "React",
+       "Node.js",
+       "MongoDB",
+       "WebRTC",
+       "Accessibility Standards"
+      ],
+      "resumeBullet": "Built an inclusive exam platform that reduced accessibility incidents by [X%] for [N] students during live exams"
+     },
+     {
+      "title": "Smart Library Accessibility Assistant",
+      "pitch": "A kiosk system in university libraries that reads book details aloud and allows voice‑controlled search for visually impaired users.",
+      "difficulty": "intermediate",
+      "weeks": 6,
+      "stack": [
+       "Arduino",
+       "ESP8266",
+       "Python (speech recognition)",
+       "REST API",
+       "TTS Engine",
+       "Wi‑Fi"
+      ],
+      "features": [
+       "Voice‑controlled search",
+       "Text‑to‑speech book summaries",
+       "Bluetooth print for receipts",
+       "Real‑time availability updates",
+       "Multi‑language support"
+      ],
+      "skillsProven": [
+       "Arduino",
+       "ESP8266",
+       "Python",
+       "Speech Recognition",
+       "TTS"
+      ],
+      "resumeBullet": "Implemented a library assistant kiosk that increased library resource accessibility by [X%] for [N] visually impaired patrons"
+     }
+    ]
+   }
+  }
+ ]
+}

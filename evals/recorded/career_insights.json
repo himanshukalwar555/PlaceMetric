@@ -1,0 +1,634 @@
+{
+ "prompt": "career-insights",
+ "version": 6,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "summary": "The candidate shows solid backend expertise with Java/Spring and a few full‑stack projects using React and Next.js. Their strongest alignment is with a Full‑Stack Engineer path, followed by a Frontend Engineer role that builds on the existing React experience, and finally a Backend Engineer role that leverages their proven performance‑critical work.",
+    "marketPosition": 78,
+    "paths": [
+     {
+      "title": "Full‑Stack Engineer",
+      "fit": 85,
+      "why": "Combines the candidate’s strong backend track record (Java, Spring Boot, Redis, Docker) with the React/Next.js frontend work already demonstrated in volunteer and project experience, matching the target Frontend Engineer aspiration while using existing strengths.",
+      "nextSkills": [
+       "Advanced React patterns (hooks, context, performance optimization)",
+       "TypeScript deep dive for large‑scale front‑end codebases",
+       "CI/CD for full‑stack apps (GitHub Actions, Docker Compose)",
+       "Testing front‑end (Jest, React Testing Library)"
+      ]
+     },
+     {
+      "title": "Backend Engineer",
+      "fit": 70,
+      "why": "The internship and personal projects show strong ability to design high‑performance APIs, work with databases, caching, and containerisation—core backend competencies. This path diverges from the stated Frontend focus but offers the highest immediate employability.",
+      "nextSkills": [
+       "Micro‑services design (gRPC, OpenAPI)",
+       "Cloud platforms (AWS, GCP, or Azure basics)",
+       "Observability (Prometheus, Grafana, ELK)",
+       "Advanced testing (contract testing, integration pipelines)"
+      ]
+     },
+     {
+      "title": "Frontend Engineer",
+      "fit": 65,
+      "why": "The candidate has practical React and Next.js experience (book reservation page, mess menu planner) but limited depth in modern UI frameworks, state management, and design systems required for a pure frontend role.",
+      "nextSkills": [
+       "State management (Redux, Recoil, or Zustand)",
+       "UI component libraries (Material‑UI, Ant Design)",
+       "Performance profiling (Lighthouse, Web Vitals)",
+       "Accessibility (WCAG, ARIA) and responsive design"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Polish résumé for full‑stack roles",
+      "detail": "Highlight both backend achievements and React/Next.js projects, quantify impact, and add a skills section that lists full‑stack technologies.",
+      "href": "/resume"
+     },
+     {
+      "title": "Upgrade front‑end skill set",
+      "detail": "Complete a focused learning path on modern React, TypeScript, and UI/UX best practices.",
+      "href": "/learning"
+     },
+     {
+      "title": "Prepare for technical interviews",
+      "detail": "Practice system design for end‑to‑end applications and front‑end coding challenges on platforms like LeetCode and Frontend Mentor.",
+      "href": "/interview"
+     },
+     {
+      "title": "Explore job listings",
+      "detail": "Search for graduate full‑stack or frontend roles at product companies that value Java + React experience.",
+      "href": "/jobs"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "summary": "[CANDIDATE] has a solid analytics foundation, strong stakeholder management, and experience turning data into business decisions—key ingredients for product leadership. To move into product management, the most realistic route is via product‑focused analyst or associate roles, supplemented by targeted skill upgrades and interview preparation.",
+    "marketPosition": 68,
+    "paths": [
+     {
+      "title": "Product Analyst → Product Manager",
+      "fit": 78,
+      "why": "Owns end‑to‑end metric pipelines, presents insights to category managers, and has built data models that directly impact revenue—experience that mirrors the data‑driven decision making required of product analysts. Transitioning to a product analyst role will give direct exposure to product roadmaps and feature prioritisation.",
+      "nextSkills": [
+       "Product discovery frameworks (JTBD, user research)",
+       "Roadmap planning tools (Jira, Aha!)",
+       "A/B test design & interpretation for product features"
+      ]
+     },
+     {
+      "title": "Associate Product Manager (APM) – internal move",
+      "fit": 65,
+      "why": "The candidate already interacts with category managers and influences business actions, which is comparable to cross‑functional collaboration in an APM role. An internal APM position leverages existing stakeholder relationships while providing formal product ownership experience.",
+      "nextSkills": [
+       "Agile sprint management",
+       "User story writing",
+       "Prioritisation frameworks (RICE, MoSCoW)"
+      ]
+     },
+     {
+      "title": "Business Analyst in a Product‑centric team",
+      "fit": 55,
+      "why": "Business analyst roles in product teams focus on requirements gathering, metric definition, and impact analysis—areas where the candidate has proven competence. This path provides a bridge to product ownership by deepening exposure to user needs and feature specifications.",
+      "nextSkills": [
+       "Requirements elicitation techniques",
+       "Wireframing / prototyping basics (Figma, Balsamiq)",
+       "Stakeholder negotiation for feature scope"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Upgrade product‑management fundamentals",
+      "detail": "Complete a concise product management certification (e.g., Pragmatic Institute Foundations or Product School’s short course) to gain formal terminology and frameworks.",
+      "href": "/learning"
+     },
+     {
+      "title": "Build a product‑focused portfolio",
+      "detail": "Create a case study showing how you identified a pricing error, defined the problem, proposed a solution, and measured impact—present it like a product feature brief.",
+      "href": "/resume"
+     },
+     {
+      "title": "Practice PM interview scenarios",
+      "detail": "Use mock interview platforms to rehearse product sense, estimation, and metric‑driven decision questions.",
+      "href": "/interview"
+     },
+     {
+      "title": "Identify target openings",
+      "detail": "Search for Product Analyst, Associate PM, and Business Analyst roles in retail/fintech firms in Pune and Mumbai.",
+      "href": "/jobs"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "summary": "[CANDIDATE] has two years of experience as a product designer with strong user research, usability testing, and basic front‑end skills. The profile aligns best with roles that blend design insight with data, such as UX Research Analyst or Product Analytics, while a pure Data Analyst path would require substantial up‑skilling in statistics and data‑engineering tools.",
+    "marketPosition": 55,
+    "paths": [
+     {
+      "title": "UX Research Analyst",
+      "fit": 85,
+      "why": "The candidate already conducts field interviews, creates personas, and runs usability tests—core activities of UX research. Adding quantitative research methods (surveys, statistical analysis) would make the transition seamless.",
+      "nextSkills": [
+       "Statistical analysis (SPSS/R)",
+       "Survey design (Qualtrics)",
+       "Data visualization (Tableau)",
+       "SQL basics"
+      ]
+     },
+     {
+      "title": "Product Analytics Specialist",
+      "fit": 70,
+      "why": "Experience improving product flows and setting up design systems shows an understanding of product metrics. Learning to define and track KPIs, and to work with analytical tools, will bridge the gap to a data‑focused product role.",
+      "nextSkills": [
+       "Google Analytics / Mixpanel",
+       "SQL for data extraction",
+       "A/B testing methodology",
+       "Dashboarding (PowerBI/Tableau)"
+      ]
+     },
+     {
+      "title": "Data Analyst (General)",
+      "fit": 40,
+      "why": "While the candidate has basic HTML/CSS knowledge, there is no evidence of formal data manipulation, statistical modeling, or database work. This path would need the most up‑skilling.",
+      "nextSkills": [
+       "Python (pandas, numpy)",
+       "SQL advanced queries",
+       "Statistical modeling (R or Python)",
+       "Data storytelling (PowerBI/Tableau)"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Upgrade analytical skill set",
+      "detail": "Enroll in a short‑term course covering SQL, Python for data analysis, and data visualization tools.",
+      "href": "/learning"
+     },
+     {
+      "title": "Showcase research‑driven projects",
+      "detail": "Add quantitative research case studies and metrics to the portfolio to demonstrate analytical thinking.",
+      "href": "/resume"
+     },
+     {
+      "title": "Prepare for data‑focused interviews",
+      "detail": "Practice answering questions on KPI definition, A/B testing, and translating user insights into data‑driven recommendations.",
+      "href": "/interview"
+     },
+     {
+      "title": "Explore relevant job openings",
+      "detail": "Search for UX Research Analyst and Product Analytics roles in Hyderabad and remote opportunities.",
+      "href": "/jobs"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "summary": "[CANDIDATE] has a solid 5‑year DevOps background with strong AWS, Kubernetes, Terraform and automation experience. The best‑fit path is a senior DevOps or Platform Engineer role, followed by a transition to Backend Engineering where existing Python and PostgreSQL knowledge can be leveraged with additional backend‑specific skill building.",
+    "marketPosition": 78,
+    "paths": [
+     {
+      "title": "Senior DevOps Engineer",
+      "fit": 92,
+      "why": "Proven track record leading teams, managing large EKS fleets, cost optimisation, and SLO implementation aligns directly with senior DevOps expectations.",
+      "nextSkills": [
+       "Advanced networking (Service Mesh, CNI)",
+       "Chaos engineering",
+       "Observability tooling (OpenTelemetry)",
+       "Security hardening (IAM, CSPM)"
+      ]
+     },
+     {
+      "title": "Platform Engineer",
+      "fit": 85,
+      "why": "Experience building reusable Terraform modules, CI/CD pipelines, and self‑service deployment tooling (Argo CD) fits the platform engineer focus on developer enablement and infrastructure abstraction.",
+      "nextSkills": [
+       "Developer tooling APIs",
+       "Infrastructure as Code best practices (Pulumi, CDK)",
+       "Platform product management",
+       "Performance engineering"
+      ]
+     },
+     {
+      "title": "Backend Engineer (Python/Node)",
+      "fit": 60,
+      "why": "Python scripting and PostgreSQL exposure give a foothold, but lack of full‑stack backend design, testing, and API development experience lowers fit compared to pure DevOps tracks.",
+      "nextSkills": [
+       "Python web frameworks (FastAPI/Django)",
+       "API design & REST/GraphQL",
+       "Unit & integration testing (pytest)",
+       "Data modeling & ORM (SQLAlchemy)"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Update Resume",
+      "detail": "Emphasise measurable outcomes (e.g., 27% cost reduction, 45‑minute lead time) and add a dedicated “Platform Engineering” section.",
+      "href": "/resume"
+     },
+     {
+      "title": "Skill Gap Assessment",
+      "detail": "Run a structured assessment to benchmark backend fundamentals against industry standards.",
+      "href": "/assessments"
+     },
+     {
+      "title": "Targeted Learning Plan",
+      "detail": "Enroll in a Python backend development course and practice building REST APIs with FastAPI.",
+      "href": "/learning"
+     },
+     {
+      "title": "Interview Prep",
+      "detail": "Practice system‑design and coding interviews focusing on scalability and data consistency.",
+      "href": "/interview"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "summary": "The candidate is a second‑year BCA student with basic Python and HTML experience and a single web project. Their profile aligns best with entry‑level front‑end development, followed by a UI/UX design apprenticeship, while a direct product designer role is a stretch given the current skill set.",
+    "marketPosition": 35,
+    "paths": [
+     {
+      "title": "Front‑end Web Developer (entry level)",
+      "fit": 70,
+      "why": "The candidate already knows HTML and has built a simple website, which are core front‑end skills. Strengthening JavaScript and CSS will make this path realistic.",
+      "nextSkills": [
+       "JavaScript fundamentals",
+       "Responsive CSS (Flexbox/Grid)",
+       "Version control with Git",
+       "Basic UI frameworks (e.g., Bootstrap)"
+      ]
+     },
+     {
+      "title": "UI/UX Design Apprentice",
+      "fit": 45,
+      "why": "Product design interest can be nurtured through UI/UX basics. The candidate’s quick‑learning attitude and teamwork experience are valuable, but they need formal design knowledge and tools.",
+      "nextSkills": [
+       "Design thinking process",
+       "Wireframing tools (Figma, Adobe XD)",
+       "User research basics",
+       "Interaction design principles"
+      ]
+     },
+     {
+      "title": "Product Design Intern (support role)",
+      "fit": 30,
+      "why": "A product designer role typically requires a portfolio of visual/design work and proficiency in design software, which the candidate currently lacks. An internship in a supportive capacity can provide exposure while they build the needed skills.",
+      "nextSkills": [
+       "Portfolio creation",
+       "Prototyping tools (Figma, Sketch)",
+       "User journey mapping",
+       "Basic visual design (Typography, Color theory)"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Upgrade Resume",
+      "detail": "Add concrete project details, technologies used, and any design‑related tasks to showcase relevance for front‑end or UI/UX roles.",
+      "href": "/resume"
+     },
+     {
+      "title": "Skill Development Plan",
+      "detail": "Enroll in structured courses for JavaScript, CSS, and UI/UX design tools to bridge current gaps.",
+      "href": "/learning"
+     },
+     {
+      "title": "Targeted Job Search",
+      "detail": "Look for junior front‑end or UI/UX apprentice openings on campus placement portals and internship boards.",
+      "href": "/jobs"
+     },
+     {
+      "title": "Assessment Preparation",
+      "detail": "Take online coding and design assessments to benchmark readiness and identify focus areas.",
+      "href": "/assessments"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "summary": "[CANDIDATE] has solid backend experience and some frontend work, making a transition to a frontend‑centric role feasible with focused skill enhancement. Strengthening JavaScript frameworks, design fundamentals, and real‑world projects will boost competitiveness, while building a portfolio of public applications will give an edge in interviews.",
+    "marketPosition": 78,
+    "paths": [
+     {
+      "title": "Frontend Engineer – Product Focus",
+      "fit": 85,
+      "why": "The candidate has built a React page for a library network and a Next.js project used by 600 users, showing familiarity with modern JS frameworks. Adding UI/UX best practices and a public portfolio would solidify the fit.",
+      "nextSkills": [
+       "React (Hooks, Context), CSS (Flexbox/Grid), TypeScript, Design Systems"
+      ]
+     },
+     {
+      "title": "Full‑Stack Engineer (Java + React)",
+      "fit": 73,
+      "why": "Backend strengths in Spring Boot and REST APIs complement the existing React exposure. The candidate’s experience with Docker, PostgreSQL, and Redis aligns with full‑stack responsibilities.",
+      "nextSkills": [
+       "Node.js, Express, GraphQL, Docker Compose"
+      ]
+     },
+     {
+      "title": "UI/UX Designer / Frontend Specialist",
+      "fit": 62,
+      "why": "While the résumé shows front‑end work, it lacks depth in user‑centered design and visual polish. Strengthening design tools and usability testing would be needed to reach this path.",
+      "nextSkills": [
+       "Figma, Adobe XD, User Research, Accessibility (WCAG)"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Update Resume",
+      "detail": "Highlight front‑end projects, add a portfolio link, and quantify user impact.",
+      "href": "/resume"
+     },
+     {
+      "title": "Build a Public Front‑end Portfolio",
+      "detail": "Create a GitHub Pages or Vercel site showcasing projects with live demos.",
+      "href": "/learning"
+     },
+     {
+      "title": "Practice Technical Interviews for Front‑end Roles",
+      "detail": "Focus on DOM manipulation, React performance, and CSS layout questions.",
+      "href": "/interview"
+     },
+     {
+      "title": "Prepare for Behavioral Questions",
+      "detail": "Rehearse projects, impact stories, and teamwork experiences.",
+      "href": "/interview"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "summary": "[CANDIDATE] has strong analytical and stakeholder communication skills, proven in retail and credit domains. With 3 years of experience, he is well positioned to transition into product management roles that value data-driven decision making. Focus on building product ownership, roadmap planning and cross‑functional collaboration will accelerate fit.",
+    "marketPosition": 75,
+    "paths": [
+     {
+      "title": "Product Management – Retail Analytics",
+      "fit": 85,
+      "why": "Experience owning inventory health reports and pricing analysis directly aligns with product metrics and business impact in retail. Power BI and stakeholder meetings demonstrate ability to translate data into product decisions.",
+      "nextSkills": [
+       "Product Roadmapping",
+       "Agile Practices",
+       "Business Requirement Analysis"
+      ]
+     },
+     {
+      "title": "Product Management – FinTech / Lending",
+      "fit": 80,
+      "why": "Background in credit services, logistic regression for payment risk, and daily dashboards provide a solid foundation for product roles in fintech. Understanding of loan metrics and risk models is directly relevant.",
+      "nextSkills": [
+       "Risk Management",
+       "Regulatory Compliance",
+       "API Integration"
+      ]
+     },
+     {
+      "title": "Data Product Engineer",
+      "fit": 70,
+      "why": "SQL, dbt, Python and dashboarding experience support building data products that serve internal or external customers. This path bridges current analytics role and product ownership with a focus on data pipelines.",
+      "nextSkills": [
+       "Data Engineering",
+       "Cloud Services",
+       "MLOps"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Review Resume",
+      "detail": "Ensure product‑centric language and quantify impact",
+      "href": "/resume"
+     },
+     {
+      "title": "Skill Gap Assessment",
+      "detail": "Identify missing product management competencies",
+      "href": "/assessments"
+     },
+     {
+      "title": "Learning Resources",
+      "detail": "Courses on product strategy, stakeholder management and agile",
+      "href": "/learning"
+     },
+     {
+      "title": "Interview Preparation",
+      "detail": "Mock interviews for product manager roles",
+      "href": "/interview"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 2,
+   "output": {
+    "summary": "[CANDIDATE] is an early‑career product designer with solid research and design delivery experience. While direct data analytics skills are not evident, the profile shows a strong foundation in user research, usability testing, and prototype validation – all useful for data‑driven product roles. The strongest path is one that blends UX research with analytics, followed by growth or data‑visualisation roles that can build on existing design and front‑end knowledge.",
+    "marketPosition": 60,
+    "paths": [
+     {
+      "title": "Data Analyst – UX Research & Analytics",
+      "fit": 85,
+      "why": "The candidate’s experience in conducting field interviews, creating personas, and testing prototypes aligns with qualitative data collection and analysis. A transition to a role focused on analysing user behaviour metrics would be a natural fit if they acquire basic SQL and statistical analysis skills.",
+      "nextSkills": [
+       "SQL",
+       "Python (pandas)",
+       "Google Analytics"
+      ]
+     },
+     {
+      "title": "Growth Analyst – Product Metrics",
+      "fit": 70,
+      "why": "Experience redesigning a flow that improved completion rate demonstrates an outcome‑driven mindset. A growth analyst role would leverage this by analysing funnel metrics, A/B tests, and retention data. Existing knowledge of HTML/CSS can aid in quick experimentation.",
+      "nextSkills": [
+       "Google Analytics",
+       "A/B testing platforms (Optimizely, Split.io)",
+       "Excel (advanced)"
+      ]
+     },
+     {
+      "title": "Data Visualization & Storytelling Specialist",
+      "fit": 65,
+      "why": "Design skills and familiarity with Figma provide a strong visual communication base. Transitioning to a role that creates dashboards and visual reports would be a good fit, provided the candidate learns tools like Tableau or Power BI and basic data querying.",
+      "nextSkills": [
+       "Tableau",
+       "Power BI",
+       "SQL"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Update Resume",
+      "detail": "Highlight any quantitative outcomes and any data tools used in projects.",
+      "href": "/resume"
+     },
+     {
+      "title": "Acquire Analytics Skills",
+      "detail": "Start a structured learning path covering SQL, Python, and analytics fundamentals.",
+      "href": "/learning"
+     },
+     {
+      "title": "Build a Portfolio Project",
+      "detail": "Create a small analytics project (e.g., user flow analysis) to showcase data handling and visualization.",
+      "href": "/ideas"
+     },
+     {
+      "title": "Prepare for Interviews",
+      "detail": "Practice explaining how design research translates to data insights and prepare case studies.",
+      "href": "/interview"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 3,
+   "output": {
+    "summary": "[CANDIDATE] has five years of DevOps experience with strong cloud, CI/CD, and Kubernetes skills that translate well to backend engineering. To strengthen the transition, focus on deepening service‑oriented design, application performance, and core backend frameworks. The three most suitable career paths are Backend Engineer, Cloud Engineer, and Site Reliability Engineer.",
+    "marketPosition": 60,
+    "paths": [
+     {
+      "title": "Backend Engineer",
+      "fit": 75,
+      "why": "Hands‑on experience with AWS, Kubernetes, Terraform and CI/CD pipelines positions the candidate to build and deploy scalable backend services. The move from infrastructure to code aligns with backend responsibilities.",
+      "nextSkills": [
+       "Node.js or Java Spring Boot",
+       "RESTful API design",
+       "Database sharding and replication"
+      ]
+     },
+     {
+      "title": "Cloud Engineer",
+      "fit": 70,
+      "why": "Proficiency in AWS services, cost optimization, and infrastructure as code directly supports cloud‑native application delivery. The role would leverage existing DevOps expertise while adding cloud architecture depth.",
+      "nextSkills": [
+       "AWS Lambda, ECS/EKS Deep Dive",
+       "CloudFormation",
+       "Security best practices in cloud"
+      ]
+     },
+     {
+      "title": "Site Reliability Engineer",
+      "fit": 65,
+      "why": "Experience managing high‑availability platforms, SLOs, and error budgets is core to SRE. The candidate already leads on‑call operations, making this a natural extension of current responsibilities.",
+      "nextSkills": [
+       "Incident response frameworks",
+       "Chaos engineering",
+       "Observability stack expansion"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "View Resume",
+      "detail": "Open the candidate's resume for a detailed skill and experience review",
+      "href": "/resume"
+     },
+     {
+      "title": "Explore Learning Resources",
+      "detail": "Find courses to build backend, cloud, and SRE competencies",
+      "href": "/learning"
+     },
+     {
+      "title": "Prepare for Interviews",
+      "detail": "Guidance on typical interview questions for the chosen paths",
+      "href": "/interview"
+     },
+     {
+      "title": "Search Jobs",
+      "detail": "Locate openings that match the candidate's profile and interests",
+      "href": "/jobs"
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 4,
+   "output": {
+    "summary": "The candidate has basic web development skills and event‑organising experience but lacks targeted design expertise. To become a Product Designer, focused learning in design fundamentals, tools, and portfolio building is essential. Building a portfolio through projects and gaining exposure to user‑centric design will improve fit for design roles.",
+    "marketPosition": 60,
+    "paths": [
+     {
+      "title": "UX/UI Designer",
+      "fit": 75,
+      "why": "The candidate already knows HTML and has built a small website, which is a foundation for UI work. With additional learning in UX research, wireframing, and design tools like Figma, this path is the closest match.",
+      "nextSkills": [
+       "Figma",
+       "User Research",
+       "Wireframing",
+       "Prototyping"
+      ]
+     },
+     {
+      "title": "Product Design Engineer",
+      "fit": 65,
+      "why": "Combining coding with design can leverage the candidate’s programming knowledge. Learning about product management and design systems would bridge the gap between development and design.",
+      "nextSkills": [
+       "Design Systems",
+       "Product Roadmapping",
+       "API Integration"
+      ]
+     },
+     {
+      "title": "Visual Designer",
+      "fit": 55,
+      "why": "The candidate can focus on aesthetics and visual communication. Strengthening skills in graphic design, typography, and layout will prepare them for roles that emphasize visual polish.",
+      "nextSkills": [
+       "Adobe Creative Suite",
+       "Typography",
+       "Color Theory",
+       "Branding"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "title": "Get Resume",
+      "detail": "Review and update resume to highlight design projects",
+      "href": "/resume"
+     },
+     {
+      "title": "Learning Resources",
+      "detail": "Explore online courses on UX/UI fundamentals",
+      "href": "/learning"
+     },
+     {
+      "title": "Portfolio Development",
+      "detail": "Start building a design portfolio with personal projects",
+      "href": "/ideas"
+     },
+     {
+      "title": "Interview Prep",
+      "detail": "Prepare for design interview questions and case studies",
+      "href": "/interview"
+     }
+    ]
+   }
+  }
+ ]
+}

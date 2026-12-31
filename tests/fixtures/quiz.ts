@@ -3,7 +3,7 @@ export const quizDraft = () => ({
   questions: Array.from({ length: 8 }, (_, i) => ({
     question: `Question ${i + 1}?`,
     correct: `Right ${i + 1}`,
-    wrong: ["X", "Y", "Z"].map((letter) => `${letter}${i + 1}`),
+    wrong: ["X", "Y", "Z"].map((letter) => `Wrong ${letter}${i + 1}`),
     explanation: `Secret reason ${i + 1}.`,
   })),
 });

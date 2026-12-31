@@ -238,7 +238,24 @@ export type QuizDraft = z.infer<typeof quizQuestionSchema>;
 export type QuizQuestion = { question: string; options: string[]; answer: number; explanation: string };
 
 export const QUIZ_QUESTIONS = 8;
-export const quizSchema = withoutPay(z.object({ questions: z.array(quizQuestionSchema).length(QUIZ_QUESTIONS) }));
+/** How many questions someone gets right who always picks the longest option. Options of the same length share the point. */
+export const guessedByLength = (questions: readonly Pick<QuizDraft, "correct" | "wrong">[]) =>
+  questions.reduce((points, { correct, wrong }) => {
+    const lengths = [correct, ...wrong].map((o) => o.length);
+    const longest = Math.max(...lengths);
+    return points + (correct.length === longest ? 1 / lengths.filter((l) => l === longest).length : 0);
+  }, 0);
+/** 6 of 8 pass the test (PASS_MARK), so guessing has to stay under that. */
+const MOST_GUESSED = 5;
+export const quizSchema = withoutPay(z.object({
+  questions: z
+    .array(quizQuestionSchema)
+    .length(QUIZ_QUESTIONS)
+    .refine(
+      (questions) => guessedByLength(questions) <= MOST_GUESSED,
+      "The correct option is the longest one in too many questions, so the test can be passed by always choosing the longest. In at least 4 of the questions, make a wrong option longer than the correct one, and keep it wrong",
+    ),
+}));
 
 export const assessmentLevels = ["beginner", "intermediate", "advanced"] as const;
 export const assessmentStartRequest = z.object({

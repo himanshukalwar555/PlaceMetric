@@ -1,0 +1,6 @@
+{
+  "skillPrecision": 0.9223,
+  "skillRecall": 0.9744,
+  "keywordRecallAt5": 0.785,
+  "hybridRecallAt5": 0.875
+}

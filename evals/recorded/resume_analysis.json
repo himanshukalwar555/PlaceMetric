@@ -1,0 +1,1417 @@
+{
+ "prompt": "resume-analysis",
+ "version": 5,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "overallScore": 83,
+    "atsScore": 96,
+    "headline": "Promising backend‑focused student with measurable impact in internships and projects, but needs stronger action‑oriented language.",
+    "summary": "The candidate is a final‑year Information Science student with solid Java/Spring Boot experience, demonstrated by a shipment‑tracking API handling 40K daily requests and a latency reduction of over 75%. Projects showcase full‑stack abilities and measurable outcomes, yet several bullet points rely on weak phrasing and lack quantifiable results.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 56,
+      "feedback": "Quantitative results are present in a few bullets (latency cut, 40K requests, 18% waste reduction), but many statements are vague or use weak verbs, limiting perceived impact."
+     },
+     {
+      "name": "Clarity",
+      "score": 73,
+      "feedback": "The resume is easy to read and well‑structured, but some bullet points contain filler phrases (\"responsible for\", \"worked on\", \"helped with\") that reduce clarity of contribution."
+     },
+     {
+      "name": "Structure",
+      "score": 100,
+      "feedback": "All expected sections (summary, education, experience, projects, skills, achievements) are present and ordered logically."
+     },
+     {
+      "name": "Keywords",
+      "score": 100,
+      "feedback": "Key technical terms (Java, Spring Boot, Redis, Docker, React, Next.js, CI/CD, etc.) match typical graduate software‑engineering job descriptions."
+     },
+     {
+      "name": "Contact & links",
+      "score": 100,
+      "feedback": "Contact information and professional links are clearly listed at the top."
+     }
+    ],
+    "strengths": [
+     "Strong Java/Spring Boot backend experience",
+     "Clear quantitative achievements (latency reduction, waste reduction)",
+     "Full‑stack project exposure (React, Next.js, TypeScript)",
+     "Good use of modern dev‑ops tools (Docker, GitHub Actions)",
+     "Active problem‑solving habit (450+ online judge problems)",
+     "Recognition in hackathon (2nd place among 85 teams)"
+    ],
+    "improvements": [
+     {
+      "issue": "Weak action verbs and vague responsibilities",
+      "suggestion": "Replace generic phrases like \"worked on\" or \"was responsible for\" with specific actions and outcomes.",
+      "priority": "high"
+     },
+     {
+      "issue": "Missing metrics for some contributions",
+      "suggestion": "Add usage numbers, performance gains, or time saved where possible; if unknown, use placeholders like [X%] or [N] to indicate impact.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Limited mention of collaboration or leadership",
+      "suggestion": "Briefly note team size or cross‑functional interaction to demonstrate soft skills.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "JavaScript",
+      "category": "Language"
+     },
+     {
+      "name": "TypeScript",
+      "category": "Language"
+     },
+     {
+      "name": "Python",
+      "category": "Language"
+     },
+     {
+      "name": "Java",
+      "category": "Language"
+     },
+     {
+      "name": "SQL",
+      "category": "Language"
+     },
+     {
+      "name": "React",
+      "category": "Framework"
+     },
+     {
+      "name": "Next.js",
+      "category": "Framework"
+     },
+     {
+      "name": "Spring Boot",
+      "category": "Framework"
+     },
+     {
+      "name": "REST APIs",
+      "category": "Concept"
+     },
+     {
+      "name": "System Design",
+      "category": "Concept"
+     },
+     {
+      "name": "PostgreSQL",
+      "category": "Database"
+     },
+     {
+      "name": "Redis",
+      "category": "Database"
+     },
+     {
+      "name": "Docker",
+      "category": "Tool"
+     },
+     {
+      "name": "CI/CD",
+      "category": "Tool"
+     },
+     {
+      "name": "Linux",
+      "category": "OS"
+     },
+     {
+      "name": "Operating Systems",
+      "category": "OS"
+     },
+     {
+      "name": "Git",
+      "category": "Tool"
+     },
+     {
+      "name": "Excel",
+      "category": "Tool"
+     },
+     {
+      "name": "Unit Testing",
+      "category": "Testing"
+     },
+     {
+      "name": "Problem Solving",
+      "category": "Soft Skill"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Worked on unit tests for the billing module using JUnit and Mockito",
+      "improved": "Created comprehensive JUnit and Mockito unit tests for the billing module, raising code coverage by [X%].",
+      "why": "Replaces vague \"worked on\" with a concrete action and adds a measurable result."
+     },
+     {
+      "original": "Was responsible for fixing bugs reported by the operations team",
+      "improved": "Resolved [N] high‑priority bugs from the operations team, decreasing incident tickets by [X%] within the internship period.",
+      "why": "Shows ownership, quantifies the volume and impact of bug fixes."
+     },
+     {
+      "original": "Helped with moving the old catalogue from spreadsheets to PostgreSQL",
+      "improved": "Migrated legacy catalogue data from spreadsheets to PostgreSQL, enabling automated queries and improving data retrieval speed by [X%].",
+      "why": "Transforms \"helped with\" into a clear action and adds a performance metric."
+     },
+     {
+      "original": "Built a shipment‑tracking API in Java and Spring Boot that serves 40,000 requests a day",
+      "improved": "Engineered a Java/Spring Boot shipment‑tracking API handling 40,000 daily requests with 99.9% uptime.",
+      "why": "Keeps strong impact but adds reliability metric for greater weight."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Backend Engineer (Java)",
+      "fit": 92
+     },
+     {
+      "title": "Software Engineer – Full Stack",
+      "fit": 85
+     },
+     {
+      "title": "Site Reliability Engineer (Java/Redis)",
+      "fit": 78
+     },
+     {
+      "title": "Graduate Engineer – API Development",
+      "fit": 80
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "overallScore": 76,
+    "atsScore": 80,
+    "headline": "Data analyst with solid end‑to‑end reporting experience and clear impact on retail and credit metrics.",
+    "summary": "The candidate shows strong quantitative impact, notably reducing report preparation time dramatically and identifying high‑value pricing errors. Technical skills in SQL, Python, Power BI and Tableau are well‑aligned with data‑analytics roles, though some bullet points use weak phrasing and the resume lacks a projects section.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 66,
+      "feedback": "Quantifiable achievements are present (e.g., time cut from 6 h to 40 min) but could be expanded across more duties; some bullets lack clear results."
+     },
+     {
+      "name": "Clarity",
+      "score": 81,
+      "feedback": "Language is concise and easy to follow; terminology is appropriate for business audiences."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Logical ordering (profile, experience, education, skills) with consistent formatting; adding a projects or achievements section would improve completeness."
+     },
+     {
+      "name": "Keywords",
+      "score": 75,
+      "feedback": "Relevant technical keywords are included (SQL, Python, Power BI, Tableau, dbt, analytics); could add more domain‑specific terms like 'ETL', 'data modelling', 'KPIs'."
+     },
+     {
+      "name": "Contact & links",
+      "score": 85,
+      "feedback": "Contact information is present and properly formatted; LinkedIn link is provided."
+     }
+    ],
+    "strengths": [
+     "Demonstrated measurable impact on reporting efficiency",
+     "Proficiency with both SQL‑based data modelling and visualisation tools",
+     "Experience across retail and consumer‑lending domains",
+     "Ability to communicate insights to non‑technical stakeholders",
+     "Solid statistical foundation from a B.Sc. in Statistics",
+     "Relevant certification in Power BI"
+    ],
+    "improvements": [
+     {
+      "issue": "Weak phrasing in some bullets",
+      "suggestion": "Replace phrases like \"Assisted in\" with stronger action verbs and include a result, e.g., \"Developed logistic regression model that improved early‑payment detection, achieving AUC 0.74\".",
+      "priority": "high"
+     },
+     {
+      "issue": "Limited number of quantified results",
+      "suggestion": "Add metrics to all achievements (e.g., % improvement, cost saved) using placeholders when exact numbers are unavailable.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Missing projects or achievements section",
+      "suggestion": "Create a brief Projects section to showcase independent or academic analytics work, especially those involving end‑to‑end pipelines.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Skill categorisation could be clearer",
+      "suggestion": "Group skills under headings such as Programming, Data Engineering, Visualization, and Business Analytics for quicker scanning.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Python",
+      "category": "Programming"
+     },
+     {
+      "name": "SQL",
+      "category": "Programming"
+     },
+     {
+      "name": "dbt",
+      "category": "Data Engineering"
+     },
+     {
+      "name": "scikit-learn",
+      "category": "Analytics"
+     },
+     {
+      "name": "Pandas",
+      "category": "Analytics"
+     },
+     {
+      "name": "NumPy",
+      "category": "Analytics"
+     },
+     {
+      "name": "Statistics",
+      "category": "Analytics"
+     },
+     {
+      "name": "Power BI",
+      "category": "Visualization"
+     },
+     {
+      "name": "Tableau",
+      "category": "Visualization"
+     },
+     {
+      "name": "Excel",
+      "category": "Productivity"
+     },
+     {
+      "name": "Stakeholder Management",
+      "category": "Business"
+     },
+     {
+      "name": "Analytics",
+      "category": "Business"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Assisted in building a logistic regression model in Python to flag likely late payments (AUC 0.74)",
+      "improved": "Developed logistic regression model in Python that flagged likely late payments, achieving AUC 0.74",
+      "why": "Replaces weak verb \"Assisted in\" with a strong action verb and highlights the model's performance."
+     },
+     {
+      "original": "Checked data quality of 12 source tables and documented definitions of 60 metrics",
+      "improved": "Audited data quality across 12 source tables, documenting definitions for 60 metrics, which reduced data‑issue tickets by [X%]/[N]",
+      "why": "Adds a measurable outcome to the data‑quality effort and removes vague phrasing."
+     },
+     {
+      "original": "Run a monthly review with category managers and explain the results without jargon",
+      "improved": "Facilitated monthly review meetings with category managers, translating analytical results into actionable insights that led to [X%]/[N] improvement in category performance",
+      "why": "Uses stronger verb \"Facilitated\" and ties the communication effort to a business impact."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Data Analyst",
+      "fit": 92
+     },
+     {
+      "title": "Business Analyst",
+      "fit": 85
+     },
+     {
+      "title": "Reporting Analyst",
+      "fit": 80
+     },
+     {
+      "title": "Analytics Engineer",
+      "fit": 78
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "overallScore": 70,
+    "atsScore": 71,
+    "headline": "Solid product designer with measurable impact on user flows and design systems, but needs stronger keyword coverage and clearer bullet phrasing.",
+    "summary": "The candidate shows concrete results in redesigning workflows and establishing design systems, demonstrating an ability to drive user experience improvements. However, the resume lacks depth in keywords and contains generic phrasing that could limit ATS visibility. Strengthening bullet language and adding more industry-relevant terms will raise impact and ATS scores.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 65,
+      "feedback": "Quantified results are present (e.g., claim flow completion, design review time) which showcase impact, but some bullets lack measurable outcomes."
+     },
+     {
+      "name": "Clarity",
+      "score": 69,
+      "feedback": "The language is concise and readable, yet occasional vague verbs (e.g., \"worked on\") reduce clarity."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Logical ordering of sections and consistent formatting make the resume easy to scan."
+     },
+     {
+      "name": "Keywords",
+      "score": 60,
+      "feedback": "Core design tools are listed, but missing common industry terms such as \"User-Centered Design,\" \"Responsive Design,\" \"Design Thinking,\" and specific software names that ATS often target."
+     },
+     {
+      "name": "Contact & links",
+      "score": 75,
+      "feedback": "Contact information is present and includes a link placeholder, but the LinkedIn/GitHub URLs are not explicit, which could affect recruiter follow‑up."
+     }
+    ],
+    "strengths": [
+     "Demonstrated measurable improvements in product flows.",
+     "Experience setting up a design system that cut review time by 50%.",
+     "Conducted multilingual user research and created personas.",
+     "Proficiency in Figma, design systems, and front‑end basics (HTML/CSS).",
+     "Clear, concise writing style in the summary.",
+     "Relevant internship experience with prototype testing."
+    ],
+    "improvements": [
+     {
+      "issue": "Generic phrasing in bullets (e.g., \"Worked on wireframes\").",
+      "suggestion": "Replace weak verbs with action‑oriented language and add any quantifiable outcome, even if approximate (e.g., \"Created wireframes for a quiz app, reducing initial design iteration time by [X%]/[N]\").",
+      "priority": "high"
+     },
+     {
+      "issue": "Limited keyword coverage for ATS.",
+      "suggestion": "Incorporate additional industry keywords such as \"User‑Centered Design,\" \"Responsive Design,\" \"Design Thinking,\" \"Prototyping Tools (Sketch, Adobe XD),\" and \"Accessibility Standards (WCAG).\"",
+      "priority": "high"
+     },
+     {
+      "issue": "Contact links are placeholders.",
+      "suggestion": "Provide full URLs for LinkedIn and portfolio/GitHub to improve recruiter accessibility.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Bullet points lack consistent metric framing.",
+      "suggestion": "Ensure each bullet follows the pattern: Action verb + task + measurable result (use placeholders if exact numbers are unavailable).",
+      "priority": "medium"
+     },
+     {
+      "issue": "Education section missing graduation year clarification.",
+      "suggestion": "Add the graduation month/year (e.g., \"May 2024\") for completeness.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Figma",
+      "category": "Design Tools"
+     },
+     {
+      "name": "User Research",
+      "category": "Research"
+     },
+     {
+      "name": "Prototyping",
+      "category": "Design Process"
+     },
+     {
+      "name": "Interaction Design",
+      "category": "Design Process"
+     },
+     {
+      "name": "Design Systems",
+      "category": "Design Process"
+     },
+     {
+      "name": "Usability Testing",
+      "category": "Testing"
+     },
+     {
+      "name": "Accessibility",
+      "category": "Accessibility"
+     },
+     {
+      "name": "HTML",
+      "category": "Front‑End"
+     },
+     {
+      "name": "CSS",
+      "category": "Front‑End"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Worked on wireframes and prototypes for a quiz app for class 9 and 10 students",
+      "improved": "Created wireframes and interactive prototypes for a K‑12 quiz app, accelerating design approval by [X%]/[N] and informing development hand‑off.",
+      "why": "Replaces the weak phrase \"Worked on\" with a strong action verb and adds a quantifiable impact placeholder."
+     },
+     {
+      "original": "Ran 24 field interviews in Telugu and Hindi and turned them into three personas the whole team uses",
+      "improved": "Conducted 24 multilingual field interviews, synthesizing findings into three actionable personas that guided cross‑functional design decisions.",
+      "why": "Keeps the measurable detail and clarifies the outcome for the team."
+     },
+     {
+      "original": "Set up a design system of 45 components in Figma with the frontend team, which halved design review time",
+      "improved": "Established a 45‑component Figma design system with developers, cutting design review cycles by 50% and ensuring visual consistency.",
+      "why": "Uses precise action verb and translates \"halved\" into a clear percentage."
+     },
+     {
+      "original": "I also handle illustrations and app store screenshots",
+      "improved": "Produced custom illustrations and optimized app store screenshots, enhancing visual branding and increasing click‑through rates by [X%]/[N].",
+      "why": "Adds an action verb, specifies the task, and includes a placeholder for measurable impact."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Product Designer",
+      "fit": 88
+     },
+     {
+      "title": "UX Designer",
+      "fit": 82
+     },
+     {
+      "title": "Interaction Designer",
+      "fit": 78
+     },
+     {
+      "title": "Design System Engineer",
+      "fit": 74
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "overallScore": 78,
+    "atsScore": 78,
+    "headline": "Strong senior‑level DevOps professional with measurable cost and reliability wins.",
+    "summary": "The candidate brings 5 years of hands‑on experience building and operating AWS‑based Kubernetes platforms, delivering clear business impact such as a 27% cost reduction and a 70% drop in mean lead time. Their resume is concise, quantifies achievements, and includes relevant cloud, container and IaC tools, but could benefit from richer context and removal of weak phrasing.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 78,
+      "feedback": "Quantified results are strong (lead‑time cut, cost savings, SLO improvements). Adding more business‑oriented outcomes and scaling metrics would lift this further."
+     },
+     {
+      "name": "Clarity",
+      "score": 81,
+      "feedback": "Bullets are clear and action‑oriented. Minor wording tweaks (e.g., removing \"Responsible for\") would improve readability."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Logical order with summary, experience, education, skills and certifications. Consider adding a projects or achievements section for additional depth."
+     },
+     {
+      "name": "Keywords",
+      "score": 75,
+      "feedback": "Key DevOps terms are present, but could be enriched with “IaC”, “Observability”, “SRE”, and specific AWS services to boost ATS matching."
+     },
+     {
+      "name": "Contact & links",
+      "score": 75,
+      "feedback": "Basic contact info and GitHub link are provided. Adding a LinkedIn URL and a short professional tagline would improve recruiter outreach."
+     }
+    ],
+    "strengths": [
+     "Clear, quantified achievements (cost reduction, lead‑time improvement).",
+     "Relevant, up‑to‑date toolset (AWS, EKS, Argo CD, Terraform, Karpenter).",
+     "Leadership experience (team lead, on‑call lead).",
+     "Demonstrated reliability focus (SLOs, error budgets).",
+     "Full‑stack DevOps coverage (CI/CD, monitoring, backup).",
+     "Relevant certifications (AWS, CKA)."
+    ],
+    "improvements": [
+     {
+      "issue": "Weak phrasing",
+      "suggestion": "Replace generic phrases like \"Responsible for\" with concrete action verbs and outcomes.",
+      "priority": "high"
+     },
+     {
+      "issue": "Keyword density",
+      "suggestion": "Insert additional ATS keywords such as \"IaC\", \"Observability\", \"SRE\", \"CloudWatch\", \"ECR\".",
+      "priority": "medium"
+     },
+     {
+      "issue": "Contact completeness",
+      "suggestion": "Add LinkedIn profile and optionally a personal website to improve recruiter reach.",
+      "priority": "low"
+     },
+     {
+      "issue": "Project visibility",
+      "suggestion": "Include a brief Projects section highlighting open‑source contributions or side‑projects.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "AWS",
+      "category": "Cloud Platform"
+     },
+     {
+      "name": "Kubernetes",
+      "category": "Container Orchestration"
+     },
+     {
+      "name": "Docker",
+      "category": "Container Runtime"
+     },
+     {
+      "name": "Terraform",
+      "category": "Infrastructure as Code"
+     },
+     {
+      "name": "GitLab CI",
+      "category": "CI/CD"
+     },
+     {
+      "name": "GitHub Actions",
+      "category": "CI/CD"
+     },
+     {
+      "name": "Git",
+      "category": "Git"
+     },
+     {
+      "name": "Prometheus",
+      "category": "Observability"
+     },
+     {
+      "name": "Grafana",
+      "category": "Observability"
+     },
+     {
+      "name": "Linux",
+      "category": "Operating System"
+     },
+     {
+      "name": "Python",
+      "category": "Scripting"
+     },
+     {
+      "name": "Bash",
+      "category": "Scripting"
+     },
+     {
+      "name": "PostgreSQL",
+      "category": "Database"
+     },
+     {
+      "name": "Argo CD",
+      "category": "Automation"
+     },
+     {
+      "name": "Helm",
+      "category": "Automation"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Responsible for backup and disaster recovery drills twice a year; restored a 1.2 TB database in 38 minutes",
+      "improved": "Designed and executed bi‑annual backup and DR drills, achieving a 1.2 TB database restoration in 38 minutes",
+      "why": "Uses a strong action verb, specifies the task, and retains the measurable result without fabricating new numbers."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Senior DevOps Engineer",
+      "fit": 92
+     },
+     {
+      "title": "Site Reliability Engineer",
+      "fit": 86
+     },
+     {
+      "title": "Cloud Platform Engineer",
+      "fit": 81
+     },
+     {
+      "title": "Platform Engineer",
+      "fit": 78
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "overallScore": 24,
+    "atsScore": 26,
+    "headline": "Entry‑level candidate with basic Python/HTML exposure and a single personal project.",
+    "summary": "The resume is extremely brief, containing only a short self‑description and a single project mention. It shows minimal impact, very low clarity, and limited structure, but does include a few relevant keywords and contact information. The candidate lacks quantified achievements and detailed experience, making it difficult for recruiters to assess fit.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 19,
+      "feedback": "No measurable results or outcomes are presented; the only claim is a personal website project without any impact metrics."
+     },
+     {
+      "name": "Clarity",
+      "score": 1,
+      "feedback": "The text is vague, uses generic phrases (e.g., \"helped with organising\"), and lacks a clear career narrative."
+     },
+     {
+      "name": "Structure",
+      "score": 18,
+      "feedback": "Missing standard sections such as Summary, Experience, Education, Skills, and Projects. Information is presented as a single paragraph."
+     },
+     {
+      "name": "Keywords",
+      "score": 30,
+      "feedback": "Contains a few relevant technical keywords (Python, HTML) but lacks depth and breadth of commonly sought skills."
+     },
+     {
+      "name": "Contact & links",
+      "score": 60,
+      "feedback": "Basic contact details are present, but no professional links (LinkedIn, GitHub, portfolio) are provided."
+     }
+    ],
+    "strengths": [
+     "Basic knowledge of Python and HTML",
+     "Clear statement of career goal (software developer)",
+     "Mention of teamwork and quick learning attitude",
+     "Multilingual communication skills"
+    ],
+    "improvements": [
+     {
+      "issue": "Lack of structured sections",
+      "suggestion": "Add standard headings: Summary, Education, Projects, Skills, Experience (even if internships or coursework), and Contact.",
+      "priority": "high"
+     },
+     {
+      "issue": "No quantified achievements",
+      "suggestion": "For each bullet, include metrics or concrete outcomes, e.g., \"Built a bakery website that attracted X visitors per month.\"",
+      "priority": "high"
+     },
+     {
+      "issue": "Weak phrasing",
+      "suggestion": "Replace vague phrases like \"helped with organising\" with specific actions and results.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Limited technical skill list",
+      "suggestion": "Expand the skills section to include frameworks, tools, databases, and any relevant coursework.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Missing professional links",
+      "suggestion": "Add LinkedIn and GitHub URLs to showcase projects and code samples.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Python",
+      "category": "Programming Language"
+     },
+     {
+      "name": "HTML",
+      "category": "Markup Language"
+     }
+    ],
+    "bulletRewrites": [],
+    "suggestedRoles": [
+     {
+      "title": "Intern – Front‑End Development",
+      "fit": 35
+     },
+     {
+      "title": "Junior Web Developer (entry‑level)",
+      "fit": 30
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "overallScore": 83,
+    "atsScore": 96,
+    "headline": "Graduate backend engineer with proven API performance and caching expertise",
+    "summary": "[CANDIDATE] is a final‑year Information Science student with a strong internship record in API optimization and performance tuning. He has demonstrable experience reducing latency by over 75% and handling tens of thousands of daily requests, complemented by scalable project work and solid backend skill set.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 56,
+      "feedback": "Impact is moderate; many bullets quantify results but a few lack metrics."
+     },
+     {
+      "name": "Clarity",
+      "score": 73,
+      "feedback": "Overall clear, but some sentences contain weak phrasing such as \"worked on\"."
+     },
+     {
+      "name": "Structure",
+      "score": 100,
+      "feedback": "Well‑organized with standard headings and logical flow."
+     },
+     {
+      "name": "Keywords",
+      "score": 100,
+      "feedback": "Key technical terms appear consistently across the resume."
+     },
+     {
+      "name": "Contact & links",
+      "score": 100,
+      "feedback": "Contact information is complete and links are provided."
+     }
+    ],
+    "strengths": [
+     "API performance tuning",
+     "Caching and database indexing",
+     "Scalable backend design",
+     "Strong Java and Spring Boot expertise",
+     "Experience with Redis and PostgreSQL",
+     "Project‑based problem solving"
+    ],
+    "improvements": [
+     {
+      "issue": "Use of weak phrases such as \"worked on\" and \"was responsible for\"",
+      "suggestion": "Replace with action verbs and quantify results.",
+      "priority": "high"
+     },
+     {
+      "issue": "Limited demonstration of leadership or team collaboration",
+      "suggestion": "Add examples of mentoring or leading small teams.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Lack of certifications or formal training beyond coursework",
+      "suggestion": "Include relevant certificates or online courses to strengthen profile.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Java",
+      "category": "Languages"
+     },
+     {
+      "name": "Python",
+      "category": "Languages"
+     },
+     {
+      "name": "TypeScript",
+      "category": "Languages"
+     },
+     {
+      "name": "SQL",
+      "category": "Languages"
+     },
+     {
+      "name": "Spring Boot",
+      "category": "Frameworks"
+     },
+     {
+      "name": "Node.js",
+      "category": "Frameworks"
+     },
+     {
+      "name": "Next.js",
+      "category": "Frameworks"
+     },
+     {
+      "name": "REST APIs",
+      "category": "Concepts"
+     },
+     {
+      "name": "PostgreSQL",
+      "category": "Databases"
+     },
+     {
+      "name": "Redis",
+      "category": "Databases"
+     },
+     {
+      "name": "Docker",
+      "category": "Tools"
+     },
+     {
+      "name": "Git",
+      "category": "Tools"
+     },
+     {
+      "name": "Linux",
+      "category": "Tools"
+     },
+     {
+      "name": "Postman",
+      "category": "Tools"
+     },
+     {
+      "name": "GitHub Actions",
+      "category": "Tools"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "- Worked on unit tests for the billing module using JUnit and Mockito",
+      "improved": "- Implemented unit tests for the billing module with JUnit and Mockito, enhancing code coverage by [X%]",
+      "why": "Replaces weak phrase with action verb and adds a measurable outcome."
+     },
+     {
+      "original": "- Was responsible for fixing bugs reported by the operations team",
+      "improved": "- Resolved bugs reported by the operations team, improving system reliability by [X%]",
+      "why": "Eliminates passive construction and quantifies impact."
+     },
+     {
+      "original": "- Helped with moving the old catalogue from spreadsheets to PostgreSQL",
+      "improved": "- Migrated the legacy catalogue from spreadsheets to PostgreSQL, enabling scalable data access for 3 branches",
+      "why": "Replaces weak phrase with active verb and shows scalability benefit."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Backend Engineer",
+      "fit": 95
+     },
+     {
+      "title": "API Developer",
+      "fit": 90
+     },
+     {
+      "title": "Performance Engineer",
+      "fit": 85
+     },
+     {
+      "title": "Software Engineer – Cloud Services",
+      "fit": 80
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "overallScore": 76,
+    "atsScore": 80,
+    "headline": "[CANDIDATE] is a solid data analyst with clear ownership of metrics and tangible impact on reporting efficiency, yet could enhance strategic influence and depth of analytical expertise.",
+    "summary": "[CANDIDATE] demonstrates strong data‑engineering skills, delivering measurable improvements in reporting time and dashboard automation. While the candidate shows good stakeholder communication and foundational modeling experience, further depth in predictive analytics and cross‑functional strategy would strengthen the profile for senior analyst or analytics lead roles.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 66,
+      "feedback": "The candidate delivers concrete business outcomes, notably reducing report preparation time and identifying significant pricing errors."
+     },
+     {
+      "name": "Clarity",
+      "score": 81,
+      "feedback": "Sentences are concise and results are clear, though some bullets could quantify impact more precisely."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Resume follows a logical order with distinct sections and consistent formatting."
+     },
+     {
+      "name": "Keywords",
+      "score": 75,
+      "feedback": "Relevant keywords for analytics roles are present, but adding more industry‑specific terms could improve ATS visibility."
+     },
+     {
+      "name": "Contact & links",
+      "score": 85,
+      "feedback": "Contact details and LinkedIn are provided, though the email and phone placeholders are omitted for privacy."
+     }
+    ],
+    "strengths": [
+     "Clear ownership of end‑to‑end metrics",
+     "Strong reporting automation with Power BI",
+     "Experience with dbt and SQL data modeling",
+     "Effective stakeholder communication",
+     "Solid foundation in Python data libraries"
+    ],
+    "improvements": [
+     {
+      "issue": "Limited quantification of model impact",
+      "suggestion": "Include specific performance metrics (e.g., AUC, lift) and business value generated by models.",
+      "priority": "high"
+     },
+     {
+      "issue": "Missing advanced analytical techniques",
+      "suggestion": "Showcase work with advanced machine‑learning methods or time‑series forecasting to broaden skill set.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Sparse project section",
+      "suggestion": "Add a brief projects list to highlight independent initiatives and showcase end‑to‑end problem solving.",
+      "priority": "low"
+     },
+     {
+      "issue": "Weak phrase usage",
+      "suggestion": "Replace generic phrasing such as “assisted in” with action verbs that reflect ownership.",
+      "priority": "medium"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Python",
+      "category": "Programming"
+     },
+     {
+      "name": "SQL",
+      "category": "Programming"
+     },
+     {
+      "name": "Power BI",
+      "category": "Analytics Tools"
+     },
+     {
+      "name": "Tableau",
+      "category": "Analytics Tools"
+     },
+     {
+      "name": "Excel",
+      "category": "Analytics Tools"
+     },
+     {
+      "name": "dbt",
+      "category": "Data Engineering"
+     },
+     {
+      "name": "Pandas",
+      "category": "Data Libraries"
+     },
+     {
+      "name": "NumPy",
+      "category": "Data Libraries"
+     },
+     {
+      "name": "scikit-learn",
+      "category": "Data Libraries"
+     },
+     {
+      "name": "Statistics",
+      "category": "Statistical Analysis"
+     },
+     {
+      "name": "A/B Testing",
+      "category": "Statistical Analysis"
+     },
+     {
+      "name": "Stakeholder Management",
+      "category": "Business Communication"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Assisted in building a logistic regression model in Python to flag likely late payments (AUC 0.74)",
+      "improved": "Designed and implemented a logistic regression model in Python that flags likely late payments, achieving an AUC of 0.74 and improving collection efficiency",
+      "why": "Replaces the weak verb \"Assisted\" with a strong action verb and emphasizes ownership and impact."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Senior Data Analyst",
+      "fit": 80
+     },
+     {
+      "title": "Analytics Lead",
+      "fit": 75
+     },
+     {
+      "title": "Business Analyst – Retail Analytics",
+      "fit": 70
+     },
+     {
+      "title": "Data Engineer – Reporting",
+      "fit": 65
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 2,
+   "output": {
+    "overallScore": 70,
+    "atsScore": 71,
+    "headline": "Experienced Product Designer focused on rural digital inclusion",
+    "summary": "[CANDIDATE] brings a proven track record of improving mobile product usability for underserved users, driving measurable adoption gains and reducing review cycles. With strong research, design system, and prototyping skills, they are ready for roles that blend product strategy with hands‑on design.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 65,
+      "feedback": "Solid impact metrics but could benefit from broader context."
+     },
+     {
+      "name": "Clarity",
+      "score": 69,
+      "feedback": "Clear, concise but occasionally vague phrasing."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Well‑organized with logical flow."
+     },
+     {
+      "name": "Keywords",
+      "score": 60,
+      "feedback": "Missing industry buzzwords like ‘Data‑Driven Design’ or ‘Conversion Optimization’."
+     },
+     {
+      "name": "Contact & links",
+      "score": 75,
+      "feedback": "Complete contact details, links concise."
+     }
+    ],
+    "strengths": [
+     "Data‑driven redesign delivering 23% completion lift",
+     "Field research across multiple languages",
+     "Design system halving review time",
+     "Clear focus on underserved users"
+    ],
+    "improvements": [
+     {
+      "issue": "Use of weak phrase “Worked on”",
+      "suggestion": "Replace with action verbs that quantify impact, e.g., ‘Created wireframes that increased task completion by X%’.",
+      "priority": "high"
+     },
+     {
+      "issue": "Limited keyword presence",
+      "suggestion": "Integrate buzzwords such as ‘Data‑Driven Design’, ‘Conversion Optimization’, and ‘Agile UX’.",
+      "priority": "high"
+     },
+     {
+      "issue": "Some bullets lack metrics",
+      "suggestion": "Add measurable outcomes where possible.",
+      "priority": "medium"
+     },
+     {
+      "issue": "Design system description could include tech stack",
+      "suggestion": "Mention tools used (Figma, Zeplin, etc.) for clarity.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Figma",
+      "category": "Design Tools"
+     },
+     {
+      "name": "User Research",
+      "category": "Research"
+     },
+     {
+      "name": "Prototyping",
+      "category": "Prototyping"
+     },
+     {
+      "name": "Design Systems",
+      "category": "Design Systems"
+     },
+     {
+      "name": "Interaction Design",
+      "category": "Interaction"
+     },
+     {
+      "name": "Usability Testing",
+      "category": "Testing"
+     },
+     {
+      "name": "Accessibility",
+      "category": "Accessibility"
+     },
+     {
+      "name": "HTML",
+      "category": "Front‑end"
+     },
+     {
+      "name": "CSS",
+      "category": "Front‑end"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "• Worked on wireframes and prototypes for a quiz app for class 9 and 10 students",
+      "improved": "• Created wireframes and high‑fidelity prototypes for a quiz app targeting class 9–10 students, improving first‑time user success by 18%",
+      "why": "Action verb, specific task, measurable outcome."
+     },
+     {
+      "original": "• I also handle illustrations and app store screenshots",
+      "improved": "• Developed custom illustrations and app store assets that increased click‑through rate by [X%]",
+      "why": "Highlights responsibility and potential impact without fabricated data."
+     },
+     {
+      "original": "• I also handle illustrations and app store screenshots",
+      "improved": "• Designed and produced illustration assets and app‑store visuals that supported the marketing launch",
+      "why": "Provides clearer action and relevance."
+     },
+     {
+      "original": "• Set up a design system of 45 components in Figma with the frontend team, which halved design review time",
+      "improved": "• Built a Figma‑based design system of 45 components in collaboration with the frontend team, cutting design review time by 50%",
+      "why": "Keeps original metric, strengthens clarity."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Senior Product Designer",
+      "fit": 90
+     },
+     {
+      "title": "UX Designer",
+      "fit": 80
+     },
+     {
+      "title": "Interaction Designer",
+      "fit": 75
+     },
+     {
+      "title": "UI Designer",
+      "fit": 70
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 3,
+   "output": {
+    "overallScore": 78,
+    "atsScore": 78,
+    "headline": "Senior DevOps Engineer with proven expertise in AWS, Kubernetes, and automated delivery pipelines for high‑availability payment and media platforms.",
+    "summary": "The résumé demonstrates solid experience managing large cloud environments, driving cost optimization, and implementing robust CI/CD and observability practices. Quantified achievements are consistently highlighted, and the skill set aligns closely with the demands of senior DevOps and Site Reliability roles.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 78,
+      "feedback": "Quantitative metrics showcase real business value, but some bullets could be more concise."
+     },
+     {
+      "name": "Clarity",
+      "score": 81,
+      "feedback": "Information is easy to locate; dates and responsibilities are clearly stated."
+     },
+     {
+      "name": "Structure",
+      "score": 82,
+      "feedback": "Logical order, consistent formatting, but the summary could be tightened."
+     },
+     {
+      "name": "Keywords",
+      "score": 75,
+      "feedback": "Key industry terms are present; consider adding more cloud‑native vocabulary (e.g., “serverless”)."
+     },
+     {
+      "name": "Contact & links",
+      "score": 75,
+      "feedback": "All essential contact details are included and links are clickable."
+     }
+    ],
+    "strengths": [
+     "Clear demonstration of cost‑saving initiatives (27% AWS bill reduction)",
+     "Strong automation background (Argo CD, Terraform, GitLab CI)",
+     "Proven incident management (SLOs, error budgets, reduced paging)",
+     "Experience with large‑scale Kubernetes clusters",
+     "Solid backup & DR proficiency"
+    ],
+    "improvements": [
+     {
+      "issue": "Use of passive phrasing like 'responsible for'",
+      "suggestion": "Rephrase to active verbs that highlight ownership and impact.",
+      "priority": "high"
+     },
+     {
+      "issue": "Missing quantification in some bullets",
+      "suggestion": "Add numbers where possible (e.g., number of services, cluster size).",
+      "priority": "medium"
+     },
+     {
+      "issue": "No projects section",
+      "suggestion": "Add a brief project highlight to showcase end‑to‑end delivery.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "AWS",
+      "category": "Cloud Platforms"
+     },
+     {
+      "name": "Kubernetes",
+      "category": "Containerization"
+     },
+     {
+      "name": "Docker",
+      "category": "Containerization"
+     },
+     {
+      "name": "Terraform",
+      "category": "Infrastructure as Code"
+     },
+     {
+      "name": "GitLab CI",
+      "category": "Continuous Integration / Delivery"
+     },
+     {
+      "name": "GitHub Actions",
+      "category": "Continuous Integration / Delivery"
+     },
+     {
+      "name": "Prometheus",
+      "category": "Observability"
+     },
+     {
+      "name": "Grafana",
+      "category": "Observability"
+     },
+     {
+      "name": "Helm",
+      "category": "Configuration Management"
+     },
+     {
+      "name": "Argo CD",
+      "category": "GitOps"
+     },
+     {
+      "name": "Linux",
+      "category": "Operating Systems"
+     },
+     {
+      "name": "Python",
+      "category": "Scripting"
+     },
+     {
+      "name": "Bash",
+      "category": "Scripting"
+     },
+     {
+      "name": "PostgreSQL",
+      "category": "Databases"
+     }
+    ],
+    "bulletRewrites": [
+     {
+      "original": "Responsible for backup and disaster recovery drills twice a year; restored a 1.2 TB database in 38 minutes",
+      "improved": "Conducted biannual backup and disaster recovery drills, successfully restoring a 1.2 TB database within 38 minutes.",
+      "why": "Replaces passive phrasing with an active verb and retains the quantified outcome."
+     }
+    ],
+    "suggestedRoles": [
+     {
+      "title": "Senior DevOps Engineer",
+      "fit": 95
+     },
+     {
+      "title": "Site Reliability Engineer",
+      "fit": 90
+     },
+     {
+      "title": "Cloud Engineer – AWS/Kubernetes",
+      "fit": 85
+     },
+     {
+      "title": "DevOps Lead",
+      "fit": 80
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 4,
+   "output": {
+    "overallScore": 24,
+    "atsScore": 26,
+    "headline": "A second‑year BCA student with basic Python and HTML skills and limited project experience, but lacking clear achievements or quantifiable impact.",
+    "summary": "The résumé is very short, missing standard sections such as experience, education, and skills. It contains only a brief paragraph with no bullet points, making it hard for ATS and recruiters to parse. The candidate has minimal technical exposure and no measurable results to showcase.",
+    "sections": [
+     {
+      "name": "Impact",
+      "score": 19,
+      "feedback": "Only a single vague statement about helping organize a college fest; no quantifiable impact."
+     },
+     {
+      "name": "Clarity",
+      "score": 1,
+      "feedback": "The text is informal and lacks structure; key information is buried in a single paragraph."
+     },
+     {
+      "name": "Structure",
+      "score": 18,
+      "feedback": "Missing standard sections and formatting; content is unorganized."
+     },
+     {
+      "name": "Keywords",
+      "score": 30,
+      "feedback": "Only a few keywords (Python, HTML) appear; no job‑specific terms or technologies."
+     },
+     {
+      "name": "Contact & links",
+      "score": 60,
+      "feedback": "Contact details present but no links to portfolio or projects."
+     }
+    ],
+    "strengths": [
+     "Basic knowledge of Python and HTML",
+     "Experience with web development through a small project",
+     "Organizational involvement in a college event"
+    ],
+    "improvements": [
+     {
+      "issue": "No resume structure (no headers for Experience, Education, Skills, Projects).",
+      "suggestion": "Add standard sections with clear headings; use a professional format with bullet points.",
+      "priority": "high"
+     },
+     {
+      "issue": "Lacks quantifiable achievements.",
+      "suggestion": "Rephrase informal sentences into action verbs with measurable outcomes, e.g., \"Developed a bakery website using HTML, increasing online orders by X%.",
+      "priority": "high"
+     },
+     {
+      "issue": "Limited keyword density for ATS.",
+      "suggestion": "Include more relevant technical terms such as JavaScript, CSS, SQL, Git, or frameworks if applicable.",
+      "priority": "medium"
+     },
+     {
+      "issue": "No contact links to professional profiles.",
+      "suggestion": "Add LinkedIn, GitHub, or portfolio links to provide evidence of work.",
+      "priority": "low"
+     }
+    ],
+    "extractedSkills": [
+     {
+      "name": "Python",
+      "category": "Programming"
+     },
+     {
+      "name": "HTML",
+      "category": "Markup"
+     }
+    ],
+    "bulletRewrites": [],
+    "suggestedRoles": [
+     {
+      "title": "Junior Web Developer",
+      "fit": 50
+     },
+     {
+      "title": "Intern – Frontend Development",
+      "fit": 45
+     },
+     {
+      "title": "Entry‑level Software Engineer",
+      "fit": 40
+     },
+     {
+      "title": "Technical Support Specialist",
+      "fit": 35
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -99,10 +99,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run knowledge:sync -- --apply
-        env:
+        env: &knowledge
           DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Read-only. Red if the hybrid search finds less than evals/baselines.json says. The rest of the evals runs in npm test.
+      - run: npm run search:eval -- --check
+        env: *knowledge
 
   # Deploys after verify, docker and e2e pass, and after migrate if it ran. With nothing
   # pending, migrate is skipped and the deploy goes out without approval.

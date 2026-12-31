@@ -160,6 +160,8 @@ const RECORDED: Record<string, string> = {
   "ideas@6": "f515a7b09b550112",
   "interview-turn@5": "6d8e1c2c7f490309",
   "interview-feedback@6": "59b352592e0c7057",
+  // The length of the options must not give the right one away.
+  "quiz@7": "477ffaa48b77b844",
 };
 const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 

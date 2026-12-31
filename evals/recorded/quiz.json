@@ -1,0 +1,710 @@
+{
+ "prompt": "quiz",
+ "version": 7,
+ "outputs": [
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 0,
+   "output": {
+    "questions": [
+     {
+      "question": "Which keyword is used to inherit a class in Java?",
+      "correct": "extends",
+      "wrong": [
+       "implements",
+       "inherits",
+       "derived"
+      ],
+      "explanation": "The 'extends' keyword specifies that a class is derived from another class."
+     },
+     {
+      "question": "What is the size of a Java 'int' data type?",
+      "correct": "4 bytes",
+      "wrong": [
+       "2 bytes",
+       "8 bytes",
+       "The size depends on the underlying operating system and JVM implementation, but it is typically 4 bytes on most platforms."
+      ],
+      "explanation": "In Java, an int always occupies 32 bits, i.e., 4 bytes."
+     },
+     {
+      "question": "Which of the following statements about Java interfaces is true?",
+      "correct": "An interface can contain abstract methods and default methods.",
+      "wrong": [
+       "An interface can have instance variables with any access modifier.",
+       "An interface can be instantiated directly using the new keyword.",
+       "An interface can contain constructors, static blocks, and instance initialization blocks."
+      ],
+      "explanation": "Java interfaces may declare abstract methods and, since Java 8, default and static methods."
+     },
+     {
+      "question": "What will be the output of: System.out.println(5 + \"5\");",
+      "correct": "55",
+      "wrong": [
+       "10",
+       "Error at compile time",
+       "The expression first adds the two numbers and then converts the result to a string, producing 10 as the output."
+      ],
+      "explanation": "The integer 5 is concatenated with the string \"5\", resulting in the string \"55\"."
+     },
+     {
+      "question": "Which collection class maintains the insertion order and does not allow duplicate elements?",
+      "correct": "LinkedHashSet",
+      "wrong": [
+       "TreeSet",
+       "ArrayList",
+       "LinkedHashMap, which stores key‑value pairs and preserves insertion order but allows duplicate values."
+      ],
+      "explanation": "LinkedHashSet preserves insertion order while ensuring each element is unique."
+     },
+     {
+      "question": "What does the 'static' keyword signify when applied to a method?",
+      "correct": "The method belongs to the class, not to any particular instance.",
+      "wrong": [
+       "The method can only be called from within the same package.",
+       "The method can modify instance variables directly.",
+       "The method is executed in a separate thread automatically by the JVM."
+      ],
+      "explanation": "A static method can be invoked without creating an object of the class."
+     },
+     {
+      "question": "Which of these is a valid declaration of a Java array?",
+      "correct": "int[] numbers = new int[5];",
+      "wrong": [
+       "int numbers = new int[5];",
+       "int[] numbers = {5};",
+       "int numbers[] = new int[5]; // While syntactically correct, this style is discouraged in modern Java code because it can be confused with C/C++ array declarations."
+      ],
+      "explanation": "The syntax 'type[] name = new type[size];' correctly creates an array."
+     },
+     {
+      "question": "What is the purpose of the 'finally' block in a try-catch structure?",
+      "correct": "It executes code that must run regardless of whether an exception was thrown.",
+      "wrong": [
+       "It catches exceptions that were not caught by any preceding catch block.",
+       "It rethrows the caught exception automatically.",
+       "It is used to define resources that need to be closed, similar to the try-with-resources statement introduced in Java 7."
+      ],
+      "explanation": "The finally block always runs after try/catch, even if an exception occurs or the method returns."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 1,
+   "output": {
+    "questions": [
+     {
+      "question": "Which clause is used to retrieve a subset of rows from a result set based on a condition?",
+      "correct": "WHERE",
+      "wrong": [
+       "HAVING",
+       "ORDER BY",
+       "GROUP BY"
+      ],
+      "explanation": "WHERE filters rows before any grouping or aggregation."
+     },
+     {
+      "question": "What does the SQL statement `SELECT COUNT(*) FROM employees;` return?",
+      "correct": "The total number of rows in the employees table.",
+      "wrong": [
+       "The number of columns in the employees table.",
+       "The sum of all numeric columns in the employees table.",
+       "A list of employee IDs."
+      ],
+      "explanation": "COUNT(*) counts every row regardless of column values."
+     },
+     {
+      "question": "Which of the following is a correct way to rename a column in the output of a SELECT query?",
+      "correct": "SELECT salary AS basic_pay FROM staff;",
+      "wrong": [
+       "SELECT salary RENAME basic_pay FROM staff;",
+       "SELECT salary TO basic_pay FROM staff;",
+       "SELECT salary CHANGE basic_pay FROM staff;"
+      ],
+      "explanation": "The AS keyword creates an alias for a column."
+     },
+     {
+      "question": "In MySQL, which storage engine supports foreign key constraints?",
+      "correct": "InnoDB",
+      "wrong": [
+       "MyISAM",
+       "MEMORY",
+       "CSV"
+      ],
+      "explanation": "Only InnoDB enforces referential integrity among the default engines."
+     },
+     {
+      "question": "What is the result of the following query?\n\nSELECT DISTINCT department FROM employees WHERE salary > 50000;",
+      "correct": "A list of unique department names where at least one employee earns more than 50,000.",
+      "wrong": [
+       "All rows from employees having salary greater than 50,000, including duplicate department entries.",
+       "The total count of employees earning more than 50,000, grouped by department.",
+       "A single row showing the highest salary in each department."
+      ],
+      "explanation": "DISTINCT removes duplicate department values from the filtered rows."
+     },
+     {
+      "question": "Which SQL function can be used to return the current date and time in Oracle?",
+      "correct": "SYSDATE",
+      "wrong": [
+       "NOW()",
+       "GETDATE()",
+       "CURRENT_TIMESTAMP"
+      ],
+      "explanation": "SYSDATE is the Oracle-specific function for the system date and time."
+     },
+     {
+      "question": "Consider the tables:\nOrders(order_id, cust_id, amount)\nCustomers(cust_id, city)\nWhat does the following query return?\n\nSELECT c.city, SUM(o.amount)\nFROM Orders o JOIN Customers c ON o.cust_id = c.cust_id\nGROUP BY c.city;",
+      "correct": "Total order amount for each city.",
+      "wrong": [
+       "Number of orders placed by each city.",
+       "Average order amount per customer across all cities.",
+       "List of cities that have placed exactly one order."
+      ],
+      "explanation": "SUM aggregates the amount per city after joining on cust_id."
+     },
+     {
+      "question": "Which statement correctly adds a new column named `dob` of type DATE to an existing table `employees`?",
+      "correct": "ALTER TABLE employees ADD COLUMN dob DATE;",
+      "wrong": [
+       "MODIFY employees ADD dob DATE;",
+       "UPDATE TABLE employees SET COLUMN dob DATE;",
+       "INSERT INTO employees ADD COLUMN dob DATE;"
+      ],
+      "explanation": "ALTER TABLE … ADD COLUMN adds a new column to a table."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 2,
+   "output": {
+    "questions": [
+     {
+      "question": "Which hook should you use to fetch data only once when a component mounts, without causing an infinite loop?",
+      "correct": "useEffect with an empty dependency array",
+      "wrong": [
+       "useLayoutEffect with a non‑empty dependency array",
+       "useMemo to memoize the fetch call and trigger it on each render",
+       "useCallback with a changing dependency to refetch data on every update"
+      ],
+      "explanation": "An empty dependency array makes useEffect run only after the first render."
+     },
+     {
+      "question": "What is the purpose of React.memo for a functional component?",
+      "correct": "To skip re‑rendering when props have not changed",
+      "wrong": [
+       "To memoize state values inside the component for faster updates",
+       "To convert a functional component into a class component automatically",
+       "To force a component to re‑render on every parent render regardless of props"
+      ],
+      "explanation": "React.memo performs a shallow comparison of props and prevents unnecessary renders."
+     },
+     {
+      "question": "When using React Context, which method should you use to avoid unnecessary re‑renders of all consuming components when only part of the context changes?",
+      "correct": "Split the context into multiple smaller contexts",
+      "wrong": [
+       "Wrap the provider in React.memo so that it never updates",
+       "Pass the entire context object as a single prop to every consumer",
+       "Use useReducer inside the context provider and rely on its internal state to block updates"
+      ],
+      "explanation": "Smaller, focused contexts limit the propagation of updates only to components that need them."
+     },
+     {
+      "question": "Which of the following correctly describes the difference between controlled and uncontrolled components in React?",
+      "correct": "Controlled components have their value managed by React state, while uncontrolled components store value in the DOM",
+      "wrong": [
+       "Controlled components can only be class components, whereas uncontrolled components must be functional components",
+       "Uncontrolled components automatically sync with Redux, but controlled ones do not",
+       "Both controlled and uncontrolled components require the useRef hook to access their values"
+      ],
+      "explanation": "In controlled components, the value is driven by React state; uncontrolled components rely on the DOM."
+     },
+     {
+      "question": "What will be logged to the console by the following code?\n\n```js\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  useEffect(() => {\n    setCount(c => c + 1);\n    console.log(count);\n  }, []);\n  return <div>{count}</div>;\n}\n```",
+      "correct": "0",
+      "wrong": [
+       "1",
+       "The effect runs after the state update, so the logged value is the updated count, which is 1",
+       "It throws a TypeError because count is not defined inside the effect's callback"
+      ],
+      "explanation": "The effect captures the initial count value (0) before the state update takes effect."
+     },
+     {
+      "question": "Which statement about the key prop in lists is true?",
+      "correct": "Keys should be stable, unique identifiers that do not change between renders",
+      "wrong": [
+       "Using the array index as a key is always the best practice for performance",
+       "Keys are required only when the list contains more than five items",
+       "A key can be any random string generated during each render"
+      ],
+      "explanation": "Stable keys allow React to correctly match elements between renders."
+     },
+     {
+      "question": "In React 18, what is the primary benefit of using the concurrent rendering feature with <Suspense>?",
+      "correct": "It lets React pause rendering of a component tree until async data is ready, improving UI responsiveness",
+      "wrong": [
+       "It automatically converts all class components into functional components with hooks",
+       "It guarantees that every render will complete synchronously within the same event loop tick",
+       "It removes the need for any state management library by handling all data fetching internally"
+      ],
+      "explanation": "Concurrent rendering with Suspense enables non‑blocking UI while awaiting async resources."
+     },
+     {
+      "question": "When should you prefer useReducer over useState for state management in a component?",
+      "correct": "When the state logic is complex or involves multiple sub‑values that change together",
+      "wrong": [
+       "Whenever you need to store a simple boolean flag, useReducer is more efficient than useState",
+       "If the component does not receive any props, useReducer is mandatory for any state",
+       "useReducer should be used only when you plan to move the state to a global store like Redux later"
+      ],
+      "explanation": "useReducer shines when state updates depend on previous state or involve many fields."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 3,
+   "output": {
+    "questions": [
+     {
+      "question": "What is the output of the following code?\n```python\nprint(type([]) is list)\n```",
+      "correct": "True",
+      "wrong": [
+       "False",
+       "list",
+       "None"
+      ],
+      "explanation": "The type of [] is <class 'list'> and comparing it with list using 'is' yields True."
+     },
+     {
+      "question": "Which of the following statements correctly creates a tuple with a single element?",
+      "correct": "my_tuple = (5,)",
+      "wrong": [
+       "my_tuple = (5)",
+       "my_tuple = 5,",
+       "my_tuple = (5;)"
+      ],
+      "explanation": "A trailing comma is required to distinguish a single-element tuple from a parenthesized expression."
+     },
+     {
+      "question": "What will be the value of 'x' after executing the code below?\n```python\nx = 10\nx += 5 * 2\n```",
+      "correct": "20",
+      "wrong": [
+       "30",
+       "25",
+       "The code will raise a TypeError because of unsupported operand types."
+      ],
+      "explanation": "The expression evaluates as x = 10 + (5 * 2) = 20."
+     },
+     {
+      "question": "Which method adds an element to the end of a list in Python?",
+      "correct": "append()",
+      "wrong": [
+       "add()",
+       "insert()",
+       "push()"
+      ],
+      "explanation": "The list.append(item) method appends an item to the list's end."
+     },
+     {
+      "question": "What is the result of the expression `'Hello' * 3` in Python?",
+      "correct": "HelloHelloHello",
+      "wrong": [
+       "Hello 3",
+       "'HelloHelloHello'",
+       "An error is thrown because multiplication of a string with an integer is not allowed."
+      ],
+      "explanation": "Multiplying a string by an integer repeats the string that many times."
+     },
+     {
+      "question": "Which of the following is the correct way to open a file named \"data.txt\" for reading?",
+      "correct": "f = open('data.txt', 'r')",
+      "wrong": [
+       "f = open('data.txt', 'read')",
+       "f = open('data.txt')  # defaults to write mode",
+       "f = open('data.txt', mode='read')"
+      ],
+      "explanation": "The mode 'r' specifies opening the file for reading."
+     },
+     {
+      "question": "What will be printed by the following code?\n```python\nfor i in range(2, 5):\n    print(i, end=' ')\n```",
+      "correct": "2 3 4 ",
+      "wrong": [
+       "2 3 4 5 ",
+       "1 2 3 4 ",
+       "2 3 4 5 6 "
+      ],
+      "explanation": "range(2,5) generates 2,3,4; the loop prints them separated by spaces."
+     },
+     {
+      "question": "Which keyword is used to define a function in Python?",
+      "correct": "def",
+      "wrong": [
+       "function",
+       "fun",
+       "lambda"
+      ],
+      "explanation": "The 'def' keyword introduces a function definition."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "run": 4,
+   "output": {
+    "questions": [
+     {
+      "question": "Which component of Kubernetes is responsible for maintaining the desired state of Pods as defined in Deployments?",
+      "correct": "kube-controller-manager",
+      "wrong": [
+       "kube-scheduler",
+       "etcd",
+       "kube-apiserver"
+      ],
+      "explanation": "The kube‑controller‑manager runs the deployment controller that reconciles the current state with the desired state."
+     },
+     {
+      "question": "What is the purpose of a Service of type LoadBalancer in a Kubernetes cluster on a cloud provider?",
+      "correct": "It provisions an external load balancer that routes traffic to the service’s pods.",
+      "wrong": [
+       "It creates a DNS entry that maps directly to each pod’s IP address.",
+       "It provides an internal cluster‑only IP that cannot be accessed from outside the cluster.",
+       "It automatically scales the number of pods based on CPU utilization and creates a network policy for each pod."
+      ],
+      "explanation": "LoadBalancer type requests the cloud provider to create a cloud‑LB and forwards traffic to the service’s endpoints."
+     },
+     {
+      "question": "Which command lists all the resources (Pods, Services, Deployments, etc.) across all namespaces in a human‑readable table format?",
+      "correct": "kubectl get all --all-namespaces",
+      "wrong": [
+       "kubectl describe all --all-namespaces",
+       "kubectl get all -A -o jsonpath='{.items[*].metadata.name}'",
+       "kubectl get all --namespace=default"
+      ],
+      "explanation": "The `--all-namespaces` flag makes `kubectl get all` show resources from every namespace."
+     },
+     {
+      "question": "In Kubernetes, what is a ConfigMap primarily used for?",
+      "correct": "Storing non‑confidential configuration data as key‑value pairs.",
+      "wrong": [
+       "Storing TLS certificates and private keys for pods.",
+       "Persisting relational database data across pod restarts.",
+       "Defining the pod’s security context, including SELinux labels and Linux capabilities."
+      ],
+      "explanation": "ConfigMaps hold configuration that can be consumed as environment variables or volume files."
+     },
+     {
+      "question": "What does the `nodeSelector` field in a pod spec influence?",
+      "correct": "It restricts the pod to be scheduled only on nodes that match the specified labels.",
+      "wrong": [
+       "It automatically scales the node pool based on pod resource requests.",
+       "It encrypts the pod’s network traffic using node‑level keys.",
+       "It sets the priority class of the pod to high, ensuring it pre‑empts lower‑priority pods on any node in the cluster."
+      ],
+      "explanation": "`nodeSelector` matches pod requirements against node labels during scheduling."
+     },
+     {
+      "question": "Which Kubernetes resource is best suited for running a one‑time batch job that should retry on failure until completion?",
+      "correct": "Job",
+      "wrong": [
+       "DaemonSet",
+       "StatefulSet",
+       "Ingress"
+      ],
+      "explanation": "A Job creates pods that run to completion and can be configured to retry on failure."
+     },
+     {
+      "question": "What is the role of the `kube‑proxy` component on each node?",
+      "correct": "It implements Service virtual IPs by forwarding traffic to appropriate pod endpoints.",
+      "wrong": [
+       "It stores the cluster’s state in a distributed key‑value store.",
+       "It compiles and distributes container images to the node’s container runtime.",
+       "It monitors node health and evicts pods when the node runs out of memory or CPU, performing automatic scaling of the underlying VM instances."
+      ],
+      "explanation": "`kube‑proxy` handles Service IP translation using iptables or IPVS."
+     },
+     {
+      "question": "When using a RollingUpdate strategy for a Deployment, which parameter controls how many pods can be unavailable during the update?",
+      "correct": "maxUnavailable",
+      "wrong": [
+       "minReadySeconds",
+       "revisionHistoryLimit",
+       "progressDeadlineSeconds"
+      ],
+      "explanation": "`maxUnavailable` defines the allowed number (or percentage) of pods that may be down during a rolling update."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 0,
+   "output": {
+    "questions": [
+     {
+      "question": "Which keyword is used to create an instance of a class in Java?",
+      "correct": "new",
+      "wrong": [
+       "create",
+       "initiate",
+       "build"
+      ],
+      "explanation": "The 'new' keyword allocates memory and calls the constructor."
+     },
+     {
+      "question": "What is the default value of an uninitialized boolean variable in Java?",
+      "correct": "false",
+      "wrong": [
+       "true",
+       "0",
+       "NULL"
+      ],
+      "explanation": "Uninitialized booleans default to false."
+     },
+     {
+      "question": "Which of the following is not a Java primitive data type?",
+      "correct": "String",
+      "wrong": [
+       "int",
+       "double",
+       "char"
+      ],
+      "explanation": "String is a reference type, not a primitive."
+     },
+     {
+      "question": "What does the 'final' keyword signify when applied to a variable?",
+      "correct": "The value cannot be changed after initialization",
+      "wrong": [
+       "The variable is constant at compile time only",
+       "The variable is permanently deleted after use",
+       "The variable is automatically synchronized"
+      ],
+      "explanation": "final makes a variable immutable after its first assignment."
+     },
+     {
+      "question": "Which loop construct is guaranteed to execute the body at least once if the condition is true?",
+      "correct": "do-while",
+      "wrong": [
+       "for",
+       "while",
+       "foreach"
+      ],
+      "explanation": "do-while checks the condition after executing the loop body."
+     },
+     {
+      "question": "Which method is called automatically when an object is created?",
+      "correct": "Constructor",
+      "wrong": [
+       "init",
+       "setup",
+       "build"
+      ],
+      "explanation": "The constructor initializes the new object."
+     },
+     {
+      "question": "Which access modifier allows a member to be accessed only within its own class?",
+      "correct": "private",
+      "wrong": [
+       "public",
+       "protected",
+       "package-private"
+      ],
+      "explanation": "private restricts access to the declaring class only."
+     },
+     {
+      "question": "Which keyword is used to inherit a class in Java?",
+      "correct": "extends",
+      "wrong": [
+       "implements",
+       "inherits",
+       "derives"
+      ],
+      "explanation": "The 'extends' keyword establishes single inheritance between classes."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 1,
+   "output": {
+    "questions": [
+     {
+      "question": "What will be the result of the following query?\n\nSELECT * FROM Employees WHERE Salary > 50000 AND Department = 'HR';",
+      "correct": "Only employees in HR with salary greater than 50,000",
+      "wrong": [
+       "All employees with salary greater than 50,000",
+       "All HR employees regardless of salary",
+       "Employees with salary equal to or less than 50,000 but in HR"
+      ],
+      "explanation": "The WHERE clause filters rows where Salary is strictly greater than 50,000 and Department equals 'HR'."
+     },
+     {
+      "question": "Which clause is used to group rows that have the same values?",
+      "correct": "GROUP BY",
+      "wrong": [
+       "ORDER BY",
+       "HAVING",
+       "GROUP"
+      ],
+      "explanation": "GROUP BY aggregates rows based on one or more columns."
+     },
+     {
+      "question": "What does the following SQL do?\n\nSELECT COUNT(*) FROM Orders GROUP BY CustomerID HAVING COUNT(*) > 5;",
+      "correct": "Finds customers who have placed more than five orders",
+      "wrong": [
+       "Counts total orders in the database",
+       "Counts customers with fewer than five orders",
+       "Lists orders grouped by CustomerID irrespective of count"
+      ],
+      "explanation": "HAVING filters groups created by GROUP BY based on aggregate value."
+     },
+     {
+      "question": "Which keyword is used to remove duplicate rows from the result set?",
+      "correct": "DISTINCT",
+      "wrong": [
+       "UNIQUE",
+       "REMOVE DUPLICATES",
+       "ALL"
+      ],
+      "explanation": "DISTINCT eliminates duplicate rows in SELECT output."
+     },
+     {
+      "question": "What is the effect of the LIMIT clause in MySQL?",
+      "correct": "It restricts the number of rows returned",
+      "wrong": [
+       "It deletes rows from the table",
+       "It updates the last N rows only",
+       "It sorts the result set in descending order"
+      ],
+      "explanation": "LIMIT N returns only the first N rows of the result."
+     },
+     {
+      "question": "Which JOIN returns all rows from the left table even if there is no match in the right table?",
+      "correct": "LEFT JOIN (or LEFT OUTER JOIN)",
+      "wrong": [
+       "INNER JOIN",
+       "RIGHT JOIN",
+       "FULL JOIN"
+      ],
+      "explanation": "LEFT JOIN includes all rows from left table, matching or NULL from right."
+     },
+     {
+      "question": "In a transaction, which statement guarantees that all changes are committed permanently?",
+      "correct": "COMMIT",
+      "wrong": [
+       "ROLLBACK",
+       "BEGIN TRANSACTION",
+       "SAVEPOINT"
+      ],
+      "explanation": "COMMIT makes all changes in the transaction permanent."
+     },
+     {
+      "question": "What does the following query return?\n\nSELECT DISTINCT Country FROM Customers ORDER BY Country DESC LIMIT 3;",
+      "correct": "Three distinct countries in descending order",
+      "wrong": [
+       "All countries from the table without duplicates",
+       "Exactly three rows irrespective of distinctness",
+       "All countries sorted in ascending order"
+      ],
+      "explanation": "DISTINCT removes duplicates, ORDER BY sorts, LIMIT limits to three rows."
+     }
+    ]
+   }
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "run": 3,
+   "output": {
+    "questions": [
+     {
+      "question": "Which of the following is a valid way to create a list in Python?",
+      "correct": "my_list = [1, 2, 3]",
+      "wrong": [
+       "my_list = (1, 2, 3)",
+       "my_list = {1, 2, 3}",
+       "my_list = 1, 2, 3"
+      ],
+      "explanation": "Square brackets create a list, parentheses create a tuple, braces a set, and a comma-separated sequence without brackets is a tuple."
+     },
+     {
+      "question": "What will be the output of print(2 ** 3)?",
+      "correct": "8",
+      "wrong": [
+       "6",
+       "9",
+       "5"
+      ],
+      "explanation": "The ** operator performs exponentiation, so 2**3 equals 8."
+     },
+     {
+      "question": "Which keyword is used to handle exceptions in Python?",
+      "correct": "try",
+      "wrong": [
+       "except",
+       "finally",
+       "handle"
+      ],
+      "explanation": "The try keyword starts a block that may raise an exception; except handles it."
+     },
+     {
+      "question": "What is the result of the expression 'Hello' * 3?",
+      "correct": "HelloHelloHello",
+      "wrong": [
+       "Hello3",
+       "Hello*3",
+       "Hello, Hello, Hello"
+      ],
+      "explanation": "String repetition operator * concatenates the string three times."
+     },
+     {
+      "question": "Which of the following is the correct way to import the math module?",
+      "correct": "import math",
+      "wrong": [
+       "include math",
+       "require math",
+       "using math"
+      ],
+      "explanation": "Python uses the import statement to bring modules into scope."
+     },
+     {
+      "question": "What is the data type of the object returned by len('abc')?",
+      "correct": "int",
+      "wrong": [
+       "string",
+       "float",
+       "boolean"
+      ],
+      "explanation": "len() returns an integer count of elements."
+     },
+     {
+      "question": "Which statement correctly opens a file for reading in Python?",
+      "correct": "file = open('file.txt', 'r')",
+      "wrong": [
+       "file = open('file.txt', 'w')",
+       "file = fopen('file.txt', 'r')",
+       "file = open('file.txt', read)"
+      ],
+      "explanation": "The open function with mode 'r' opens a file for reading."
+     },
+     {
+      "question": "Which of the following is not a valid Python identifier?",
+      "correct": "2nd_value",
+      "wrong": [
+       "my_value",
+       "_value",
+       "value_2"
+      ],
+      "explanation": "Identifiers cannot start with a digit; other options follow naming rules."
+     }
+    ]
+   }
+  }
+ ]
+}
